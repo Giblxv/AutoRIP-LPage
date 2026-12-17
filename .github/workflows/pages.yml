@@ -1,39 +1,97 @@
 name: Publicar landing no GitHub Pages
 
+# A página acompanha o programa: a cada 6 horas (ou quando o repositório do
+# AutoRIP avisar por repository_dispatch) ela lê o README do Giblxv/Autorip,
+# atualiza versão e novidades, tira capturas novas do painel real e publica.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  repository_dispatch:
+    types: [autorip-atualizado]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
+      - name: Baixar a landing
         uses: actions/checkout@v4
+
+      - name: Baixar o programa AutoRIP
+        uses: actions/checkout@v4
+        with:
+          repository: Giblxv/Autorip
+          path: _autorip
+          fetch-depth: 1
+          lfs: false
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Atualizar versão e novidades
+        run: node tools/sync-program.cjs --repo _autorip
+
+      - name: Capturar o painel real
+        id: capture
+        continue-on-error: true  # se o painel mudar muito, a página segue com as capturas anteriores
+        run: |
+          # Só refaz as capturas quando a versão do programa muda (ou ao rodar à mão / num push).
+          captured=$(node -p "require('./images/capturas.json').version")
+          current=$(node -p "require('./data/program.json').version")
+          if [ "$captured" = "$current" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Capturas já são da versão $current."; exit 0
+          fi
+          python -m pip install --quiet numpy scipy Pillow "segno==1.6.6" "ifaddr>=0.2,<1" "zeroconf>=0.132,<1" "watchdog>=7.1.1,<8"
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          AUTORIP_PYTHON=python node tools/capture/capture.cjs _autorip _capturas
+          cp _capturas/* images/
+
+      - name: Guardar as mudanças no repositório
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data images
+          if git diff --cached --quiet; then
+            echo "Nada novo no programa."
+          else
+            git commit -m "chore: sincronizar com AutoRIP $(node -p "require('./data/program.json').version")"
+            git push || echo "Não consegui gravar no main; a publicação continua com o conteúdo novo."
+          fi
+
       - name: Gerar site estático
         run: npm run build
+
       - name: Validar saída
-        run: test -f dist/index.html && test -f dist/styles.css && test -f dist/script.js
+        run: test -f dist/index.html && test -f dist/styles.css && test -f dist/script.js && test -f dist/data/program.json
+
       - name: Configurar Pages
         uses: actions/configure-pages@v5
+
       - name: Empacotar artefato
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
   deploy:
     environment:
       name: github-pages

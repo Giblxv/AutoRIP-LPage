@@ -1,0 +1,187 @@
+{
+  "repository": "Giblxv/Autorip",
+  "version": "0.8.112",
+  "updatedAt": "2026-12-16T11:15:33+00:00",
+  "changes": [
+    {
+      "version": "0.8.112",
+      "html": "Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.",
+      "text": "Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela. Os smokes de navegador da fila e do polling voltam a passar.",
+      "notesUrl": "https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente"
+    },
+    {
+      "version": "0.8.111",
+      "html": "Incorpora a evolução contínua do Manus (ciclos 11–191, PR #153): robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.",
+      "text": "Incorpora a evolução contínua do Manus (ciclos 11–191, PR #153): robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados. Aviso de atualização da 0.8.110 e contas mantidos; formato PRT inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md"
+    },
+    {
+      "version": "0.8.110",
+      "html": "Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.",
+      "text": "Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar. Não instala mais sozinho; recusa instalar durante um RIP e abre de novo depois de instalar.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md"
+    },
+    {
+      "version": "0.8.109",
+      "html": "Polimento do painel: cabeçalho numa linha com uma ação principal colorida, botões do mesmo tamanho, Configurações mais calmas, avisos sem 🎉 e movimento discreto (trabalho novo entrando na fila, diálogos e avisos), respeitando &quot;reduzir movimento&quot;.",
+      "text": "Polimento do painel: cabeçalho numa linha com uma ação principal colorida, botões do mesmo tamanho, Configurações mais calmas, avisos sem 🎉 e movimento discreto (trabalho novo entrando na fila, diálogos e avisos), respeitando \"reduzir movimento\". Tema Looney mantido; motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.109.md"
+    },
+    {
+      "version": "0.8.108",
+      "html": "Revisão de segurança das contas: senha atual não pode ser pulada com nome disfarçado, QR do celular vale 10 min até ser usado, <code>accounts.json</code> corrompido não derruba nem apaga as contas, falha ao gravar não deixa estado pela metade e o celular não perde o pareamento por queda de Wi-Fi.",
+      "text": "Revisão de segurança das contas: senha atual não pode ser pulada com nome disfarçado, QR do celular vale 10 min até ser usado, accounts.json corrompido não derruba nem apaga as contas, falha ao gravar não deixa estado pela metade e o celular não perde o pareamento por queda de Wi-Fi. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.108.md"
+    },
+    {
+      "version": "0.8.107",
+      "html": "A linha de sessões mostra <strong>quantos aparelhos estão conectados agora</strong> (últimos 10 min), separado das sessões salvas, que crescem a cada abertura do PC.",
+      "text": "A linha de sessões mostra quantos aparelhos estão conectados agora (últimos 10 min), separado das sessões salvas, que crescem a cada abertura do PC. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.107.md"
+    },
+    {
+      "version": "0.8.106",
+      "html": "<strong>📵 Desconectar outros aparelhos</strong>: encerra a sessão dos outros celulares (ex.: celular perdido) sem deslogar quem clicou.",
+      "text": "📵 Desconectar outros aparelhos: encerra a sessão dos outros celulares (ex.: celular perdido) sem deslogar quem clicou. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.106.md"
+    },
+    {
+      "version": "0.8.105",
+      "html": "<strong>Histórico de impressos mostra quem enviou</strong> cada PRT (👤 Nome), e a busca encontra pela conta.",
+      "text": "Histórico de impressos mostra quem enviou cada PRT (👤 Nome), e a busca encontra pela conta. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.105.md"
+    },
+    {
+      "version": "0.8.104",
+      "html": "<strong>Trocar senha</strong> da própria conta (confirmando a atual) e <strong>redefinir a senha esquecida</strong> de outra conta, em Configurações › Contas.",
+      "text": "Trocar senha da própria conta (confirmando a atual) e redefinir a senha esquecida de outra conta, em Configurações › Contas. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.104.md"
+    },
+    {
+      "version": "0.8.103",
+      "html": "<strong>Resumo do dia por conta</strong> no histórico de impressos: RIPs e impressos de cada pessoa.",
+      "text": "Resumo do dia por conta no histórico de impressos: RIPs e impressos de cada pessoa. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.103.md"
+    },
+    {
+      "version": "0.8.102",
+      "html": "Coluna <strong>Conta</strong> no relatório CSV (quem enviou, quem marcou impresso), 👤 no cartão do trabalho e <code>operator</code> nas integrações.",
+      "text": "Coluna Conta no relatório CSV (quem enviou, quem marcou impresso), 👤 no cartão do trabalho e operator nas integrações. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.102.md"
+    },
+    {
+      "version": "0.8.101",
+      "html": "<strong>Contas de operador</strong> (Gabriel, Thomas, Jhonatan…): login salvo na pasta do AutoRIP, celular entra já logado pelo QR e <strong>Sair / trocar de conta</strong>.",
+      "text": "Contas de operador (Gabriel, Thomas, Jhonatan…): login salvo na pasta do AutoRIP, celular entra já logado pelo QR e Sair / trocar de conta. O índice nas margens leva o nome da conta e ganhou cor configurável. A observação acompanha o PRT até o histórico de impressos.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.101.md"
+    },
+    {
+      "version": "0.8.100",
+      "html": "<strong>Observação por trabalho</strong> (cliente, pedido): escrita no envio ou no cartão, vai para o relatório CSV e as integrações.",
+      "text": "Observação por trabalho (cliente, pedido): escrita no envio ou no cartão, vai para o relatório CSV e as integrações. Sair do painel neste aparelho ou em todos (celular perdido), com a contagem de aparelhos conectados. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.100.md"
+    },
+    {
+      "version": "0.8.99",
+      "html": "<strong>Refazer em outro tamanho</strong>: em *Concluídos*, ↻ RIP de novo copia a arte já processada para a fila com outra largura (o original fica arquivado).",
+      "text": "Refazer em outro tamanho: em *Concluídos*, ↻ RIP de novo copia a arte já processada para a fila com outra largura (o original fica arquivado). A pasta de erros também lista as artes salvas na pasta de recuperação e devolve o arquivo certo quando o nome tem caracteres trocados no rótulo. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.99.md"
+    },
+    {
+      "version": "0.8.98",
+      "html": "<strong>Pasta de erros no painel</strong>: lista as artes da pasta de erros com ↻ Voltar para a fila (funciona mesmo depois de reiniciar), atalhos de teclado (? ajuda, U enviar, / buscar no histórico) e o agente PrintExp leva o <code>.meta.json</code> junto com o PRT impresso.",
+      "text": "Pasta de erros no painel: lista as artes da pasta de erros com ↻ Voltar para a fila (funciona mesmo depois de reiniciar), atalhos de teclado (? ajuda, U enviar, / buscar no histórico) e o agente PrintExp leva o .meta.json junto com o PRT impresso. Corrige o ↻ Tentar de novo quando o arquivamento foi adiado ou caiu na pasta de recuperação e a miniatura de cinza de 16 bits. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.98.md"
+    },
+    {
+      "version": "0.8.97",
+      "html": "<strong>Recuperar sem refazer tudo</strong>: ↻ Tentar de novo devolve à fila a arte de um trabalho com erro ou cancelado (mesma largura), tempo estimado para esvaziar a fila de RIP, erros e cancelamentos no relatório e no resumo do dia.",
+      "text": "Recuperar sem refazer tudo: ↻ Tentar de novo devolve à fila a arte de um trabalho com erro ou cancelado (mesma largura), tempo estimado para esvaziar a fila de RIP, erros e cancelamentos no relatório e no resumo do dia. Corrige o cinza inteiro de 32 bits (faixa inteira em vez de saturar) e mantém o aviso de arte repetida quando a notificação é recuperada do journal.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.97.md"
+    },
+    {
+      "version": "0.8.96",
+      "html": "<strong>Cinza de 16 bits corrigido</strong>: PNG/TIFF em tons de cinza de 16 bits (ex.: &quot;Grayscale 16 bits&quot; do Photoshop) saíam brancos, sem tinta de cor; agora geram o mesmo PRT que o cinza de 8 bits. 🩺 Diagnóstico para o suporte (sem senhas nem tokens), busca no histórico de impressos e aviso de arte repetida também no webhook (<code>repeated_of</code>) e nos cartões de Trello/Notion/Jira.",
+      "text": "Cinza de 16 bits corrigido: PNG/TIFF em tons de cinza de 16 bits (ex.: \"Grayscale 16 bits\" do Photoshop) saíam brancos, sem tinta de cor; agora geram o mesmo PRT que o cinza de 8 bits. 🩺 Diagnóstico para o suporte (sem senhas nem tokens), busca no histórico de impressos e aviso de arte repetida também no webhook (repeated_of) e nos cartões de Trello/Notion/Jira.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.96.md"
+    },
+    {
+      "version": "0.8.95",
+      "html": "<strong>Disco e histórico sob controle</strong>: 💾 aviso de pouco espaço na pasta de saída/temporária, limpeza opcional de PRTs impressos com mais de N dias (padrão: nunca), resumo do dia no histórico (RIPs, impressos, reimpressões, m² de filme).",
+      "text": "Disco e histórico sob controle: 💾 aviso de pouco espaço na pasta de saída/temporária, limpeza opcional de PRTs impressos com mais de N dias (padrão: nunca), resumo do dia no histórico (RIPs, impressos, reimpressões, m² de filme). O aviso de arte repetida sobrevive a reinício e volta a valer para reenvios pela hot folder; impressos do agente PrintExp levam medidas e o .meta.json junto. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.95.md"
+    },
+    {
+      "version": "0.8.94",
+      "html": "<strong>Avisos e acertos na produção</strong>: ⚠ arte repetida (mesma arte e largura em 24 h, sem bloquear), custo estimado de tinta e filme em R$, impressos movidos pelo agente PrintExp entram no relatório, entrada em WebP, trabalho segurado mostra &quot;aguardando liberação&quot;.",
+      "text": "Avisos e acertos na produção: ⚠ arte repetida (mesma arte e largura em 24 h, sem bloquear), custo estimado de tinta e filme em R$, impressos movidos pelo agente PrintExp entram no relatório, entrada em WebP, trabalho segurado mostra \"aguardando liberação\". Corrige a ordem do histórico de impressos, o dia do relatório baixado pelo celular, mL com volume de gota incompleto e a importação de configurações vazias. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.94.md"
+    },
+    {
+      "version": "0.8.93",
+      "html": "<strong>Fila no controle</strong>: reordenar (⏭ Próximo, Antes, Depois) com a posição de cada trabalho, parar e liberar a fila inteira, segurar trabalhos novos até liberar (com horário programado), 💧 tinta e filme por PRT, histórico de impressos com reimpressão, relatório do dia em CSV e exportar/importar configurações.",
+      "text": "Fila no controle: reordenar (⏭ Próximo, Antes, Depois) com a posição de cada trabalho, parar e liberar a fila inteira, segurar trabalhos novos até liberar (com horário programado), 💧 tinta e filme por PRT, histórico de impressos com reimpressão, relatório do dia em CSV e exportar/importar configurações. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.93.md"
+    },
+    {
+      "version": "0.8.92",
+      "html": "<strong>Sessões com limite e expiração</strong>: cada login vale até 30 dias sem uso e o painel guarda no máximo 256 sessões (cai a usada há mais tempo); o controle de tentativas de senha não acumula IPs.",
+      "text": "Sessões com limite e expiração: cada login vale até 30 dias sem uso e o painel guarda no máximo 256 sessões (cai a usada há mais tempo); o controle de tentativas de senha não acumula IPs. Acessibilidade (branch work): link \"Ir para o painel\" ao apertar Tab. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.92.md"
+    },
+    {
+      "version": "0.8.91",
+      "html": "<strong>Envio experimental ao PrintExp por TCP</strong>: opção (desligada por padrão) que põe o botão 📡 Enviar ao PrintExp nos trabalhos prontos; manda o PRT ao IPv4/porta configurados (aceita 127.0.0.1 para o PrintExp no mesmo computador) e registra a resposta no log, sem reenviar sozinho.",
+      "text": "Envio experimental ao PrintExp por TCP: opção (desligada por padrão) que põe o botão 📡 Enviar ao PrintExp nos trabalhos prontos; manda o PRT ao IPv4/porta configurados (aceita 127.0.0.1 para o PrintExp no mesmo computador) e registra a resposta no log, sem reenviar sozinho. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.91.md"
+    },
+    {
+      "version": "0.8.90",
+      "html": "<strong>PrintExp sempre na aba</strong>: com o PrintExp aberto, ele fica encaixado na aba 🖨 PrintExp o tempo todo; a aba AutoRIP o deixa logo atrás, sem desencaixar (Desencaixar devolve a janela normal).",
+      "text": "PrintExp sempre na aba: com o PrintExp aberto, ele fica encaixado na aba 🖨 PrintExp o tempo todo; a aba AutoRIP o deixa logo atrás, sem desencaixar (Desencaixar devolve a janela normal). Corrige a aba vazia: a janela certa do PrintExp é escolhida (programas Delphi têm uma janela de aplicação invisível de tamanho zero) e o encaixe é conferido. Botão Diagnóstico. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.90.md"
+    },
+    {
+      "version": "0.8.89",
+      "html": "<strong>PrintExp dentro do AutoRIP</strong>: aba 🖨 PrintExp na janela do Windows com o PrintExp encaixado (sem fechar nem tornar filha a janela dele), aberto pelo atalho existente com os parâmetros salvos; restauração automática após uma queda.",
+      "text": "PrintExp dentro do AutoRIP: aba 🖨 PrintExp na janela do Windows com o PrintExp encaixado (sem fechar nem tornar filha a janela dele), aberto pelo atalho existente com os parâmetros salvos; restauração automática após uma queda. Motor RIP inalterado.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.89.md"
+    },
+    {
+      "version": "0.8.88",
+      "html": "modo <strong>DTF UV</strong>: verniz como cópia da camada de branco num plano configurável (padrão 5), espelho desligado ao escolher o modo; DTF continua igual (PRT idêntico).",
+      "text": "modo DTF UV: verniz como cópia da camada de branco num plano configurável (padrão 5), espelho desligado ao escolher o modo; DTF continua igual (PRT idêntico). Estudo da fila do neoStampa Delta.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.88.md"
+    },
+    {
+      "version": "0.8.87",
+      "html": "PNG sem transparência de fato (RGBA com alfa todo 255, paleta, cinza, chave de cor sem uso) vai pelo caminho opaco; arte de 40 × 30 cm: ~33% mais rápida com 4 núcleos e ~42% com 1; PRT idêntico ao da arte RGB equivalente (e ao de antes).",
+      "text": "PNG sem transparência de fato (RGBA com alfa todo 255, paleta, cinza, chave de cor sem uso) vai pelo caminho opaco; arte de 40 × 30 cm: ~33% mais rápida com 4 núcleos e ~42% com 1; PRT idêntico ao da arte RGB equivalente (e ao de antes).",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.87.md"
+    },
+    {
+      "version": "0.8.86",
+      "html": "branco da tira toda coberta (arte opaca) sem máscara nem morfologia na tira: recuo das bordas fatorado em linhas × colunas; arte RGB 40 × 30 cm: ~8–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
+      "text": "branco da tira toda coberta (arte opaca) sem máscara nem morfologia na tira: recuo das bordas fatorado em linhas × colunas; arte RGB 40 × 30 cm: ~8–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.86.md"
+    },
+    {
+      "version": "0.8.85",
+      "html": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
+      "text": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.85.md"
+    },
+    {
+      "version": "0.8.84",
+      "html": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
+      "text": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.84.md"
+    },
+    {
+      "version": "0.8.83",
+      "html": "colunas com arte detectadas pela projeção do Pillow (sem copiar a faixa de origem) e espelho do alfa no NumPy; ~7% menos CPU com 1 núcleo na arte RGBA, sem ganho medível no relógio com 4 núcleos; PRT idêntico.",
+      "text": "colunas com arte detectadas pela projeção do Pillow (sem copiar a faixa de origem) e espelho do alfa no NumPy; ~7% menos CPU com 1 núcleo na arte RGBA, sem ganho medível no relógio com 4 núcleos; PRT idêntico.",
+      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.83.md"
+    }
+  ]
+}

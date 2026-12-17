@@ -1,17 +1,17 @@
 const fs = require('fs');
 const path = require('path');
 
+/* Copia a página para dist/. A raiz já é publicável; o build só separa o que vai ao ar. */
 const root = __dirname;
 const dist = path.join(root, 'dist');
-const files = ['index.html', 'styles.css', 'script.js'];
+const entries = ['index.html', 'styles.css', 'script.js', 'robots.txt', 'sitemap.xml', 'manus-routes.json', 'js', 'images', 'fonts', 'data'];
 
 fs.rmSync(dist, { recursive: true, force: true });
-fs.mkdirSync(path.join(dist, 'images'), { recursive: true });
-for (const file of files) fs.copyFileSync(path.join(root, file), path.join(dist, file));
-for (const file of ['manus-routes.json', 'robots.txt', 'sitemap.xml']) {
-  fs.copyFileSync(path.join(root, 'public', file), path.join(dist, file === 'manus-routes.json' ? file : file));
+fs.mkdirSync(dist, { recursive: true });
+for (const entry of entries) {
+  const from = path.join(root, entry);
+  if (!fs.existsSync(from)) throw new Error(`Arquivo ausente: ${entry}`);
+  fs.cpSync(from, path.join(dist, entry), { recursive: true });
 }
-for (const file of fs.readdirSync(path.join(root, 'public', 'images'))) {
-  fs.copyFileSync(path.join(root, 'public', 'images', file), path.join(dist, 'images', file));
-}
+fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 console.log(`Static build ready: ${path.relative(root, dist)}`);

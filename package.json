@@ -2,10 +2,13 @@
   "name": "autorip-venda",
   "version": "1.0.0",
   "private": true,
-  "description": "Landing page comercial do AutoRIP para DTF e DTF UV",
+  "description": "Landing page do AutoRIP para DTF e DTF UV, sincronizada com o programa",
   "scripts": {
+    "sync": "node tools/sync-program.cjs",
+    "sync:local": "node tools/sync-program.cjs --repo ../Autorip",
+    "capture": "node tools/capture/capture.cjs ../Autorip images",
     "build": "node build.js",
-    "dev": "node server.js",
+    "dev": "node build.js && node server.js",
     "start": "node server.js"
   },
   "engines": {
