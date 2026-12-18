@@ -1,39 +1,91 @@
-const whatsappNumber = '5511953336229';
-const messages = {
-  demo: 'Olá! Quero conhecer o AutoRIP e agendar uma demonstração para minha operação DTF/DTF UV.',
-  buy: 'Olá! Tenho interesse em comprar o AutoRIP. Quero conversar sobre minha operação e os próximos passos.'
-};
+(() => {
+  const site = window.AUTORIP_SITE || {};
 
-function whatsappUrl(kind = 'demo') {
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(messages[kind] || messages.demo)}`;
-}
+  /* Contatos: WhatsApp com mensagem pronta, Instagram e Facebook só se configurados. */
+  function contactUrl(kind, message) {
+    if (kind === 'whatsapp') {
+      const number = String(site.whatsapp || '').replace(/\D/g, '');
+      if (!number) return null;
+      const text = (site.messages || {})[message || 'buy'];
+      return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+    }
+    const url = String(site[kind] || '').trim();
+    return /^https:\/\/(www\.|m\.)?(instagram\.com|facebook\.com|fb\.com)\//i.test(url) ? url : null;
+  }
 
-document.querySelectorAll('[data-wa]').forEach((link) => {
-  link.href = whatsappUrl(link.dataset.wa);
-});
+  document.querySelectorAll('[data-contact]').forEach((link) => {
+    const url = contactUrl(link.dataset.contact, link.dataset.message);
+    if (url) {
+      link.href = url;
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  });
+  document.querySelectorAll('[data-contact-label]').forEach((label) => {
+    const url = contactUrl(label.dataset.contactLabel);
+    const handle = url && url.replace(/\/+$/, '').split('/').pop();
+    if (handle && label.dataset.contactLabel === 'instagram') label.textContent = `@${handle}`;
+  });
 
-const menuToggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.site-nav');
-function setMenu(open, returnFocus = false) {
-  if (!nav || !menuToggle) return;
-  nav.classList.toggle('open', open);
-  document.body.classList.toggle('menu-open', open);
-  menuToggle.setAttribute('aria-expanded', String(open));
-  const indicator = menuToggle.querySelector('span');
-  if (indicator) indicator.textContent = open ? '−' : '+';
-  if (open) nav.querySelector('a')?.focus();
-  else if (returnFocus) menuToggle.focus();
-}
-menuToggle?.addEventListener('click', () => {
-  const open = !nav?.classList.contains('open');
-  setMenu(open);
-  if (!open) menuToggle.focus();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && nav?.classList.contains('open')) setMenu(false, true);
-});
-document.querySelectorAll('.site-nav a').forEach((link) => link.addEventListener('click', () => {
-  setMenu(false);
-}));
+  /* Menu do topo no celular. */
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Fechar' : 'Menu';
+  }
+  toggle?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
-document.querySelector('.final-cta small').textContent = `11 95333-6229 · atendimento comercial · ${new Date().getFullYear()}`;
+  /* Botão flutuante de contato. */
+  const dockToggle = document.querySelector('.dock-toggle');
+  const dockMenu = document.getElementById('dock-menu');
+  function setDock(open) {
+    dockMenu.hidden = !open;
+    dockToggle.setAttribute('aria-expanded', String(open));
+    if (open) dockMenu.querySelector('a:not([hidden])')?.focus();
+  }
+  dockToggle?.addEventListener('click', () => setDock(dockMenu.hidden));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (nav?.classList.contains('open')) { setMenu(false); toggle.focus(); }
+    if (dockMenu && !dockMenu.hidden) { setDock(false); dockToggle.focus(); }
+  });
+  document.addEventListener('click', (event) => {
+    if (dockMenu && !dockMenu.hidden && !event.target.closest('.contact-dock')) setDock(false);
+  });
+
+  /* Novidades: a página já sai com a versão do último build; aqui conferimos o
+     repositório do programa e trocamos o conteúdo se houver versão mais nova. */
+  const program = window.AutoRIPProgram;
+  const list = document.querySelector('[data-program="changes"]');
+  const status = document.querySelector('[data-program="status"]');
+  const currentVersion = () => document.querySelector('[data-program="version"]')?.textContent.trim() || '0';
+
+  function applyVersion(version, changes) {
+    document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = version; });
+    if (list && changes.length) list.innerHTML = program.renderChanges(changes, 6);
+  }
+
+  async function refreshFromProgram() {
+    if (!program || site.liveUpdates === false || !list) return;
+    try {
+      const response = await fetch(program.README_URL, { cache: 'no-cache' });
+      if (!response.ok) return;
+      const parsed = program.parseReadme(await response.text());
+      if (!parsed.version || !parsed.changes.length) return;
+      if (program.compareVersions(parsed.version, currentVersion()) > 0) {
+        applyVersion(parsed.version, parsed.changes);
+        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'agora há pouco'; });
+        if (status) status.textContent = `Versão ${parsed.version} acabou de sair e já está na lista.`;
+      }
+    } catch {
+      /* Sem rede: fica valendo o conteúdo do último build. */
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshFromProgram);
+  else refreshFromProgram();
+})();

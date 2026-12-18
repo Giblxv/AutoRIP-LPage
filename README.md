@@ -1,14 +1,66 @@
-# AutoRIP-LPage
+# AutoRIP — landing page
 
-Landing page comercial do AutoRIP para operações DTF e DTF UV.
+Página de vendas do [AutoRIP](https://github.com/Giblxv/Autorip), o RIP automático para DTF e DTF UV.
+Publicada em <https://giblxv.github.io/AutoRIP-LPage/>.
 
-A página usa apenas capturas reais da interface do AutoRIP e da interface mobile usada no APK, sem imagens geradas ou mockups fotográficos. As imagens ficam em `public/images`.
+A identidade visual é a do próprio painel do programa (tema *Looney Psychedelic*):
+roxo tinta `#0d071a`, ciano `#00f5d4`, magenta `#ff2a85`, amarelo `#ffe600`, botões
+"adesivo" com contorno preto e sombra dura, os anéis CMY da marca e o fundo de tinta
+do instalador. Títulos em Bricolage Grotesque e texto em Inter (fontes OFL, servidas
+pelo próprio site, sem Google Fonts).
 
-## Desenvolvimento
+## Contatos (WhatsApp, Instagram, Facebook)
 
-```bash
-npm run build
-npm run dev
+Edite só `js/config.js`:
+
+```js
+whatsapp: '5511953336229',
+instagram: 'https://www.instagram.com/seu_perfil',
+facebook: 'https://www.facebook.com/sua_pagina',
 ```
 
-A saída estática é gerada em `dist/`. Os CTAs comerciais abrem o WhatsApp `11 95333-6229`.
+Um perfil vazio esconde o botão. Os botões aparecem no topo, no fim da página e no
+botão flutuante "Falar com a gente". O WhatsApp abre com mensagem pronta (comprar ou
+pedir demonstração), também editável no mesmo arquivo.
+
+## Como o site acompanha o programa
+
+São três camadas, da mais rápida para a mais completa:
+
+1. **No navegador do visitante** (`script.js`): ao abrir a página, ela lê o README do
+   `Giblxv/Autorip` no GitHub. Se houver versão mais nova que a do último build, troca
+   a versão e a lista de novidades na hora.
+2. **A cada 6 horas** (`.github/workflows/pages.yml`): o GitHub Actions baixa o
+   programa, roda `tools/sync-program.cjs` (versão, data e novidades no `index.html`
+   e em `data/program.json`), sobe o painel real com artes de exemplo e tira capturas
+   novas (`tools/capture/`), grava no `main` e publica no Pages.
+3. **Na hora de uma release (opcional)**: no repositório do AutoRIP, um passo que
+   dispara o evento `autorip-atualizado` publica o site sem esperar as 6 horas:
+
+   ```yaml
+   - name: Avisar a landing page
+     run: |
+       curl -fsS -X POST \
+         -H "Authorization: Bearer ${{ secrets.LANDING_DISPATCH_TOKEN }}" \
+         -H "Accept: application/vnd.github+json" \
+         https://api.github.com/repos/Giblxv/AutoRIP-LPage/dispatches \
+         -d '{"event_type":"autorip-atualizado"}'
+   ```
+
+   `LANDING_DISPATCH_TOKEN` é um token fino com permissão *Contents: write* só neste
+   repositório.
+
+A lista de novidades vem da seção **Histórico recente** do README do programa
+(linhas `- **0.8.x:** texto [Notas](...)`). Mantenha esse formato.
+
+## Comandos
+
+```bash
+npm run sync          # lê o README publicado no GitHub
+npm run sync:local    # lê ../Autorip
+npm run capture       # tira capturas do painel de ../Autorip (requer Python + Playwright)
+npm run build         # gera dist/
+npm run dev           # build + servidor em http://localhost:3000
+```
+
+A raiz do repositório também é publicável como está (modo "deploy from branch").
