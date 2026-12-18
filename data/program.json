@@ -1,8 +1,14 @@
 {
   "repository": "Giblxv/Autorip",
-  "version": "0.8.112",
+  "version": "0.8.113",
   "updatedAt": "2026-12-16T11:15:33+00:00",
   "changes": [
+    {
+      "version": "0.8.113",
+      "html": "Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.",
+      "text": "Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.",
+      "notesUrl": "https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente"
+    },
     {
       "version": "0.8.112",
       "html": "Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.",
@@ -176,12 +182,6 @@
       "html": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
       "text": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
       "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.84.md"
-    },
-    {
-      "version": "0.8.83",
-      "html": "colunas com arte detectadas pela projeção do Pillow (sem copiar a faixa de origem) e espelho do alfa no NumPy; ~7% menos CPU com 1 núcleo na arte RGBA, sem ganho medível no relógio com 4 núcleos; PRT idêntico.",
-      "text": "colunas com arte detectadas pela projeção do Pillow (sem copiar a faixa de origem) e espelho do alfa no NumPy; ~7% menos CPU com 1 núcleo na arte RGBA, sem ganho medível no relógio com 4 núcleos; PRT idêntico.",
-      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.83.md"
     }
   ]
 }
