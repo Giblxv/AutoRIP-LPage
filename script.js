@@ -78,6 +78,27 @@
     if (dockMenu && !dockMenu.hidden && !event.target.closest('.contact-dock')) setDock(false);
   });
 
+  /* Novidades no celular: começa com 3 e um botão mostra o resto. */
+  const moreNews = document.querySelector('.more-news');
+  const releases = document.getElementById('lista-novidades');
+  const narrow = window.matchMedia('(max-width: 560px)');
+  function setupNews() {
+    if (!moreNews || !releases) return;
+    const extra = releases.children.length - 3;
+    const collapse = narrow.matches && extra > 0 && moreNews.getAttribute('aria-expanded') !== 'true';
+    releases.classList.toggle('collapsed', collapse);
+    moreNews.hidden = !collapse;
+    moreNews.textContent = `Ver mais ${extra} novidade${extra === 1 ? '' : 's'}`;
+  }
+  moreNews?.addEventListener('click', () => {
+    moreNews.setAttribute('aria-expanded', 'true');
+    releases.classList.remove('collapsed');
+    moreNews.hidden = true;
+    releases.children[3]?.querySelector('a')?.focus();
+  });
+  narrow.addEventListener?.('change', setupNews);
+  setupNews();
+
   /* Novidades: a página já sai com a versão do último build; aqui conferimos o
      repositório do programa e trocamos o conteúdo se houver versão mais nova. */
   const program = window.AutoRIPProgram;
@@ -88,6 +109,7 @@
   function applyVersion(version, changes) {
     document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = version; });
     if (list && changes.length) list.innerHTML = program.renderChanges(changes, 6);
+    setupNews();
   }
 
   async function refreshFromProgram() {

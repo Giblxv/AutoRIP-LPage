@@ -245,7 +245,7 @@
         <p>Esta lista vem direto do repositório do AutoRIP. Saiu versão nova, ela aparece aqui.</p>
         <p class="news-status" data-program="status" aria-live="polite"></p>
       </div>
-      <ol class="releases" data-program="changes">
+      <ol class="releases" id="lista-novidades" data-program="changes">
 <!-- @program:changes -->
 <li class="release"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
 <li class="release"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
@@ -255,6 +255,7 @@
 <li class="release"><p class="release-version">v0.8.109</p><p class="release-text">Polimento do painel: cabeçalho numa linha com uma ação principal colorida, botões do mesmo tamanho, Configurações mais calmas, avisos sem 🎉 e movimento discreto (trabalho novo entrando na fila, diálogos e avisos), respeitando &quot;reduzir movimento&quot;.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.109.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.109</a></li>
 <!-- @end -->
       </ol>
+      <button class="more-news" type="button" aria-controls="lista-novidades" aria-expanded="false" hidden>Ver mais novidades</button>
       <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo</a>
     </section>
 
