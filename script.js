@@ -78,6 +78,23 @@
     if (dockMenu && !dockMenu.hidden && !event.target.closest('.contact-dock')) setDock(false);
   });
 
+  /* Capturas: abrem em tamanho real numa janela por cima da página. */
+  const lightbox = document.querySelector('.lightbox');
+  if (lightbox && typeof lightbox.showModal === 'function') {
+    const big = lightbox.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        big.src = link.getAttribute('href');
+        big.alt = link.querySelector('img')?.alt || '';
+        lightbox.showModal();
+        lightbox.scrollTop = 0;
+      });
+    });
+    lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+  }
+
   /* Novidades no celular: começa com 3 e um botão mostra o resto. */
   const moreNews = document.querySelector('.more-news');
   const releases = document.getElementById('lista-novidades');

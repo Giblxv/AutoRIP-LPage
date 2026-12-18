@@ -142,7 +142,7 @@
       </div>
       <figure class="hero-shot">
         <div class="sticker sticker-tilt">
-          <img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" fetchpriority="high" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" />
+          <a class="zoom" href="images/painel-desktop.webp" aria-label="Abrir a captura em tamanho real"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" fetchpriority="high" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         </div>
         <figcaption>Painel real do AutoRIP <span data-program="version"><!-- @program:version -->0.8.114<!-- @end --></span>, com artes de exemplo.</figcaption>
       </figure>
@@ -220,13 +220,13 @@
         <p class="quiet">As artes continuam na pasta. O planejamento não manda nada para a impressora.</p>
       </div>
       <figure class="sticker">
-        <img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1230" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" />
+        <a class="zoom" href="images/planejador.webp" aria-label="Abrir a captura em tamanho real"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1230" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
       </figure>
     </section>
 
     <section class="mobile" aria-labelledby="celular-titulo">
       <figure class="phone">
-        <img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="310px" width="780" height="1688" loading="lazy" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" />
+        <a class="zoom" href="images/painel-celular.webp" aria-label="Abrir a captura em tamanho real"><img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="310px" width="780" height="1688" loading="lazy" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
       </figure>
       <div class="mobile-copy">
         <h2 id="celular-titulo">A fila no bolso, o RIP no computador</h2>
@@ -327,6 +327,11 @@
     <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
     <p>RIP automático para DTF e DTF UV. Versão <span data-program="version"><!-- @program:version -->0.8.114<!-- @end --></span>.</p>
   </footer>
+
+  <dialog class="lightbox" aria-label="Captura em tamanho real">
+    <button class="lightbox-close" type="button">Fechar</button>
+    <img alt="" />
+  </dialog>
 
   <div class="contact-dock">
     <div class="dock-menu" id="dock-menu" hidden>
