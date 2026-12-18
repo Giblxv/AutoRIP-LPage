@@ -1,8 +1,14 @@
 {
   "repository": "Giblxv/Autorip",
-  "version": "0.8.114",
-  "updatedAt": "2026-12-18T01:24:12Z",
+  "version": "0.8.115",
+  "updatedAt": "2026-12-18T02:51:42Z",
   "changes": [
+    {
+      "version": "0.8.115",
+      "html": "Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.",
+      "text": "Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (\"4 a imprimir\", \"0 / 100 na fila\"), selo \"Modo offline\" que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.",
+      "notesUrl": "https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente"
+    },
     {
       "version": "0.8.114",
       "html": "Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.",
@@ -176,12 +182,6 @@
       "html": "branco da tira toda coberta (arte opaca) sem máscara nem morfologia na tira: recuo das bordas fatorado em linhas × colunas; arte RGB 40 × 30 cm: ~8–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
       "text": "branco da tira toda coberta (arte opaca) sem máscara nem morfologia na tira: recuo das bordas fatorado em linhas × colunas; arte RGB 40 × 30 cm: ~8–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
       "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.86.md"
-    },
-    {
-      "version": "0.8.85",
-      "html": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
-      "text": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
-      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.85.md"
     }
   ]
 }

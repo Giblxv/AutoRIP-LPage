@@ -31,7 +31,7 @@
     "name": "AutoRIP",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "0.8.114",
+    "softwareVersion": "0.8.115",
     "description": "RIP automático para DTF e DTF UV que gera arquivos PRT para o PrintExp.",
     "inLanguage": "pt-BR"
   }
@@ -60,7 +60,7 @@
       <div class="hero-copy">
         <a class="version-pill" href="#novidades">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>Versão <b data-program="version"><!-- @program:version -->0.8.114<!-- @end --></b>, atualizada em <span data-program="date"><!-- @program:date -->17 de dezembro de 2026<!-- @end --></span></span>
+          <span>Versão <b data-program="version"><!-- @program:version -->0.8.115<!-- @end --></b>, atualizada em <span data-program="date"><!-- @program:date -->17 de dezembro de 2026<!-- @end --></span></span>
         </a>
         <h1>Da arte ao PRT sem parar a produção.</h1>
         <p class="lead">O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o <b>.PRT</b> pronto para o PrintExp. Para DTF e DTF UV, rodando no seu computador, com a fila na palma da mão.</p>
@@ -78,7 +78,7 @@
         <div class="sticker sticker-tilt">
           <img src="images/painel-desktop.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" />
         </div>
-        <figcaption>Painel real do AutoRIP <span data-program="version"><!-- @program:version -->0.8.114<!-- @end --></span>, com artes de exemplo.</figcaption>
+        <figcaption>Painel real do AutoRIP <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>, com artes de exemplo.</figcaption>
       </figure>
     </section>
 
@@ -181,12 +181,12 @@
       </div>
       <ol class="releases" data-program="changes">
 <!-- @program:changes -->
+<li class="release"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
 <li class="release"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
 <li class="release"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
 <li class="release"><p class="release-version">v0.8.112</p><p class="release-text">Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.112</a></li>
 <li class="release"><p class="release-version">v0.8.111</p><p class="release-text">Incorpora a evolução contínua do Manus (ciclos 11–191, PR #153): robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.111</a></li>
 <li class="release"><p class="release-version">v0.8.110</p><p class="release-text">Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.110</a></li>
-<li class="release"><p class="release-version">v0.8.109</p><p class="release-text">Polimento do painel: cabeçalho numa linha com uma ação principal colorida, botões do mesmo tamanho, Configurações mais calmas, avisos sem 🎉 e movimento discreto (trabalho novo entrando na fila, diálogos e avisos), respeitando &quot;reduzir movimento&quot;.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.109.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.109</a></li>
 <!-- @end -->
       </ol>
       <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo</a>
@@ -254,7 +254,7 @@
 
   <footer class="footer">
     <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
-    <p>RIP automático para DTF e DTF UV. Versão <span data-program="version"><!-- @program:version -->0.8.114<!-- @end --></span>.</p>
+    <p>RIP automático para DTF e DTF UV. Versão <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>.</p>
   </footer>
 
   <div class="contact-dock">
