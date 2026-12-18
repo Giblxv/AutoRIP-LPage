@@ -46,6 +46,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Testar o leitor de novidades
+        run: npm test
+
       - name: Atualizar versão e novidades
         run: node tools/sync-program.cjs --repo _autorip
 
