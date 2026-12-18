@@ -85,7 +85,7 @@ fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'capturas.json'), `${JSON.stringify({
       version: ready.version,
       capturedAt: new Date().toISOString(),
-      files: ['painel-desktop.webp', 'planejador.webp', 'painel-celular.webp', 'og.jpg'],
+      files: fs.readdirSync(out).filter((name) => name !== 'capturas.json').sort(),
     }, null, 2)}\n`);
     console.log(`Capturas da versão ${ready.version} salvas em ${out}`);
   } finally {

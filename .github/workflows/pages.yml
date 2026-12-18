@@ -64,6 +64,7 @@ jobs:
           npx playwright install --with-deps chromium
           AUTORIP_PYTHON=python node tools/capture/capture.cjs _autorip _capturas
           cp _capturas/* images/
+          python tools/capture/dims.py index.html
 
       - name: Guardar as mudanças no repositório
         if: github.ref == 'refs/heads/main'
