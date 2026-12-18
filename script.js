@@ -35,9 +35,26 @@
     nav.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.textContent = open ? 'Fechar' : 'Menu';
+    document.querySelector('.contact-dock')?.classList.toggle('menu-open', open);
   }
   toggle?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  /* Menu do topo marca a seção que está na tela. */
+  const navLinks = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
+  const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (sections.length && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((a) => {
+          if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((section) => spy.observe(section));
+  }
 
   /* Botão flutuante de contato. */
   const dockToggle = document.querySelector('.dock-toggle');

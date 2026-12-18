@@ -83,6 +83,7 @@ p { margin: 0; text-wrap: pretty; }
 .site-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .site-nav a { padding: 8px 12px; border-radius: 10px; color: var(--muted); font-weight: 600; text-decoration: none; }
 .site-nav a:hover { color: var(--text); background: var(--raised); }
+.site-nav a[aria-current] { color: var(--text); box-shadow: inset 0 -3px 0 var(--c); }
 .site-nav .nav-buy { margin-left: 8px; border: 2px solid var(--k); background: var(--y); color: var(--k); box-shadow: 3px 3px 0 var(--k); }
 .site-nav .nav-buy:hover { background: var(--y); color: var(--k); transform: translateY(-1px); }
 .menu-toggle { display: none; }
@@ -291,7 +292,7 @@ p { margin: 0; text-wrap: pretty; }
   transition: transform .25s ease, opacity .25s ease, visibility 0s;
 }
 /* Some enquanto os botões de compra do topo ou a seção de contato estão na tela. */
-.contact-dock.away { transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .25s ease, visibility 0s .25s; }
+.contact-dock.menu-open, .contact-dock.away { transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .25s ease, visibility 0s .25s; }
 .dock-toggle {
   min-height: 52px; padding: 12px 20px 12px 46px; border: 2px solid var(--k); border-radius: 999px; cursor: pointer;
   background: var(--y) url("images/brand-mark.png") 8px 50% / 30px no-repeat; color: var(--k);
