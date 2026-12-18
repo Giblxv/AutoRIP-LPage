@@ -38,6 +38,23 @@ async function readSource() {
   return { readme: await response.text(), commitDate: null, initVersion: null };
 }
 
+/* Dados estruturados das dúvidas (FAQPage), sempre iguais às perguntas da página. */
+function withFaqData(html) {
+  const section = html.match(/<section class="faq"[\s\S]*?<\/section>/);
+  if (!section) return html;
+  const text = (fragment) => fragment.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const questions = [...section[0].matchAll(/<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map(([, question, answer]) => ({ '@type': 'Question', name: text(question), acceptedAnswer: { '@type': 'Answer', text: text(answer) } }));
+  if (!questions.length) return html;
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions }, null, 2)
+    .replace(/</g, '\\u003c').replace(/\n/g, '\n  ');
+  const block = `<script type="application/ld+json" id="faq-dados">\n  ${json}\n  </script>`;
+  return /<script type="application\/ld\+json" id="faq-dados">[\s\S]*?<\/script>/.test(html)
+    ? html.replace(/<script type="application\/ld\+json" id="faq-dados">[\s\S]*?<\/script>/, block)
+    : html.replace('</head>', `  ${block}\n</head>`);
+}
+
 function replaceBlock(html, name, content) {
   const re = new RegExp(`(<!-- @program:${name} -->)[\\s\\S]*?(<!-- @end -->)`, 'g');
   if (!re.test(html)) throw new Error(`Marcador @program:${name} não encontrado no index.html`);
@@ -70,6 +87,18 @@ function replaceBlock(html, name, content) {
   html = replaceBlock(html, 'date', program.escapeHtml(dateText));
   html = replaceBlock(html, 'changes', `\n${program.renderChanges(parsed.changes, CHANGES_ON_PAGE)}\n`);
   html = html.replace(/("softwareVersion"\s*:\s*")[^"]*(")/, `$1${version}$2`);
+  html = withFaqData(html);
   fs.writeFileSync(indexFile, html);
+
+  // Data da última mudança no sitemap, para os buscadores saberem que a página mudou.
+  const sitemapFile = path.join(root, 'sitemap.xml');
+  if (!Number.isNaN(date.getTime()) && fs.existsSync(sitemapFile)) {
+    const day = date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    const sitemap = fs.readFileSync(sitemapFile, 'utf8');
+    const next = /<lastmod>/.test(sitemap)
+      ? sitemap.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`)
+      : sitemap.replace(/(<loc>[^<]*<\/loc>)/, `$1\n    <lastmod>${day}</lastmod>`);
+    if (next !== sitemap) fs.writeFileSync(sitemapFile, next);
+  }
   console.log(`AutoRIP ${version}: ${parsed.changes.length} novidades lidas, página atualizada.`);
 })().catch((error) => { console.error(error.message); process.exit(1); });
