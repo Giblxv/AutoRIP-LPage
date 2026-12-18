@@ -51,11 +51,23 @@ São três camadas, da mais rápida para a mais completa:
    repositório.
 
 A lista de novidades vem da seção **Histórico recente** do README do programa
-(linhas `- **0.8.x:** texto [Notas](...)`). Mantenha esse formato.
+(linhas `- **0.8.x:** texto [Notas](...)`). Mantenha esse formato. Só a primeira
+frase de cada versão aparece; referências internas como `(PR #153)` são tiradas.
+Os testes desse leitor (`npm test`) rodam antes de cada publicação.
+
+## Imagens e desempenho
+
+- As capturas têm uma versão menor (`-720`, `-560`, `-400`) usada no celular
+  (`srcset`). `tools/capture/optimize.py` gera as duas; `tools/capture/dims.py`
+  acerta `width`/`height` no HTML depois de cada captura.
+- O fundo do topo é `images/backdrop.avif` (com `backdrop.webp` de reserva).
+- As fontes já vêm recortadas: Bricolage só no peso 800 e Inter de 400 a 800,
+  ambas com Latin-1. Se for usar outro peso, gere a fonte de novo.
 
 ## Comandos
 
 ```bash
+npm test              # testes do leitor de novidades
 npm run sync          # lê o README publicado no GitHub
 npm run sync:local    # lê ../Autorip
 npm run capture       # tira capturas do painel de ../Autorip (requer Python + Playwright)
@@ -64,3 +76,6 @@ npm run dev           # build + servidor em http://localhost:3000
 ```
 
 A raiz do repositório também é publicável como está (modo "deploy from branch").
+Hoje o Pages está publicando a raiz do `main`. Para publicar só a pasta `dist/`
+(sem README, ferramentas e testes), troque em *Settings → Pages → Source* para
+**GitHub Actions**: o workflow já faz o build e a publicação.
