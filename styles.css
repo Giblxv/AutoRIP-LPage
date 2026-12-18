@@ -231,8 +231,10 @@ p { margin: 0; text-wrap: pretty; }
 .honest p { margin-top: 14px; max-width: 60em; color: var(--muted); }
 
 /* Dúvidas */
-.faq h2 { margin-bottom: 36px; }
-.faq-list { display: grid; gap: 12px; max-width: 54rem; }
+.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.faq-intro { position: sticky; top: 104px; display: grid; gap: 18px; justify-items: start; }
+.faq-intro p { color: var(--muted); max-width: 26em; }
+.faq-list { display: grid; gap: 12px; }
 .faq details { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
 .faq details[open] { border-color: var(--k); box-shadow: 4px 4px 0 var(--k); }
 .faq summary {
@@ -299,7 +301,8 @@ p { margin: 0; text-wrap: pretty; }
   .pipeline .step::after { display: none; }
 }
 @media (max-width: 900px) {
-  .hero, .showcase, .mobile { grid-template-columns: minmax(0, 1fr); }
+  .hero, .showcase, .mobile, .faq { grid-template-columns: minmax(0, 1fr); }
+  .faq-intro { position: static; }
   .hero-shot { max-width: 640px; }
   .section-head { grid-template-columns: minmax(0, 1fr); }
   .news-status { grid-column: 1; }

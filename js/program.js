@@ -35,7 +35,12 @@
   /* Primeira frase da nota: o resto fica no link de detalhes. */
   function firstSentence(markdown) {
     const parts = String(markdown).split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ*🖨📡⚠💧])/);
-    return parts[0];
+    // Referências internas de desenvolvimento, como "(ciclos 11–191, PR #153)", não dizem nada a quem compra.
+    let lead = parts[0].replace(/\s*\([^()]*(?:PR\s*#\d+|#\d{2,}|ciclos?\s+\d)[^()]*\)/gi, '');
+    // "Incorpora a evolução do Manus: robustez..." -> "Robustez..." (o nome da ferramenta de desenvolvimento sai).
+    const intro = lead.match(/^[^:]*\bManus\b[^:]*:\s*(.+)$/s);
+    if (intro) lead = intro[1].charAt(0).toUpperCase() + intro[1].slice(1);
+    return lead;
   }
 
   const plain = (markdown) => String(markdown)

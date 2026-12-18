@@ -23,7 +23,7 @@
     },
     {
       "version": "0.8.111",
-      "html": "Incorpora a evolução contínua do Manus (ciclos 11–191, PR #153): robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.",
+      "html": "Robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.",
       "text": "Incorpora a evolução contínua do Manus (ciclos 11–191, PR #153): robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados. Aviso de atualização da 0.8.110 e contas mantidos; formato PRT inalterado.",
       "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md"
     },
