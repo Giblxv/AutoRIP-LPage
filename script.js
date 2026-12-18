@@ -99,7 +99,7 @@
       if (!parsed.version || !parsed.changes.length) return;
       if (program.compareVersions(parsed.version, currentVersion()) > 0) {
         applyVersion(parsed.version, parsed.changes);
-        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'agora há pouco'; });
+        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; });
         if (status) status.textContent = `Versão ${parsed.version} acabou de sair e já está na lista.`;
       }
     } catch {
@@ -107,6 +107,8 @@
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshFromProgram);
-  else refreshFromProgram();
+  // Confere as novidades só depois que a página terminou de carregar, sem disputar rede com o topo.
+  const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+  if (document.readyState === 'complete') whenIdle(refreshFromProgram);
+  else window.addEventListener('load', () => whenIdle(refreshFromProgram), { once: true });
 })();
