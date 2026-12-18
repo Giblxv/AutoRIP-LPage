@@ -305,6 +305,14 @@ p { margin: 0; text-wrap: pretty; }
 .dock-menu a[hidden] { display: none; }
 .dock-menu a:hover { background: var(--y); color: var(--k); }
 
+/* Mesma resposta ao toque em todos os botões "adesivo" */
+.dock-toggle, .lightbox-close, .more-news, .menu-toggle, .site-nav .nav-buy { transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.dock-toggle:hover, .lightbox-close:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--k); }
+.dock-toggle:active, .lightbox-close:active, .site-nav .nav-buy:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--k); }
+.more-news:hover, .menu-toggle:hover { border-color: var(--c); }
+.more-news:active, .menu-toggle:active { transform: translateY(1px); }
+.faq summary:hover { color: var(--y); }
+
 /* Capturas ampliáveis */
 .zoom { position: relative; display: block; color: inherit; border-radius: inherit; cursor: zoom-in; }
 .zoom img { border-radius: inherit; }
