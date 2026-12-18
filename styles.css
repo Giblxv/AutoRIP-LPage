@@ -219,8 +219,8 @@ p { margin: 0; text-wrap: pretty; }
 .release:first-child .release-version { color: var(--y); }
 .release-text { max-width: 46em; color: var(--muted); }
 .release-text strong { color: var(--text); }
-.release-notes { grid-column: 2; font-size: .9rem; }
-.text-link { font-weight: 700; }
+.release-notes { grid-column: 2; justify-self: start; display: inline-block; padding-block: 6px; font-size: .9rem; }
+.text-link { display: inline-block; padding-block: 6px; font-weight: 700; }
 
 /* Aviso honesto */
 .honest {
@@ -274,7 +274,12 @@ p { margin: 0; text-wrap: pretty; }
 .footer .wordmark { font-size: 1.25rem; }
 
 /* Contato flutuante */
-.contact-dock { position: fixed; right: 18px; bottom: 18px; z-index: 30; display: grid; justify-items: end; gap: 10px; }
+.contact-dock {
+  position: fixed; right: 18px; bottom: 18px; z-index: 30; display: grid; justify-items: end; gap: 10px;
+  transition: transform .25s ease, opacity .25s ease, visibility 0s;
+}
+/* Some enquanto os botões de compra do topo ou a seção de contato estão na tela. */
+.contact-dock.away { transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .25s ease, visibility 0s .25s; }
 .dock-toggle {
   min-height: 52px; padding: 12px 20px 12px 46px; border: 2px solid var(--k); border-radius: 999px; cursor: pointer;
   background: var(--y) url("images/brand-mark.png") 8px 50% / 30px no-repeat; color: var(--k);

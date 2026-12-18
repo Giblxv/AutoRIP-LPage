@@ -47,7 +47,28 @@
     dockToggle.setAttribute('aria-expanded', String(open));
     if (open) dockMenu.querySelector('a:not([hidden])')?.focus();
   }
-  dockToggle?.addEventListener('click', () => setDock(dockMenu.hidden));
+  dockToggle?.addEventListener('click', () => {
+    // Com um contato só (o WhatsApp), o botão abre direto, sem menu de uma opção.
+    const links = [...dockMenu.querySelectorAll('a:not([hidden])')];
+    if (links.length === 1) links[0].click();
+    else setDock(dockMenu.hidden);
+  });
+  const singleContact = dockMenu && dockMenu.querySelectorAll('a:not([hidden])').length === 1;
+  if (singleContact) { dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls'); }
+
+  /* Esconde o botão flutuante quando o topo (com os botões de compra) ou o contato estão visíveis. */
+  const dock = document.querySelector('.contact-dock');
+  const watched = [document.querySelector('.hero-actions'), document.getElementById('contato')].filter(Boolean);
+  if (dock && watched.length && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+      const away = visible.size > 0;
+      if (away && dockMenu && !dockMenu.hidden) setDock(false);
+      dock.classList.toggle('away', away);
+    });
+    watched.forEach((el) => observer.observe(el));
+  }
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (nav?.classList.contains('open')) { setMenu(false); toggle.focus(); }
