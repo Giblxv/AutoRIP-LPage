@@ -4,7 +4,7 @@ const path = require('path');
 /* Copia a página para dist/. A raiz já é publicável; o build só separa o que vai ao ar. */
 const root = __dirname;
 const dist = path.join(root, 'dist');
-const entries = ['index.html', 'styles.css', 'script.js', 'robots.txt', 'sitemap.xml', 'manus-routes.json', 'js', 'images', 'fonts', 'data'];
+const entries = ['index.html', '404.html', 'styles.css', 'script.js', 'robots.txt', 'sitemap.xml', 'manus-routes.json', 'js', 'images', 'fonts', 'data'];
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
