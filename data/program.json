@@ -1,8 +1,14 @@
 {
   "repository": "Giblxv/Autorip",
-  "version": "0.8.113",
-  "updatedAt": "2026-12-16T11:15:33+00:00",
+  "version": "0.8.114",
+  "updatedAt": "2026-12-18T01:24:12Z",
   "changes": [
+    {
+      "version": "0.8.114",
+      "html": "Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.",
+      "text": "Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz \"Criar conta\" e marcar como impresso avisa que o arquivo foi para o histórico.",
+      "notesUrl": "https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente"
+    },
     {
       "version": "0.8.113",
       "html": "Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.",
@@ -176,12 +182,6 @@
       "html": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
       "text": "branco da arte opaca pelo ladrilho de níveis da tela (sem limiares float32 da tira inteira); arte RGB 40 × 30 cm: ~7–11% mais rápida com 1, 2 e 4 núcleos; PRT idêntico.",
       "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.85.md"
-    },
-    {
-      "version": "0.8.84",
-      "html": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
-      "text": "cor da arte opaca em blocos de 32 linhas (CMYK e telas no cache); arte RGB 40 × 30 cm: ~5% mais rápida com 1, 2 e 4 núcleos e ~8% menos CPU; PRT idêntico.",
-      "notesUrl": "https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.84.md"
     }
   ]
 }
