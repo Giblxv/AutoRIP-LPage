@@ -1,10 +1,13 @@
 {
-  "version": "0.8.114",
-  "capturedAt": "2026-12-18T01:30:17.722Z",
+  "version": "0.8.115",
+  "capturedAt": "2026-12-18T12:36:34.707Z",
   "files": [
-    "painel-desktop.webp",
-    "planejador.webp",
+    "og.jpg",
+    "painel-celular-400.webp",
     "painel-celular.webp",
-    "og.jpg"
+    "painel-desktop-720.webp",
+    "painel-desktop.webp",
+    "planejador-560.webp",
+    "planejador.webp"
   ]
 }
