@@ -38,12 +38,11 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--paper); }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%) fixed, var(--paper); }
 body {
   margin: 0;
   overflow-x: hidden;
   color: var(--text);
-  background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%), var(--paper);
   font: 400 1.0625rem/1.6 var(--body);
   -webkit-font-smoothing: antialiased;
 }
@@ -391,12 +390,13 @@ p { margin: 0; text-wrap: pretty; }
 /* A deriva amplia o fundo além da tela: corta ali, sem criar rolagem lateral (clip não quebra o sticky). */
 main { overflow-x: clip; }
 /* Fundo de tinta: deriva devagar sozinho; com mouse, desloca alguns pixels contra o ponteiro. */
-.hero::before { animation: inkDrift 46s ease-in-out infinite alternate; will-change: transform; }
+.hero::before { animation: inkDrift 22s ease-in-out infinite alternate; will-change: transform; }
 .motion-on .hero::before { translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -12px); }
 @keyframes inkDrift {
-  0% { transform: scale(1.04); }
-  50% { transform: scale(1.08) rotate(1.2deg) translate3d(-1%, .6%, 0); }
-  100% { transform: scale(1.1) rotate(-1deg) translate3d(1%, -.6%, 0); }
+  0% { transform: scale(1.05); }
+  33% { transform: scale(1.1) rotate(2deg) translate3d(-2%, 1.2%, 0); }
+  66% { transform: scale(1.08) rotate(-1.5deg) translate3d(1.5%, -1%, 0); }
+  100% { transform: scale(1.13) rotate(1deg) translate3d(2%, .8%, 0); }
 }
 /* Captura do painel: inclina na direção do ponteiro, sem perder o giro de adesivo. */
 .motion-on .hero-shot .sticker-tilt {
@@ -422,3 +422,53 @@ main { overflow-x: clip; }
   .tap-ring { display: none; }
 }
 @media (max-width: 560px) { .motion-on .hero-shot .sticker-tilt { transform: none; } }
+
+/* Fundo vivo da página inteira: três luzes CMYK que derivam devagar atrás de tudo, com retícula por cima
+   (a textura da impressão). Camada fixa, só transform: o compositor anima sem repintar. */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; translate: calc(var(--ax, 0) * -24px) calc(var(--ay, 0) * -16px); }
+.aurora i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .2; will-change: transform; }
+.aurora i:nth-child(1) { left: -25vmax; top: -20vmax; background: radial-gradient(circle, var(--c), transparent 62%); animation: auroraA 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { right: -30vmax; top: 10vh; background: radial-gradient(circle, var(--m), transparent 62%); animation: auroraB 31s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { left: 10vw; bottom: -40vmax; background: radial-gradient(circle, var(--v), transparent 62%); opacity: .24; animation: auroraC 37s ease-in-out infinite alternate; }
+.aurora::after {
+  content: ""; position: absolute; inset: 0; opacity: .18;
+  background: radial-gradient(circle, rgba(255, 255, 255, .5) 0 1px, transparent 1.6px) 0 0 / 7px 7px;
+  -webkit-mask-image: linear-gradient(160deg, #000, transparent 45%, transparent 60%, #000);
+  mask-image: linear-gradient(160deg, #000, transparent 45%, transparent 60%, #000);
+}
+@keyframes auroraA { to { transform: translate3d(28vw, 22vh, 0) scale(1.25); } }
+@keyframes auroraB { to { transform: translate3d(-30vw, 30vh, 0) scale(.85); } }
+@keyframes auroraC { to { transform: translate3d(22vw, -38vh, 0) scale(1.2); } }
+
+/* Rolagem em 3D: cada quadro entra inclinado e assenta, e ao sair pelo topo inclina para trás.
+   Animação ligada à rolagem (animation-timeline: view()): roda no compositor, sem JavaScript.
+   Navegador sem suporte ou com "reduzir movimento": quadros parados, como antes. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pipeline, .feature-groups, .showcase, .mobile, .releases, .faq-list { perspective: 1100px; }
+    .pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .releases .release, .faq-list details {
+      transform-origin: 50% 100%;
+      animation: card3d linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    /* Colunas vizinhas chegam em sequência, como uma onda. */
+    .pipeline .step:nth-child(2), .feature-groups .group:nth-child(2) { animation-range: entry 6% exit 100%; }
+    .pipeline .step:nth-child(3) { animation-range: entry 12% exit 100%; }
+    .pipeline .step:nth-child(4) { animation-range: entry 18% exit 100%; }
+    .pipeline .step:nth-child(5) { animation-range: entry 24% exit 100%; }
+    .hero::before {
+      animation: inkDrift 22s ease-in-out infinite alternate, inkScroll linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 100vh;
+    }
+  }
+}
+@keyframes card3d {
+  entry 0% { opacity: 0; translate: 0 90px; rotate: x 34deg; scale: .9; }
+  entry 85% { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
+  exit 30% { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
+  exit 100% { opacity: .35; translate: 0 -40px; rotate: x -22deg; scale: .94; }
+}
+@keyframes inkScroll { to { scale: 1.2; opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } .aurora { translate: none; } }

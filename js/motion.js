@@ -1,5 +1,5 @@
 /* Movimento que segue o mouse, no mesmo vocabulário do painel do AutoRIP.
-   - Fundo de tinta do topo: deriva sozinho e tem paralaxe leve contra o ponteiro.
+   - Fundo de tinta do topo e luzes do fundo: derivam sozinhos e têm paralaxe leve contra o ponteiro.
    - Captura do painel: inclina alguns graus na direção do ponteiro.
    - Etapas e grupos de recursos: a borda acende onde o ponteiro está.
    - Clique em botão: um anel abre do ponto clicado.
@@ -12,20 +12,29 @@
   var root = document.documentElement;
   var hero = document.querySelector('.hero');
   var shot = document.querySelector('.hero-shot .sticker-tilt');
-  var heroVisible = true, frame = 0, lit = null;
+  var aurora = document.querySelector('.aurora');
+  var heroVisible = true, frame = 0, lit = null, last = 0;
   var target = { x: 0, y: 0, tx: 0, ty: 0 }, now = { x: 0, y: 0, tx: 0, ty: 0 };
-  var EASE = 0.1;
+  // Amortecimento por tempo (não por quadro): o mesmo deslize a 60, 120 ou 144 Hz.
+  // TAU = tempo para percorrer ~63% do caminho; ~0,6 s para assentar.
+  var TAU = 140;
 
   function enabled() { return fine.matches && !calm.matches; }
-  function schedule() { if (!frame && heroVisible && !document.hidden) frame = requestAnimationFrame(step); }
-  function step() {
+  function schedule() { if (!frame && !document.hidden) frame = requestAnimationFrame(step); }
+  function step(t) {
     frame = 0;
-    var moving = false;
-    for (var k in now) {
-      var d = target[k] - now[k];
-      if (Math.abs(d) > 0.001) { now[k] += d * EASE; moving = true; } else now[k] = target[k];
+    var dt = last ? Math.min(t - last, 64) : 16;
+    last = t;
+    var k = 1 - Math.exp(-dt / TAU), moving = false;
+    for (var key in now) {
+      var d = target[key] - now[key];
+      if (Math.abs(d) > 0.0005) { now[key] += d * k; moving = true; } else now[key] = target[key];
     }
-    if (hero) {
+    if (aurora) {
+      aurora.style.setProperty('--ax', now.x.toFixed(3));
+      aurora.style.setProperty('--ay', now.y.toFixed(3));
+    }
+    if (hero && heroVisible) {
       hero.style.setProperty('--px', now.x.toFixed(3));
       hero.style.setProperty('--py', now.y.toFixed(3));
     }
@@ -33,7 +42,7 @@
       shot.style.setProperty('--tx', (now.tx * 5).toFixed(2) + 'deg');
       shot.style.setProperty('--ty', (-now.ty * 4).toFixed(2) + 'deg');
     }
-    if (moving) schedule();
+    if (moving) schedule(); else last = 0;
   }
 
   function light(el, e) {
