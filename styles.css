@@ -384,3 +384,41 @@ p { margin: 0; text-wrap: pretty; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Movimento que segue o mouse (js/motion.js liga .motion-on só com mouse e sem "reduzir movimento").
+   Mesmo vocabulário do painel: curva (0.2,0,0,1), só transform/opacity e a luz da borda. */
+:root { --ease: cubic-bezier(.2, 0, 0, 1); }
+/* A deriva amplia o fundo além da tela: corta ali, sem criar rolagem lateral (clip não quebra o sticky). */
+main { overflow-x: clip; }
+/* Fundo de tinta: deriva devagar sozinho; com mouse, desloca alguns pixels contra o ponteiro. */
+.hero::before { animation: inkDrift 46s ease-in-out infinite alternate; will-change: transform; }
+.motion-on .hero::before { translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -12px); }
+@keyframes inkDrift {
+  0% { transform: scale(1.04); }
+  50% { transform: scale(1.08) rotate(1.2deg) translate3d(-1%, .6%, 0); }
+  100% { transform: scale(1.1) rotate(-1deg) translate3d(1%, -.6%, 0); }
+}
+/* Captura do painel: inclina na direção do ponteiro, sem perder o giro de adesivo. */
+.motion-on .hero-shot .sticker-tilt {
+  transform: perspective(1400px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) rotate(1.4deg);
+  transition: box-shadow .2s var(--ease);
+}
+/* Etapas e grupos: a borda acende onde o ponteiro está (camadas de fundo; ::before/::after já têm uso). */
+.motion-on .step.lit, .motion-on .group.lit {
+  border-color: transparent;
+  background:
+    radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 245, 212, .07), transparent 60%) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--ink, var(--c)), var(--m) 40%, var(--k) 70%) border-box;
+}
+/* Clique: anel ciano com contorno preto que abre do ponto clicado. */
+.tap-ring {
+  position: fixed; z-index: 200; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 3px solid var(--c); border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--k), inset 0 0 0 1.5px var(--k); pointer-events: none; animation: tapRing 380ms var(--ease) forwards;
+}
+@keyframes tapRing { from { opacity: 1; transform: scale(.2); } 45% { opacity: 1; } to { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero::before { animation: none; translate: none; }
+  .tap-ring { display: none; }
+}
+@media (max-width: 560px) { .motion-on .hero-shot .sticker-tilt { transform: none; } }
