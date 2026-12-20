@@ -86,6 +86,25 @@
     });
     watched.forEach((el) => observer.observe(el));
   }
+  /* Lendo (rolando para baixo): o botão flutuante sai da frente do texto.
+     Volta ao subir a página ou ao parar de rolar. Nunca some com o foco nele. */
+  if (dock) {
+    let lastY = scrollY, idle = 0, ticking = false;
+    const show = () => dock.classList.remove('reading');
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = scrollY, down = y > lastY + 4, up = y < lastY - 4;
+        if (down && !dock.contains(document.activeElement) && !(dockMenu && !dockMenu.hidden)) dock.classList.add('reading');
+        else if (up) show();
+        if (down || up) lastY = y;
+        clearTimeout(idle);
+        idle = setTimeout(show, 900);
+      });
+    }, { passive: true });
+  }
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (nav?.classList.contains('open')) { setMenu(false); toggle.focus(); }

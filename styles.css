@@ -291,7 +291,7 @@ p { margin: 0; text-wrap: pretty; }
   transition: transform .25s ease, opacity .25s ease, visibility 0s;
 }
 /* Some enquanto os botões de compra do topo ou a seção de contato estão na tela. */
-.contact-dock.menu-open, .contact-dock.away { transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .25s ease, visibility 0s .25s; }
+.contact-dock.menu-open, .contact-dock.away, .contact-dock.reading { transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .25s ease, visibility 0s .25s; }
 .dock-toggle {
   min-height: 52px; padding: 12px 20px 12px 46px; border: 2px solid var(--k); border-radius: 999px; cursor: pointer;
   background: var(--y) url("images/brand-mark.png") 8px 50% / 30px no-repeat; color: var(--k);
@@ -445,8 +445,7 @@ main { overflow-x: clip; }
    Navegador sem suporte ou com "reduzir movimento": quadros parados, como antes. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .pipeline, .feature-groups, .showcase, .mobile, .releases, .faq-list { perspective: 1100px; }
-    .pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .releases .release, .faq-list details {
+    .pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .faq-list details {
       transform-origin: 50% 100%;
       animation: card3d linear both;
       animation-timeline: view();
@@ -457,6 +456,10 @@ main { overflow-x: clip; }
     .pipeline .step:nth-child(3) { animation-range: entry 12% exit 100%; }
     .pipeline .step:nth-child(4) { animation-range: entry 18% exit 100%; }
     .pipeline .step:nth-child(5) { animation-range: entry 24% exit 100%; }
+    /* Novidades: itens finos entram mais cedo e com menos inclinação (a lista não fica vazia). */
+    .releases .release { transform-origin: 0 100%; animation: card3dSoft linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    /* Barra de leitura: a linha CMYK do topo enche conforme a página desce. */
+    .topbar::after { animation: readProgress linear both; animation-timeline: scroll(root); }
     .hero::before {
       animation: inkDrift 22s ease-in-out infinite alternate, inkScroll linear both;
       animation-timeline: auto, scroll(root);
@@ -472,3 +475,30 @@ main { overflow-x: clip; }
 }
 @keyframes inkScroll { to { scale: 1.2; opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } .aurora { translate: none; } }
+@keyframes card3dSoft { from { opacity: 0; translate: 0 36px; rotate: x 18deg; } to { opacity: 1; translate: 0 0; rotate: x 0deg; } }
+@keyframes readProgress { from { scale: 0 1; } to { scale: 1 1; } }
+/* Linha CMYK do topo: trilho apagado + barra acesa que mostra quanto da página já foi lida. */
+.topbar { border-image: none; border-bottom-color: transparent; }
+.topbar::before, .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: linear-gradient(90deg, var(--c), var(--m), var(--y)); pointer-events: none; }
+.topbar::before { opacity: .28; }
+.topbar::after { transform-origin: 0 50%; }
+
+/* Abertura: o texto do topo sobe em cascata. O título e a captura só deslizam (sem sumir),
+   para não atrasar a maior pintura da página (LCP). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * { animation: heroIn 720ms var(--ease) backwards; }
+  .hero-copy > :nth-child(1) { animation-delay: 60ms; }
+  .hero-copy > :nth-child(2) { animation-name: heroSlide; animation-delay: 120ms; }
+  .hero-copy > :nth-child(3) { animation-name: heroSlide; animation-delay: 220ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 300ms; }
+  .hero-copy > :nth-child(5) { animation-delay: 380ms; }
+  .hero-shot { animation: heroSlide 900ms var(--ease) 160ms backwards; }
+}
+@keyframes heroIn { from { opacity: 0; translate: 0 22px; } }
+@keyframes heroSlide { from { translate: 0 22px; } }
+
+/* Profundidade para o 3D dos quadros (só afeta filhos girados). */
+.pipeline, .feature-groups, .showcase, .mobile, .releases, .faq-list { perspective: 1100px; }
+/* Navegador sem rolagem ligada à animação (Firefox): o mesmo 3D, disparado ao aparecer na tela. */
+.reveal3d { opacity: 0; translate: 0 70px; rotate: x 26deg; scale: .94; transform-origin: 50% 100%; transition: opacity .7s var(--ease), translate .8s var(--ease), rotate .8s var(--ease), scale .8s var(--ease); }
+.reveal3d.in { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }

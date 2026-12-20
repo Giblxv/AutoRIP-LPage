@@ -95,6 +95,24 @@
       if (heroVisible) schedule();
     }).observe(hero);
   }
+  // Sem rolagem ligada à animação (Firefox): o mesmo 3D ao aparecer na tela, uma vez.
+  if (!calm.matches && !(window.CSS && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in window) {
+    var cards = document.querySelectorAll('.pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .releases .release, .faq-list details');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(cards, function (el, i) {
+      var r = el.getBoundingClientRect();
+      if (r.top < innerHeight) return; // já na tela ao abrir: fica como está
+      el.classList.add('reveal3d');
+      el.style.transitionDelay = (i % 5) * 60 + 'ms';
+      io.observe(el);
+    });
+  }
   sync();
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onDown, { passive: true });
