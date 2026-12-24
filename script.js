@@ -73,9 +73,9 @@
   const singleContact = dockMenu && dockMenu.querySelectorAll('a:not([hidden])').length === 1;
   if (singleContact) { dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls'); }
 
-  /* Esconde o botão flutuante quando o topo (com os botões de compra) ou o contato estão visíveis. */
+  /* Esconde o botão flutuante quando o topo (com os botões de compra), o contato ou o rodapé estão visíveis. */
   const dock = document.querySelector('.contact-dock');
-  const watched = [document.querySelector('.hero-actions'), document.getElementById('contato')].filter(Boolean);
+  const watched = [document.querySelector('.hero-actions'), document.getElementById('contato'), document.querySelector('.footer')].filter(Boolean);
   if (dock && watched.length && 'IntersectionObserver' in window) {
     const visible = new Set();
     const observer = new IntersectionObserver((entries) => {
@@ -194,4 +194,28 @@
   const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
   if (document.readyState === 'complete') whenIdle(refreshFromProgram);
   else window.addEventListener('load', () => whenIdle(refreshFromProgram), { once: true });
+
+  /* Links que abrem outra aba avisam isso aos leitores de tela. */
+  const markExternal = (scope) => scope.querySelectorAll('a[target="_blank"]:not([data-ext])').forEach((a) => {
+    a.dataset.ext = '';
+    const note = document.createElement('span');
+    note.className = 'sr-only';
+    note.textContent = ' (abre em outra aba)';
+    a.appendChild(note);
+  });
+  markExternal(document);
+  if (list && 'MutationObserver' in window) new MutationObserver(() => markExternal(list)).observe(list, { childList: true });
+
+  /* Dúvidas: um endereço com #duvida-... abre a pergunta certa. */
+  const openFromHash = () => {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView({ block: 'center' }); target.querySelector('summary')?.focus(); }
+  };
+  addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  /* Ao imprimir, todas as respostas das dúvidas saem abertas; depois voltam como estavam. */
+  let closedForPrint = [];
+  addEventListener('beforeprint', () => { closedForPrint = [...document.querySelectorAll('.faq details:not([open])')]; closedForPrint.forEach((d) => { d.open = true; }); });
+  addEventListener('afterprint', () => { closedForPrint.forEach((d) => { d.open = false; }); closedForPrint = []; });
 })();

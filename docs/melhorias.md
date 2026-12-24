@@ -95,3 +95,23 @@ de um observador que, com a página ocupada, às vezes não disparava a tempo, e
 rápida podia pular uma etapa. Corrigido: a etapa da vez agora é calculada na própria rolagem,
 uma vez por quadro, pela etapa mais perto da linha de leitura. Depois da correção, 10 de 10
 passaram, 63 testes cada, sem falhas.
+
+## Rodada 5: novidades, aviso e dúvidas
+
+1. Nova dúvida: "O que preciso para usar?" (computador com Windows 10 ou 11 e o PrintExp).
+2. Nova dúvida: "O AutoRIP substitui o PrintExp?" (não; o PrintExp continua imprimindo).
+3. Resposta de "Como faço para comprar?" com o link do WhatsApp.
+4. Respostas das dúvidas abrem deslizando nos navegadores novos.
+5. No aviso "Antes da primeira produção", "A gente ajuda nesse teste" leva ao WhatsApp.
+6. Rodapé com "Voltar ao topo".
+7. Rodapé com "Notas das versões".
+8. "Ver o histórico completo no GitHub" diz para onde o link leva.
+9. Links que abrem outra aba avisam isso aos leitores de tela.
+10. Contorno de foco das perguntas fica dentro da caixa, sem ser cortado.
+11. Cada pergunta tem endereço próprio (#duvida-uv, por exemplo) e abre sozinha ao ser aberta por link.
+12. Botão "Falar com a gente" sai da frente quando o rodapé aparece.
+13. No celular, palavras longas das novidades e das respostas quebram com hífen.
+14. Ao imprimir a página, todas as respostas saem abertas.
+15. O "+" das perguntas não é lido em voz alta.
+
+Testes: 5 de 5 passaram, 64 testes cada (um novo: link direto para uma dúvida), sem falhas.

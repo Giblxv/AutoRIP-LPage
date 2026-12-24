@@ -246,7 +246,7 @@ p { margin: 0; text-wrap: pretty; }
   font: 700 1.12rem/1.35 var(--body);
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; flex: none; color: var(--c); font: 800 1.4rem/1 var(--display); transition: transform .2s ease; }
+.faq summary::after { content: "+" / ""; flex: none; color: var(--c); font: 800 1.4rem/1 var(--display); transition: transform .2s ease; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { padding: 0 22px 20px; color: var(--muted); max-width: 46em; }
 
@@ -786,3 +786,15 @@ html.lightbox-open { overflow: hidden; }
 @media (max-width: 560px) {
   .flow, .panel, .features, .showcase, .mobile, .news, .faq, .contact { padding-block: 44px; }
 }
+
+/* ---------- Rodada 5: novidades, aviso e dúvidas ---------- */
+@supports not (content: "x" / "") { .faq summary::after { content: "+"; } }
+/* Resposta abre deslizando (navegadores novos); nos outros abre na hora, como antes. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; overflow: clip; transition: height .28s var(--ease), content-visibility .28s allow-discrete; }
+  .faq details[open]::details-content { height: auto; }
+}
+.faq summary:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.faq details p a, .honest a { color: var(--c); font-weight: 700; }
+@media (max-width: 560px) { .release-text, .faq details p, .group li { hyphens: auto; -webkit-hyphens: auto; } }

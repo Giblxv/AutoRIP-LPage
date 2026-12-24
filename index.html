@@ -62,7 +62,7 @@
         "name": "Funciona com a minha impressora?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
+          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
         }
       },
       {
@@ -70,7 +70,7 @@
         "name": "O RIP roda no celular?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila."
+          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila."
         }
       },
       {
@@ -95,6 +95,22 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Pode. Cada operador tem conta e senha. O histórico, o relatório e o índice impresso na margem mostram quem enviou cada trabalho."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O que preciso para usar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Um computador com Windows 10 ou 11 e o PrintExp da sua impressora. O celular é opcional: serve para acompanhar a fila, enviar artes e marcar o que já foi impresso."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O AutoRIP substitui o PrintExp?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. O AutoRIP gera o arquivo PRT e o PrintExp continua imprimindo. Se quiser, o próprio PrintExp fica encaixado numa aba da janela do AutoRIP, com os parâmetros de sempre."
         }
       },
       {
@@ -344,12 +360,12 @@
 <!-- @end -->
       </ol>
       <button class="more-news" type="button" aria-controls="lista-novidades" aria-expanded="false" hidden>Ver mais novidades</button>
-      <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo</a>
+      <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo no GitHub</a>
     </section>
 
     <section class="honest" aria-labelledby="honesto-titulo">
       <h2 id="honesto-titulo">Antes da primeira produção</h2>
-      <p>O AutoRIP não substitui o PrintExp nem o driver do fabricante. O formato PRT foi estudado a partir de arquivos reais, não de uma especificação oficial. Por isso, faça uma prova na sua impressora com material barato e confira abertura no PrintExp, ordem dos canais, tamanho, branco, espelho e densidade. A gente ajuda nesse teste.</p>
+      <p>O AutoRIP não substitui o PrintExp nem o driver do fabricante. O formato PRT foi estudado a partir de arquivos reais, não de uma especificação oficial. Por isso, faça uma prova na sua impressora com material barato e confira abertura no PrintExp, ordem dos canais, tamanho, branco, espelho e densidade. <a data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">A gente ajuda nesse teste</a>.</p>
     </section>
 
     <section class="faq" id="duvidas" aria-labelledby="duvidas-titulo">
@@ -359,33 +375,41 @@
         <a class="btn btn-y" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Perguntar no WhatsApp</a>
       </div>
       <div class="faq-list">
-        <details>
+        <details id="duvida-internet">
           <summary>Preciso de internet para usar?</summary>
           <p>Não. O modo offline vem ligado: RIP, geração do PRT e fila funcionam sem rede. A internet só é usada se você ligar integrações como Trello, Notion, Jira ou Google Drive, ou para procurar atualizações.</p>
         </details>
-        <details>
+        <details id="duvida-impressora">
           <summary>Funciona com a minha impressora?</summary>
           <p>O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos.</p>
         </details>
-        <details>
+        <details id="duvida-celular">
           <summary>O RIP roda no celular?</summary>
           <p>Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila.</p>
         </details>
-        <details>
+        <details id="duvida-uv">
           <summary>Serve para DTF UV?</summary>
           <p>Sim. Em Configurações, escolha DTF UV: o branco vira também verniz no canal que você definir e o espelho é desligado. A ordem branco, cor e verniz é ajustada no PrintExp.</p>
         </details>
-        <details>
+        <details id="duvida-atualizacoes">
           <summary>Como chegam as atualizações?</summary>
           <p>O programa procura versão nova ao abrir e a cada 6 horas, baixa, confere o instalador e mostra um aviso no painel. Nada é instalado durante um RIP nem sem você clicar em Atualizar agora.</p>
         </details>
-        <details>
+        <details id="duvida-operadores">
           <summary>Mais de uma pessoa pode usar?</summary>
           <p>Pode. Cada operador tem conta e senha. O histórico, o relatório e o índice impresso na margem mostram quem enviou cada trabalho.</p>
         </details>
-        <details>
+        <details id="duvida-requisitos">
+          <summary>O que preciso para usar?</summary>
+          <p>Um computador com Windows 10 ou 11 e o PrintExp da sua impressora. O celular é opcional: serve para acompanhar a fila, enviar artes e marcar o que já foi impresso.</p>
+        </details>
+        <details id="duvida-printexp">
+          <summary>O AutoRIP substitui o PrintExp?</summary>
+          <p>Não. O AutoRIP gera o arquivo PRT e o PrintExp continua imprimindo. Se quiser, o próprio PrintExp fica encaixado numa aba da janela do AutoRIP, com os parâmetros de sempre.</p>
+        </details>
+        <details id="duvida-compra">
           <summary>Como faço para comprar?</summary>
-          <p>Chame no WhatsApp, Instagram ou Facebook. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora.</p>
+          <p>Chame no <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>, Instagram ou Facebook. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora.</p>
         </details>
       </div>
     </section>
@@ -420,6 +444,8 @@
       <a href="#duvidas">Dúvidas</a>
       <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="privacidade.html">Privacidade</a>
+      <a href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Notas das versões</a>
+      <a href="#topo">Voltar ao topo</a>
     </nav>
     <p>RIP automático para DTF e DTF UV. Versão <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>.</p>
   </footer>

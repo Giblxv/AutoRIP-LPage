@@ -327,6 +327,15 @@ async function browserTests(browser, base) {
     if (cls > 0.1) throw new Error(`CLS ${cls.toFixed(3)}`);
     await ctx.close();
   });
+  await check('dúvidas: endereço com #duvida-... abre a resposta', async () => {
+    const { page, ctx, errors } = await open('/#duvida-uv', { w: 1024, h: 768 });
+    await page.waitForTimeout(300);
+    if (!(await page.evaluate(() => document.getElementById('duvida-uv').open))) throw new Error('a pergunta não abriu');
+    const ext = await page.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].filter((a) => !/abre em outra aba/.test(a.textContent)).length);
+    if (ext) throw new Error(`${ext} links de outra aba sem aviso para leitor de tela`);
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
   await check('privacidade: abre sem erros', async () => {
     const { page, ctx, errors } = await open('/privacidade.html', { w: 390, h: 844, touch: true });
     if (!(await page.isVisible('h1'))) throw new Error('sem título');
