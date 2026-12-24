@@ -275,3 +275,23 @@ Testes: 5 de 5 passaram, sem falhas; lint e testes de unidade também.
 15. Teste novo: o texto não cita Instagram ou Facebook enquanto eles não estiverem configurados.
 
 Testes: 5 de 5 passaram, sem falhas.
+
+## Rodada 14: robustez (sem JavaScript, rede ruim, navegadores antigos)
+
+1. Sem JavaScript, o menu do celular vira uma linha de links visível (antes o botão "Menu" não abria nada).
+2. Sem JavaScript, somem os botões que dependem de script (contato flutuante, pausar, "ver mais"); o contato continua no fim da página.
+3. Imagem que não carrega mostra o texto alternativo legível, no tom da página.
+4. Captura ampliada que não carrega mostra um aviso e um link para tentar abrir direto.
+5. Ao abrir outra captura, o aviso anterior some.
+6. A busca de novidades no GitHub roda uma vez só por visita.
+7. Resposta estranha do GitHub (página de erro, arquivo enorme) é ignorada.
+8. Só aceita versão no formato 0.0.0 vinda do README.
+9. Navegador antigo sem `fetch` fica com o conteúdo do build, sem erro.
+10. Teste de unidade: README estranho não quebra a leitura.
+11. Teste novo: sem JavaScript, em 390 e 1440px, os links do menu aparecem e as dúvidas abrem.
+12. Teste novo: README fora do ar, com página de erro ou com versão inválida não muda a página nem gera erro.
+13. Teste novo: sem o arquivo de configuração, o botão de comprar ainda leva ao WhatsApp.
+14. Teste novo: captura ampliada que não carrega mostra o aviso.
+15. A bateria de testes ganhou opções para simular página sem JavaScript, arquivo bloqueado e README diferente.
+
+Testes: 5 de 5 passaram, sem falhas. Durante a rodada, o teste sem JavaScript falhou uma vez porque clicava na dúvida enquanto o cartão ainda se movia com a rolagem; o teste passou a rolar antes de clicar (a página em si funcionava).

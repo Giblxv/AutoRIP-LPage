@@ -894,3 +894,24 @@ a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: tr
 @media (max-height: 500px) and (orientation: landscape) { .press-stage { height: min(30em, 86vh); } .hero { min-height: auto; } }
 /* Telas de 320px: título do topo um pouco menor para não quebrar palavra. */
 @media (max-width: 340px) { .hero h1 { font-size: 2.6rem; } }
+
+/* ---------- Rodada 14: robustez ---------- */
+/* Sem JavaScript: o menu do celular vira uma linha de links que rola de lado, e os botões que
+   dependem de script somem (o contato continua no fim da página). */
+@media (scripting: none) {
+  .menu-toggle, .contact-dock, .replay, .more-news { display: none !important; }
+  .site-nav { position: static; display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 0; border: 0; background: none; gap: 4px; }
+  .site-nav a { white-space: nowrap; }
+}
+@media (scripting: none) and (max-width: 900px) {
+  .topbar { flex-wrap: wrap; }
+  .site-nav { order: 3; width: 100%; padding-bottom: 4px; flex-wrap: wrap; overflow: visible; }
+  .site-nav a { padding: 10px; font-size: 1rem; }
+  .site-nav .nav-buy { margin: 0 0 0 4px; }
+}
+/* Imagem que não carregou: o texto alternativo aparece legível, no tom da página. */
+img { color: var(--muted); font-size: .85rem; }
+/* Captura ampliada que não abriu: aviso no lugar da imagem. */
+.lightbox.failed img { display: none; }
+.lightbox-error { margin: 24px; color: var(--text); }
+.lightbox-error a { color: var(--c); }

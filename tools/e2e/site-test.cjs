@@ -199,9 +199,10 @@ async function browserTests(browser, base) {
     try { await fn(); process.stdout.write('.'); } catch (e) { fails.push(`${name}: ${e.message.split('\n')[0]}`); process.stdout.write('F'); }
   };
   const open = async (url, opts = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: opts.w || 1440, height: opts.h || 900 }, reducedMotion: opts.calm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch });
+    const ctx = await browser.newContext({ viewport: { width: opts.w || 1440, height: opts.h || 900 }, reducedMotion: opts.calm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch, javaScriptEnabled: opts.js !== false });
     // A página lê o README no GitHub: aqui responde um README local, para o teste não depender da rede.
-    await ctx.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP 0.0.1\n\n## Histórico recente\n\n- **0.0.1:** Teste.\n' }));
+    await ctx.route('https://raw.githubusercontent.com/**', opts.readme || ((r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP 0.0.1\n\n## Histórico recente\n\n- **0.0.1:** Teste.\n' })));
+    if (opts.block) await ctx.route(opts.block, (r) => r.abort());
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push('erro de script: ' + e.message));
@@ -400,6 +401,48 @@ async function browserTests(browser, base) {
     const ext = await page.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].filter((a) => !/abre em outra aba/.test(a.textContent)).length);
     if (ext) throw new Error(`${ext} links de outra aba sem aviso para leitor de tela`);
     if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  for (const w of [390, 1440]) await check(`${w}px sem JavaScript: conteúdo, menu e dúvidas funcionam`, async () => {
+    const { page, ctx } = await open('/', { w, h: w > 800 ? 900 : 844, js: false });
+    const r = await page.evaluate(() => {
+      const shown = (e) => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
+      const links = [...document.querySelectorAll('#site-nav a')];
+      return { links: links.length, visible: links.filter(shown).length, toggle: shown(document.querySelector('.menu-toggle')), dock: shown(document.querySelector('.dock-toggle')), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    if (r.visible !== r.links) throw new Error(`só ${r.visible} de ${r.links} links do menu aparecem`);
+    if (r.toggle || r.dock) throw new Error('botão que depende de script continua na tela');
+    if (r.over > 0) throw new Error(`a página passa ${r.over}px da tela`);
+    // Rola antes (sem animação de rolagem) para o cartão estar parado na hora do clique.
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('duvida-internet').scrollIntoView({ block: 'center' }); });
+    await page.waitForTimeout(400);
+    await page.click('#duvida-internet summary');
+    if (!(await page.evaluate(() => document.getElementById('duvida-internet').open))) throw new Error('dúvida não abre');
+    await ctx.close();
+  });
+  await check('rede: README fora do ar ou estranho não muda a página nem dá erro', async () => {
+    for (const readme of [(r) => r.abort(), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>erro</p>' }), (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP v9\n\n## Histórico recente\n\n- **9:** x' })]) {
+      const { page, ctx, errors } = await open('/', { readme });
+      await page.waitForTimeout(1800);
+      const n = await page.evaluate(() => document.querySelectorAll('.releases .release').length);
+      const v = await page.textContent('[data-program="version"]');
+      if (n !== 6 || !/^\d+\.\d+\.\d+$/.test(v.trim())) throw new Error(`novidades mudaram (${n} itens, versão ${v})`);
+      if (errors.filter((e) => !/raw\.githubusercontent|Failed to load resource/.test(e)).length) throw new Error(errors[0]);
+      await ctx.close();
+    }
+  });
+  await check('rede: sem o config.js, o botão de comprar ainda leva ao WhatsApp', async () => {
+    const { page, ctx } = await open('/', { block: '**/js/config.js' });
+    const href = await page.getAttribute('.hero-actions a', 'href');
+    if (!/^https:\/\/wa\.me\/\d+/.test(href || '')) throw new Error(`link do botão: ${href}`);
+    await ctx.close();
+  });
+  await check('captura ampliada que não carrega mostra aviso', async () => {
+    const { page, ctx } = await open('/', { block: '**/images/painel-desktop*' });
+    await page.evaluate(() => document.querySelector('a.zoom').scrollIntoView());
+    await page.click('a.zoom');
+    await page.waitForSelector('.lightbox-error', { timeout: 3000 });
+    await page.keyboard.press('Escape');
     await ctx.close();
   });
   await check('privacidade: abre sem erros', async () => {

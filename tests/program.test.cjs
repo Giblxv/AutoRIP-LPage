@@ -54,3 +54,11 @@ test('a lista renderizada respeita o limite e escapa a versão', () => {
   assert.match(html, /<li class="release" id="v0-9-10">/);
   assert.match(html, /Detalhes da v0\.9\.10/);
 });
+
+test('README estranho não quebra a leitura', () => {
+  for (const junk of ['', '<!doctype html><title>Erro</title>', '# Sem versão\n\nnada aqui', '\u0000\u0001']) {
+    const parsed = program.parseReadme(junk);
+    assert.ok(!parsed.version || typeof parsed.version === 'string');
+    assert.ok(Array.isArray(parsed.changes));
+  }
+});

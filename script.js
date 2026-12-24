@@ -132,6 +132,8 @@
     document.querySelectorAll('a.zoom').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
+        lightbox.classList.remove('failed');
+        lightbox.querySelector('.lightbox-error')?.remove();
         big.src = link.getAttribute('href');
         big.alt = link.querySelector('img')?.alt || '';
         if (caption) caption.textContent = big.alt;
@@ -148,6 +150,19 @@
       pre.rel = 'prefetch'; pre.as = 'image'; pre.href = link.getAttribute('href');
       document.head.appendChild(pre);
     }, { passive: true }));
+    // A captura grande não carregou (rede caiu, arquivo sumiu): avisa e oferece abrir direto.
+    big.addEventListener('error', () => {
+      if (!lightbox.open || !big.getAttribute('src')) return;
+      lightbox.classList.add('failed');
+      const note = document.createElement('p');
+      note.className = 'lightbox-error';
+      note.setAttribute('role', 'alert');
+      note.append('Não consegui abrir a captura agora. ');
+      const direct = document.createElement('a');
+      direct.href = big.getAttribute('src'); direct.textContent = 'Tentar abrir direto';
+      note.append(direct, '.');
+      big.after(note);
+    });
     lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
     lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
@@ -187,9 +202,15 @@
     setupNews();
   }
 
+  let refreshed = false;
   async function refreshFromProgram() {
+    // Roda uma vez só, mesmo que dois avisos de "página pronta" cheguem.
+    if (refreshed) return;
+    refreshed = true;
     // Economia de dados ligada: fica a lista do último build, sem baixar o README.
     if (navigator.connection?.saveData) return;
+    // Navegador muito antigo, sem fetch: fica o conteúdo do build.
+    if (!('fetch' in window)) return;
     if (!program || site.liveUpdates === false || !list) return;
     try {
       // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.
@@ -198,8 +219,11 @@
       const response = await fetch(program.README_URL, { cache: 'no-cache', signal: controller?.signal });
       clearTimeout(timer);
       if (!response.ok) return;
-      const parsed = program.parseReadme(await response.text());
-      if (!parsed.version || !parsed.changes.length) return;
+      const text = await response.text();
+      // Resposta estranha (página de erro, arquivo gigante): ignora e fica o conteúdo do build.
+      if (text.length > 1_000_000 || /^\s*</.test(text)) return;
+      const parsed = program.parseReadme(text);
+      if (!/^\d+\.\d+\.\d+$/.test(parsed.version || '') || !parsed.changes.length) return;
       if (program.compareVersions(parsed.version, currentVersion()) > 0) {
         applyVersion(parsed.version, parsed.changes);
         document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; el.removeAttribute('datetime'); });
