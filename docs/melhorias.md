@@ -215,3 +215,23 @@ Testes: 5 de 5 passaram, 68 testes cada (o de SEO ficou mais rigoroso), sem falh
 15. Teste novo: pausar manda o cabeçote para a estação e continuar tira ele de lá.
 
 Testes: 5 de 5 passaram, sem falhas.
+
+## Rodada 11: celular e telas pequenas
+
+1. Correção: no celular, o painel ficava espremido ao lado do texto. Agora vem embaixo, em largura cheia.
+2. Legenda do painel alinhada à esquerda no celular.
+3. O celular não aumenta o texto sozinho ao girar a tela.
+4. Toque sem atraso e sem o retângulo azul do navegador.
+5. Botões afundam um pouco ao serem tocados.
+6. Botão flutuante do WhatsApp respeita a área segura do iPhone.
+7. Topo respeita a área segura nas laterais (`viewport-fit=cover`).
+8. No celular, links internos param logo abaixo do topo, sem sobra.
+9. Menu aberto não deixa a rolagem vazar para a página de trás.
+10. Na captura ampliada, dá para dar zoom com os dedos.
+11. Celular deitado: a impressora do topo cabe na tela.
+12. Em telas de 320px, o título do topo fica um pouco menor.
+13. Página declara tema escuro e não transforma números em links de telefone sozinha.
+14. Tocar fora do menu do celular fecha o menu; alargar a janela também.
+15. Testes novos: painel em largura cheia no celular e menu fechando ao tocar fora.
+
+Testes: 5 de 5 passaram, sem falhas.

@@ -38,7 +38,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%) fixed, var(--paper); }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%) fixed, var(--paper); }
 body {
   margin: 0;
   overflow-x: hidden;
@@ -651,6 +651,8 @@ main { overflow-x: clip; }
 
 /* Painel real */
 .panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* No celular o painel fica embaixo do texto, em largura cheia (antes ficava espremido ao lado). */
+@media (max-width: 900px) { .panel { grid-template-columns: minmax(0, 1fr); gap: 24px; } .panel-shot figcaption { text-align: left; } }
 .panel-copy p { margin-top: 20px; color: var(--muted); max-width: 30em; }
 
 @media (max-width: 900px) {
@@ -874,3 +876,21 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
 /* Em telas pequenas a esteira de cabos some (pouco espaço) e a luz do cabeçote não brilha. */
 @media (max-width: 560px) { .drag-chain { display: none; } .press.is-printing .head > .t::after { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .stage-chip.pop { animation: none; } .press.is-parked .carriage, .art-ret, .art-solid { transition: none; } }
+
+/* ---------- Rodada 11: celular e telas pequenas ---------- */
+/* Toque sem atraso e sem o retângulo azul do navegador; o botão afunda um pouco ao ser tocado. */
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.btn:active, .nav-buy:active, .dock-toggle:active, .replay:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--k); }
+/* Telas com recorte (iPhone): botão flutuante e topo respeitam a área segura. */
+.contact-dock { right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); }
+.topbar { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
+/* Topo mais baixo no celular: links internos param logo abaixo dele, sem sobra. */
+@media (max-width: 700px) { html { scroll-padding-top: 72px; } }
+/* Menu aberto no celular: a rolagem não vaza para a página de trás. */
+.site-nav.open { overscroll-behavior: contain; }
+/* Na captura ampliada, dá para dar zoom com os dedos. */
+.lightbox img { touch-action: pinch-zoom; }
+/* Celular deitado: a impressora do topo não ocupa a tela inteira. */
+@media (max-height: 500px) and (orientation: landscape) { .press-stage { height: min(30em, 86vh); } .hero { min-height: auto; } }
+/* Telas de 320px: título do topo um pouco menor para não quebrar palavra. */
+@media (max-width: 340px) { .hero h1 { font-size: 2.6rem; } }

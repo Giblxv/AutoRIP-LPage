@@ -207,6 +207,18 @@ async function browserTests(browser, base) {
       }
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     });
+    if (w <= 900) await check(`${w}px: painel em largura cheia, abaixo do texto`, async () => {
+      const r = await page.evaluate(() => { const c = document.querySelector('.panel-copy').getBoundingClientRect(), s = document.querySelector('.panel-shot').getBoundingClientRect(); return { cw: c.width, sw: s.width, below: s.top >= c.bottom - 1 }; });
+      if (!r.below || r.sw < r.cw * 0.9) throw new Error(`painel espremido ao lado do texto (${Math.round(r.sw)}px)`);
+    });
+    if (touch) await check(`${w}px: menu fecha ao tocar fora`, async () => {
+      if (!(await page.isVisible('.menu-toggle'))) return;
+      await page.click('.menu-toggle');
+      if (!(await page.evaluate(() => document.getElementById('site-nav').classList.contains('open')))) throw new Error('menu não abriu');
+      await page.mouse.click(Math.round(w / 2), 600);
+      if (await page.evaluate(() => document.getElementById('site-nav').classList.contains('open'))) throw new Error('menu continua aberto depois de tocar fora');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    });
     await check(`${w}px: impressão do topo anda e pausa`, async () => {
       await page.evaluate(() => document.querySelector('.press').scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.waitForTimeout(1600);

@@ -117,7 +117,11 @@
   });
   document.addEventListener('click', (event) => {
     if (dockMenu && !dockMenu.hidden && !event.target.closest('.contact-dock')) setDock(false);
+    // Tocar fora do menu do celular fecha o menu.
+    if (nav?.classList.contains('open') && !event.target.closest('#site-nav, .menu-toggle')) setMenu(false);
   });
+  // Virar o celular ou alargar a janela com o menu aberto: fecha o menu.
+  matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches && nav?.classList.contains('open')) setMenu(false); });
 
   /* Capturas: abrem em tamanho real numa janela por cima da página. */
   const lightbox = document.querySelector('.lightbox');
