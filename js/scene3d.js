@@ -108,7 +108,7 @@
   /* ---------- 2. Camadas do fluxo ---------- */
   var layers = document.querySelector('[data-layers]');
   var steps = Array.prototype.slice.call(document.querySelectorAll('.flow .step[data-stage]'));
-  if (layers && steps.length && 'IntersectionObserver' in window) {
+  if (layers && steps.length) {
     var current = null, label = document.querySelector('[data-layers-label]'), stepChip = document.querySelector('[data-layers-step]');
     // Legenda de cada etapa (texto fixo desta página; a do fim já vem no HTML).
     var labels = {
@@ -130,12 +130,24 @@
       if (stepChip) stepChip.textContent = 'Etapa ' + n + ' de ' + steps.length;
     };
     activate(steps[0]);
-    // A etapa que cruza a faixa de leitura é a da vez. No celular as camadas ficam presas
-    // no alto, então a faixa fica mais para baixo, logo abaixo delas.
-    var narrow = matchMedia('(max-width: 900px)').matches;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { if (entry.isIntersecting) activate(entry.target); });
-    }, { rootMargin: narrow ? '-62% 0px -30% 0px' : '-46% 0px -46% 0px' });
-    steps.forEach(function (s) { io.observe(s); });
+    // A etapa da vez é a que está na linha de leitura (meio da tela; no celular, logo
+    // abaixo das camadas presas no alto). Conta na rolagem, uma vez por quadro, para não
+    // pular etapa quando a página desce rápido.
+    var pending = 0;
+    function pick() {
+      pending = 0;
+      var line = innerHeight * (innerWidth <= 900 ? 0.66 : 0.5), best = null, dist = Infinity;
+      for (var i = 0; i < steps.length; i++) {
+        var r = steps[i].getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        var d = r.top > line ? r.top - line : (r.bottom < line ? line - r.bottom : 0);
+        if (d < dist) { dist = d; best = steps[i]; }
+      }
+      if (best) activate(best);
+    }
+    function schedulePick() { if (!pending) pending = requestAnimationFrame(pick); }
+    addEventListener('scroll', schedulePick, { passive: true });
+    addEventListener('resize', schedulePick);
+    pick();
   }
 })();

@@ -200,7 +200,7 @@ p { margin: 0; text-wrap: pretty; }
 .checks { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
 .checks li { display: flex; gap: 12px; align-items: flex-start; }
 .checks li::before {
-  content: "✓"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px;
+  content: "✓" / ""; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px;
   border: 2px solid var(--k); border-radius: 50%; background: var(--c); color: var(--k); font-weight: 800; font-size: .85rem;
 }
 
@@ -765,4 +765,24 @@ h1, h2, h3, .wordmark { font-synthesis: none; }
   .flow .step { padding: 16px 18px 18px; }
   .flow .step .step-n { width: 34px; height: 34px; margin: 0 0 10px; font-size: 1rem; }
   .layers { height: min(31em, 40vh); }
+}
+
+/* ---------- Rodada 4: painel, recursos, planejador e celular ---------- */
+@supports not (content: "x" / "") { .checks li::before { content: "✓"; } }
+@media (min-width: 700px) and (max-width: 900px) { .feature-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shot-caption { margin-top: 14px; color: var(--muted); font-size: .85rem; text-align: center; }
+.phone .shot-caption { margin: 10px 0 2px; color: #cbbbe8; }
+/* Janela de ampliar: a página atrás não rola, e há um fundo enquanto a captura carrega. */
+html.lightbox-open { overflow: hidden; }
+.lightbox { overscroll-behavior: contain; }
+.lightbox img { min-height: 120px; background: var(--surface); }
+/* Celular: fenda do alto-falante no topo da moldura. */
+.phone { position: relative; }
+.phone::before { content: ""; position: absolute; top: 5px; left: 50%; z-index: 1; width: 54px; height: 5px; border-radius: 3px; background: #2a2140; translate: -50% 0; }
+@media (max-width: 560px) {
+  .group li strong { display: block; }
+}
+.speed-note { text-wrap: balance; max-width: 40em; }
+@media (max-width: 560px) {
+  .flow, .panel, .features, .showcase, .mobile, .news, .faq, .contact { padding-block: 44px; }
 }

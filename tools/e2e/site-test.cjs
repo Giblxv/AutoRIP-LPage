@@ -207,8 +207,9 @@ async function browserTests(browser, base) {
           const line = innerWidth <= 900 ? innerHeight * 0.66 : innerHeight / 2;
           scrollTo({ top: scrollY + r.top + Math.min(r.height / 2, 40) - line, behavior: 'instant' });
         }, i);
-        await page.waitForTimeout(250);
-        const st = await page.getAttribute('[data-layers]', 'data-stage');
+        // Até 1 s para a página reagir (o navegador de teste desenha 3D por software, devagar).
+        let st;
+        for (let k = 0; k < 10; k++) { await page.waitForTimeout(100); st = await page.getAttribute('[data-layers]', 'data-stage'); if (st === String(i)) break; }
         if (st !== String(i)) throw new Error(`na etapa ${i} as camadas mostram a ${st}`);
       }
     });

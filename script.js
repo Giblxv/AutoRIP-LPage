@@ -126,9 +126,11 @@
         big.alt = link.querySelector('img')?.alt || '';
         if (caption) caption.textContent = big.alt;
         lightbox.showModal();
+        document.documentElement.classList.add('lightbox-open');
         lightbox.scrollTop = 0;
       });
     });
+    lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
     lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
   }

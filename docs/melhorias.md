@@ -70,3 +70,28 @@ qualquer aviso do navegador no console também reprova a página.
 15. Introdução da seção avisa que a arte de exemplo acompanha a rolagem.
 
 Testes: 5 de 5 passaram, 63 testes cada, sem falhas.
+
+## Rodada 4: painel, recursos, planejador e celular
+
+1. Destaques dos recursos marcados como ênfase de verdade (`<strong>`), não só negrito.
+2. O "✓" das listas não é lido em voz alta pelos leitores de tela.
+3. Os três botões "Ampliar" dizem qual captura abrem.
+4. Captura do celular baixa no tamanho certo para a tela.
+5. Recursos em duas colunas já a partir de 700 px (tablets em pé).
+6. Legenda "Captura real do Planejar folha".
+7. Legenda "Captura real da fila no celular".
+8. Captura ampliada decodifica sem travar a página.
+9. Com a captura ampliada aberta, a página de trás não rola.
+10. Marca do rodapé e do contato decodificam sem travar a página.
+11. Fundo de espera enquanto a captura ampliada carrega.
+12. Moldura do celular com a fenda do alto-falante.
+13. No celular, o destaque de cada recurso fica numa linha só, mais fácil de passar o olho.
+14. Nota de velocidade com linhas equilibradas e mais estreita.
+15. Menos espaço entre as seções no celular.
+
+Testes: a primeira série de 5 teve 1 falha (na largura de 1440 px, as camadas ficaram na
+etapa 2 quando a etapa 3 já estava na linha de leitura). A causa: a troca de etapa dependia
+de um observador que, com a página ocupada, às vezes não disparava a tempo, e numa rolagem
+rápida podia pular uma etapa. Corrigido: a etapa da vez agora é calculada na própria rolagem,
+uma vez por quadro, pela etapa mais perto da linha de leitura. Depois da correção, 10 de 10
+passaram, 63 testes cada, sem falhas.
