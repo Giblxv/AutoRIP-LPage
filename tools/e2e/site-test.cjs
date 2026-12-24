@@ -1,0 +1,365 @@
+#!/usr/bin/env node
+/*
+ * Bateria de testes da landing page do AutoRIP, de ponta a ponta.
+ *
+ *   node tools/e2e/site-test.cjs [--runs 5] [--only nome]
+ *
+ * Precisa do Playwright (npm i --no-save playwright@1) e de um Chromium. Use
+ * CHROMIUM_PATH para apontar um executável próprio. Sobe o próprio servidor
+ * (server.js) numa porta livre e testa a raiz do repositório (não a pasta dist/).
+ *
+ * Dois grupos de testes:
+ *  - estáticos: leem os arquivos (HTML, CSS, JS, JSON-LD, links internos, imagens);
+ *  - no navegador: cinco larguras de tela, com e sem "reduzir movimento".
+ * Uma rodada passa só se todos os testes passarem. Sai com código 1 se algum falhar.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { spawn, execFileSync } = require('child_process');
+const vm = require('vm');
+
+const root = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2);
+const runs = Number(args[args.indexOf('--runs') + 1]) || 1;
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+
+function loadPlaywright() {
+  const tries = [process.env.PLAYWRIGHT_PATH, 'playwright', '/opt/node-tools/node_modules/playwright'].filter(Boolean);
+  for (const t of tries) { try { return require(t); } catch { /* próximo */ } }
+  throw new Error('Playwright não encontrado. Rode: npm i --no-save playwright@1');
+}
+
+/* ---------------- utilidades ---------------- */
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const pages = ['index.html', 'privacidade.html'];
+function lum(rgb) {
+  const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+}
+function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+/* ---------------- testes estáticos ---------------- */
+const staticTests = {
+  'unidade: leitor de novidades (npm test)'() {
+    execFileSync(process.execPath, ['--test', ...fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.test.cjs')).map((f) => path.join(root, 'tests', f))], { stdio: 'pipe' });
+  },
+  'js: todos os scripts compilam'() {
+    for (const f of ['script.js', ...fs.readdirSync(path.join(root, 'js')).map((f) => 'js/' + f)]) {
+      if (!f.endsWith('.js')) continue;
+      try { new vm.Script(read(f), { filename: f }); } catch (e) { throw new Error(`${f}: ${e.message}`); }
+    }
+  },
+  'html: ids únicos e âncoras internas existentes'() {
+    for (const p of pages) {
+      const html = read(p);
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+      if (dup.length) throw new Error(`${p}: id repetido ${dup.join(', ')}`);
+      for (const m of html.matchAll(/\shref="#([^"]+)"/g)) if (!ids.includes(m[1])) throw new Error(`${p}: âncora #${m[1]} sem destino`);
+      for (const m of html.matchAll(/aria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
+        for (const id of m[1].split(/\s+/)) if (!ids.includes(id)) throw new Error(`${p}: aria aponta para #${id}, que não existe`);
+      }
+    }
+  },
+  'html: imagens com alt, largura e altura'() {
+    for (const p of pages) {
+      for (const m of read(p).matchAll(/<img\b[^>]*>/g)) {
+        const tag = m[0];
+        if (!/\ssrc="/.test(tag)) continue; // a imagem da janela de ampliar recebe o src na hora
+        if (!/\salt="/.test(tag)) throw new Error(`${p}: imagem sem alt: ${tag.slice(0, 80)}`);
+        if (!/\swidth="\d+"/.test(tag) || !/\sheight="\d+"/.test(tag)) throw new Error(`${p}: imagem sem width/height: ${tag.slice(0, 80)}`);
+      }
+    }
+  },
+  'html: links externos abrem com segurança'() {
+    for (const p of pages) {
+      for (const m of read(p).matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
+        if (!/rel="[^"]*noopener/.test(m[0])) throw new Error(`${p}: link sem rel=noopener: ${m[0].slice(0, 90)}`);
+      }
+      for (const m of read(p).matchAll(/href="(https?:[^"]+)"/g)) {
+        if (m[1].startsWith('http:')) throw new Error(`${p}: link sem https: ${m[1]}`);
+      }
+    }
+  },
+  'html: um h1 por página e títulos sem pular nível'() {
+    for (const p of pages) {
+      const levels = [...read(p).matchAll(/<h([1-6])\b/g)].map((m) => +m[1]);
+      if (levels.filter((l) => l === 1).length !== 1) throw new Error(`${p}: precisa de exatamente um h1`);
+      levels.reduce((prev, l) => { if (l > prev + 1) throw new Error(`${p}: título pula de h${prev} para h${l}`); return l; }, 0);
+    }
+  },
+  'seo: título, descrição, canônico e idioma'() {
+    for (const p of pages) {
+      const html = read(p);
+      const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
+      const desc = (html.match(/<meta name="description" content="([^"]+)"/) || [])[1] || '';
+      if (!/<html lang="pt-BR">/.test(html)) throw new Error(`${p}: sem lang="pt-BR"`);
+      if (title.length < 10 || title.length > 70) throw new Error(`${p}: título com ${title.length} caracteres`);
+      if (desc.length < 50 || desc.length > 170) throw new Error(`${p}: descrição com ${desc.length} caracteres`);
+      if (!/<link rel="canonical" href="https:\/\/giblxv\.github\.io\/AutoRIP-LPage\//.test(html)) throw new Error(`${p}: sem canônico`);
+      if (!/name="viewport"/.test(html)) throw new Error(`${p}: sem viewport`);
+    }
+  },
+  'seo: dados estruturados válidos e iguais à página'() {
+    const html = read('index.html');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    if (!blocks.length) throw new Error('sem JSON-LD');
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    const summaries = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1].trim());
+    const asked = faq.mainEntity.map((q) => q.name);
+    if (JSON.stringify(summaries) !== JSON.stringify(asked)) throw new Error('perguntas do FAQ diferentes entre a página e o JSON-LD');
+    const app = blocks.find((b) => b['@type'] === 'SoftwareApplication');
+    const version = (html.match(/data-program="version"><!-- @program:version -->([^<]+)</) || [])[1];
+    if (!app || app.softwareVersion !== version) throw new Error(`versão no JSON-LD (${app && app.softwareVersion}) diferente da página (${version})`);
+  },
+  'arquivos: tudo o que as páginas e o CSS usam existe'() {
+    const refs = new Set();
+    for (const p of pages) for (const m of read(p).matchAll(/(?:src|href|srcset)="([^"]+)"/g)) m[1].split(',').forEach((s) => refs.add(s.trim().split(/\s+/)[0]));
+    for (const m of read('styles.css').matchAll(/url\("?([^")]+)"?\)/g)) refs.add(m[1]);
+    for (const r of refs) {
+      if (!r || /^(https?:|mailto:|tel:|#|data:|\/AutoRIP-LPage)/.test(r)) continue;
+      const file = r.split(/[?#]/)[0];
+      if (!file || file === './') continue;
+      if (!fs.existsSync(path.join(root, file))) throw new Error(`arquivo usado e ausente: ${file}`);
+    }
+  },
+  'build: dist/ sai completo'() {
+    execFileSync(process.execPath, [path.join(root, 'build.js')], { stdio: 'pipe' });
+    for (const f of ['index.html', 'privacidade.html', 'styles.css', 'script.js', 'js/scene3d.js', 'data/program.json', 'robots.txt', 'sitemap.xml']) {
+      if (!fs.existsSync(path.join(root, 'dist', f))) throw new Error(`dist sem ${f}`);
+    }
+    fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
+  },
+  'sitemap e robots corretos'() {
+    const sm = read('sitemap.xml');
+    if (!/<loc>https:\/\/giblxv\.github\.io\/AutoRIP-LPage\/<\/loc>/.test(sm)) throw new Error('sitemap sem a página principal');
+    if (!/Sitemap: https:\/\/giblxv\.github\.io\/AutoRIP-LPage\/sitemap\.xml/.test(read('robots.txt'))) throw new Error('robots.txt sem o sitemap');
+  },
+};
+
+/* ---------------- testes no navegador ---------------- */
+const VIEWPORTS = [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
+
+async function browserTests(browser, base) {
+  const fails = [];
+  const check = async (name, fn) => {
+    if (only && !name.includes(only)) return;
+    try { await fn(); process.stdout.write('.'); } catch (e) { fails.push(`${name}: ${e.message.split('\n')[0]}`); process.stdout.write('F'); }
+  };
+  const open = async (url, opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: opts.w || 1440, height: opts.h || 900 }, reducedMotion: opts.calm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch });
+    // A página lê o README no GitHub: aqui responde um README local, para o teste não depender da rede.
+    await ctx.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP 0.0.1\n\n## Histórico recente\n\n- **0.0.1:** Teste.\n' }));
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('erro de script: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(`${r.status()} em ${r.url().slice(base.length)}`); });
+    await page.goto(base + url, { waitUntil: 'load' });
+    return { page, ctx, errors };
+  };
+
+  for (const [w, h] of VIEWPORTS) {
+    const touch = w < 800;
+    const { page, ctx, errors } = await open('/', { w, h, touch });
+    await check(`${w}px: sem rolagem lateral`, async () => {
+      for (const y of [0, 0.25, 0.5, 0.75, 1]) {
+        await page.evaluate((f) => scrollTo({ top: (document.body.scrollHeight - innerHeight) * f, behavior: 'instant' }), y);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (over > 0) throw new Error(`a página passa ${over}px da tela`);
+      }
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    });
+    await check(`${w}px: impressão do topo anda e pausa`, async () => {
+      await page.evaluate(() => document.querySelector('.press').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForTimeout(1600);
+      const x1 = await page.evaluate(() => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x'));
+      await page.waitForTimeout(700);
+      const x2 = await page.evaluate(() => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x'));
+      if (!x1 || x1 === x2) throw new Error('a animação não está andando');
+      await page.click('.replay');
+      if ((await page.getAttribute('.replay', 'aria-pressed')) !== 'true') throw new Error('botão não marca pausado');
+      const p1 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
+      await page.waitForTimeout(600);
+      const p2 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
+      if (p1 !== p2) throw new Error('continua andando depois de pausar');
+      await page.click('.replay');
+      if ((await page.getAttribute('.replay', 'aria-pressed')) !== 'false') throw new Error('botão não volta para continuar');
+    });
+    await check(`${w}px: camadas seguem a etapa da vez`, async () => {
+      for (let i = 1; i <= 5; i++) {
+        await page.evaluate((i) => {
+          const s = document.querySelector(`.flow .step[data-stage="${i}"]`);
+          const r = s.getBoundingClientRect();
+          const line = innerWidth <= 900 ? innerHeight * 0.66 : innerHeight / 2;
+          scrollTo({ top: scrollY + r.top + Math.min(r.height / 2, 40) - line, behavior: 'instant' });
+        }, i);
+        await page.waitForTimeout(250);
+        const st = await page.getAttribute('[data-layers]', 'data-stage');
+        if (st !== String(i)) throw new Error(`na etapa ${i} as camadas mostram a ${st}`);
+      }
+    });
+    await check(`${w}px: botões e links com área de toque`, async () => {
+      if (!touch) return;
+      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary')]
+        .filter((e) => e.offsetParent !== null)
+        .map((e) => [e.textContent.trim().slice(0, 30), e.offsetWidth, e.offsetHeight]) // tamanho sem o 3D da rolagem
+        .filter(([, w, h]) => w < 44 || h < 44));
+      if (small.length) throw new Error('alvos menores que 44px: ' + JSON.stringify(small.slice(0, 3)));
+    });
+    await check(`${w}px: contraste do texto`, async () => {
+      const bad = await page.evaluate(() => {
+        const parse = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+        const out = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const seen = new Set();
+        while (walker.nextNode()) {
+          const el = walker.currentNode.parentElement;
+          if (!el || seen.has(el) || !walker.currentNode.textContent.trim()) continue;
+          seen.add(el);
+          if (el.closest('[aria-hidden="true"], .skip-link, svg, [hidden], .sr-only')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === 'hidden' || +cs.opacity === 0 || el.offsetParent === null && cs.position !== 'fixed') continue;
+          let bg = null, n = el;
+          while (n && n !== document.documentElement) {
+            const s = getComputedStyle(n);
+            if (s.backgroundImage !== 'none' && !/gradient/.test(s.backgroundImage)) { bg = 'img'; break; }
+            const c = parse(s.backgroundColor);
+            if (c.length >= 3 && (c[3] === undefined || c[3] > 0.85)) { bg = c; break; }
+            n = n.parentElement;
+          }
+          if (bg === 'img') continue;
+          if (!bg) bg = [13, 7, 26];
+          const fg = parse(cs.color);
+          out.push({ t: walker.currentNode.textContent.trim().slice(0, 30), fg, bg, size: parseFloat(cs.fontSize), weight: +cs.fontWeight || 400 });
+        }
+        return out;
+      });
+      const lumOf = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const fails = bad.filter((b) => {
+        const large = b.size >= 24 || (b.size >= 18.66 && b.weight >= 700);
+        return ratio(b.fg, b.bg) < (large ? 3 : 4.5);
+      });
+      if (fails.length) throw new Error('pouco contraste: ' + fails.slice(0, 3).map((f) => `"${f.t}" ${ratio(f.fg, f.bg).toFixed(2)}`).join('; '));
+    });
+    await check(`${w}px: imagens carregam`, async () => {
+      await page.evaluate(async () => { for (const img of document.images) { img.loading = 'eager'; } });
+      await page.waitForTimeout(400);
+      const broken = await page.evaluate(() => [...document.images].filter((i) => i.getAttribute('src') && i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')));
+      if (broken.length) throw new Error('imagens quebradas: ' + broken.join(', '));
+    });
+    if (touch) {
+      await check(`${w}px: menu abre e fecha`, async () => {
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        if (!(await page.isVisible('.menu-toggle'))) return;
+        await page.click('.menu-toggle');
+        if ((await page.getAttribute('.menu-toggle', 'aria-expanded')) !== 'true') throw new Error('menu não abriu');
+        await page.keyboard.press('Escape');
+        if ((await page.getAttribute('.menu-toggle', 'aria-expanded')) !== 'false') throw new Error('Esc não fechou o menu');
+      });
+    }
+    await check(`${w}px: sem erros na página`, async () => { if (errors.length) throw new Error(errors.slice(0, 3).join(' | ')); });
+    await ctx.close();
+  }
+
+  // Reduzir movimento: folha já impressa, sem botão de pausa e sem animação.
+  await check('reduzir movimento: cena parada e impressa', async () => {
+    const { page, ctx, errors } = await open('/', { w: 390, h: 844, calm: true });
+    await page.waitForTimeout(900);
+    const st = await page.evaluate(() => ({ style: document.querySelector('.press-world').getAttribute('style'), btn: document.querySelector('.replay').hidden }));
+    if (st.style) throw new Error('a cena recebeu animação: ' + st.style.slice(0, 60));
+    if (!st.btn) throw new Error('botão de pausa aparece sem animação');
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('teclado: foco visível e na ordem da página', async () => {
+    const { page, ctx } = await open('/', { w: 1440, h: 900 });
+    let lastTop = -1;
+    for (let i = 0; i < 22; i++) {
+      await page.keyboard.press('Tab');
+      // Espera o elemento em foco assentar (o link de pular conteúdo desliza para a tela).
+      let f;
+      for (let k = 0; k < 12; k++) {
+        f = await page.evaluate(() => {
+          const e = document.activeElement; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+          return { tag: e.tagName, t: (e.textContent || '').trim().slice(0, 25), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, inView: r.bottom > 0 && r.top < innerHeight && r.width > 0 };
+        });
+        if (f.inView) break;
+        await page.waitForTimeout(100);
+      }
+      if (f.tag === 'BODY') continue;
+      if (!f.outline) throw new Error(`foco sem contorno em ${f.tag} "${f.t}"`);
+      if (!f.inView) throw new Error(`foco fora da tela em ${f.tag} "${f.t}"`);
+    }
+    await ctx.close();
+  });
+  await check('ampliar captura abre e fecha com Esc', async () => {
+    const { page, ctx } = await open('/', { w: 1440, h: 900 });
+    await page.locator('.panel a.zoom').scrollIntoViewIfNeeded();
+    await page.click('.panel a.zoom');
+    if (!(await page.evaluate(() => document.querySelector('.lightbox').open))) throw new Error('não abriu');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    if (await page.evaluate(() => document.querySelector('.lightbox').open)) throw new Error('Esc não fechou');
+    await ctx.close();
+  });
+  await check('estabilidade visual ao carregar (CLS)', async () => {
+    const { page, ctx } = await open('/', { w: 1440, h: 900 });
+    const cls = await page.evaluate(() => new Promise((res) => {
+      let v = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) v += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      setTimeout(() => res(v), 1500);
+    }));
+    if (cls > 0.1) throw new Error(`CLS ${cls.toFixed(3)}`);
+    await ctx.close();
+  });
+  await check('privacidade: abre sem erros', async () => {
+    const { page, ctx, errors } = await open('/privacidade.html', { w: 390, h: 844, touch: true });
+    if (!(await page.isVisible('h1'))) throw new Error('sem título');
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  return fails;
+}
+
+function startServer() {
+  return new Promise((resolve, reject) => {
+    const srv = http.createServer(); srv.listen(0, () => {
+      const port = srv.address().port; srv.close(() => {
+        fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
+        const child = spawn(process.execPath, [path.join(root, 'server.js')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
+        const t0 = Date.now();
+        const ping = () => http.get(`http://127.0.0.1:${port}/`, (r) => { r.resume(); resolve({ child, base: `http://127.0.0.1:${port}` }); })
+          .on('error', () => (Date.now() - t0 > 8000 ? reject(new Error('servidor não subiu')) : setTimeout(ping, 150)));
+        ping();
+      });
+    });
+  });
+}
+
+(async () => {
+  const { chromium } = loadPlaywright();
+  let failedRuns = 0;
+  for (let run = 1; run <= runs; run++) {
+    const fails = [];
+    process.stdout.write(`Rodada de testes ${run}/${runs} `);
+    for (const [name, fn] of Object.entries(staticTests)) {
+      if (only && !name.includes(only)) continue;
+      try { await fn(); process.stdout.write('.'); } catch (e) { fails.push(`${name}: ${e.message.split('\n')[0]}`); process.stdout.write('F'); }
+    }
+    const { child, base } = await startServer();
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--use-gl=angle', '--use-angle=swiftshader', '--in-process-gpu', '--hide-scrollbars'],
+    });
+    try { fails.push(...await browserTests(browser, base)); } finally { await browser.close(); child.kill(); }
+    const total = Object.keys(staticTests).length;
+    console.log(fails.length ? ` FALHOU (${fails.length})` : ' ok');
+    fails.forEach((f) => console.log('  - ' + f));
+    if (fails.length) failedRuns++;
+  }
+  console.log(failedRuns ? `${failedRuns} de ${runs} rodadas falharam.` : `${runs} de ${runs} rodadas passaram, sem falhas.`);
+  process.exit(failedRuns ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

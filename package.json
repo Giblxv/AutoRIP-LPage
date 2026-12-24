@@ -5,6 +5,7 @@
   "description": "Landing page do AutoRIP para DTF e DTF UV, sincronizada com o programa",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
+    "test:site": "node tools/e2e/site-test.cjs --runs 5",
     "sync": "node tools/sync-program.cjs",
     "sync:local": "node tools/sync-program.cjs --repo ../Autorip",
     "capture": "node tools/capture/capture.cjs ../Autorip images",

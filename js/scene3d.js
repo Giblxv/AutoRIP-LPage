@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // Safari antigo (até o 13) só tem addListener nas media queries.
+  function onChange(q, fn) { if (q.addEventListener) q.addEventListener('change', fn); else if (q.addListener) q.addListener(fn); }
 
   /* ---------- 1. Impressão no topo ----------
      Como numa DTF têxtil: o trilho fica parado e o filme sai do rolo e avança sem parar.
@@ -26,10 +28,13 @@
 
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function em(n) { return n.toFixed(2) + 'em'; }
+  // Só escreve no estilo o que mudou: menos trabalho para o navegador a cada quadro.
+  var prev = {};
+  function put(name, value) { if (prev[name] !== value) { prev[name] = value; world.style.setProperty(name, value); } }
   function set(x, feed, clip) {
-    world.style.setProperty('--x', x.toFixed(4));
-    world.style.setProperty('--feed', em(feed));
-    world.style.setProperty('--printed', clip);
+    put('--x', x.toFixed(4));
+    put('--feed', em(feed));
+    put('--printed', clip);
   }
   // Parte já impressa da folha de trás: as faixas da ponta inteiras e a da vez até o cabeçote.
   function clipFor(n, edge, right) {
@@ -90,8 +95,8 @@
       }).observe(press);
     }
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else resume(); });
-    calm.addEventListener('change', function () {
-      if (calm.matches) { stop(); world.removeAttribute('style'); toggle.hidden = true; }
+    onChange(calm, function () {
+      if (calm.matches) { stop(); world.removeAttribute('style'); prev = {}; toggle.hidden = true; }
       else { toggle.hidden = false; resume(); }
     });
   }
@@ -111,9 +116,10 @@
     };
     var activate = function (step) {
       if (step === current) return;
-      if (current) current.classList.remove('is-active');
+      if (current) { current.classList.remove('is-active'); current.removeAttribute('aria-current'); }
       current = step;
       step.classList.add('is-active');
+      step.setAttribute('aria-current', 'step');
       var n = step.getAttribute('data-stage');
       layers.setAttribute('data-stage', n);
       if (label) label.innerHTML = labels[n];

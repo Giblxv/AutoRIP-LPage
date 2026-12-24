@@ -119,5 +119,5 @@
   root.addEventListener('pointerleave', onLeave);
   addEventListener('blur', onLeave);
   document.addEventListener('visibilitychange', function () { if (document.hidden && frame) { cancelAnimationFrame(frame); frame = 0; } });
-  [fine, calm].forEach(function (q) { q.addEventListener('change', sync); });
+  [fine, calm].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', sync); else if (q.addListener) q.addListener(sync); });
 })();

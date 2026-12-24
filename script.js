@@ -118,11 +118,13 @@
   const lightbox = document.querySelector('.lightbox');
   if (lightbox && typeof lightbox.showModal === 'function') {
     const big = lightbox.querySelector('img');
+    const caption = lightbox.querySelector('.lightbox-caption');
     document.querySelectorAll('a.zoom').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
         big.src = link.getAttribute('href');
         big.alt = link.querySelector('img')?.alt || '';
+        if (caption) caption.textContent = big.alt;
         lightbox.showModal();
         lightbox.scrollTop = 0;
       });
@@ -168,7 +170,11 @@
   async function refreshFromProgram() {
     if (!program || site.liveUpdates === false || !list) return;
     try {
-      const response = await fetch(program.README_URL, { cache: 'no-cache' });
+      // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.
+      const controller = 'AbortController' in window ? new AbortController() : null;
+      const timer = controller && setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(program.README_URL, { cache: 'no-cache', signal: controller?.signal });
+      clearTimeout(timer);
       if (!response.ok) return;
       const parsed = program.parseReadme(await response.text());
       if (!parsed.version || !parsed.changes.length) return;
