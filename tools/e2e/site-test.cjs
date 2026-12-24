@@ -143,6 +143,19 @@ const staticTests = {
       for (const m of html.matchAll(/="[^"\n]*\s[a-z-]+="/g)) throw new Error(`${p}: atributo engolido por aspas abertas: ${m[0].slice(0, 80)}`);
     }
   },
+  'página 404: tudo o que ela usa existe no site'() {
+    const html = read('404.html');
+    if (!/name="robots" content="noindex"/.test(html)) throw new Error('404 sem noindex');
+    for (const m of html.matchAll(/(?:src|href)="\/AutoRIP-LPage\/([^"#]*)/g)) {
+      const f = m[1] || 'index.html';
+      if (!fs.existsSync(path.join(root, f))) throw new Error(`404 usa ${f}, que não existe`);
+    }
+  },
+  'manifesto do app válido'() {
+    const m = JSON.parse(read('manifest.webmanifest'));
+    for (const k of ['name', 'start_url', 'icons', 'theme_color']) if (!m[k]) throw new Error(`manifesto sem ${k}`);
+    for (const i of m.icons) if (!fs.existsSync(path.join(root, i.src))) throw new Error(`ícone ausente: ${i.src}`);
+  },
   'sitemap e robots corretos'() {
     const sm = read('sitemap.xml');
     if (!/<loc>https:\/\/giblxv\.github\.io\/AutoRIP-LPage\/<\/loc>/.test(sm)) throw new Error('sitemap sem a página principal');

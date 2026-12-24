@@ -115,3 +115,23 @@ passaram, 63 testes cada, sem falhas.
 15. O "+" das perguntas não é lido em voz alta.
 
 Testes: 5 de 5 passaram, 64 testes cada (um novo: link direto para uma dúvida), sem falhas.
+
+## Rodada 6: página de privacidade, página 404 e cabeçalho
+
+1. Privacidade: prévia própria no X/Twitter e descrição da imagem de prévia.
+2. Privacidade: link "Página principal" no topo.
+3. Privacidade: rodapé com Como funciona, Dúvidas e WhatsApp.
+4. Privacidade: fontes pré-carregadas, sem troca visível de letra.
+5. Privacidade: data de atualização marcada como data.
+6. Privacidade: dados estruturados de página com a data da última mudança.
+7. Página 404: links para Como funciona, Recursos, Dúvidas e Privacidade.
+8. Página 404: descrição para quem chega por busca.
+9. Página 404: botão para falar no WhatsApp.
+10. Nome do app ("AutoRIP") ao salvar a página na tela inicial do celular.
+11. Manifesto do app com nome, cores e ícone.
+12. Nome do site nas prévias de compartilhamento (`og:site_name`).
+13. Buscadores podem mostrar a imagem de prévia grande.
+14. Servidor local de testes manda o tipo certo para imagens, fontes e manifesto.
+15. Dois testes novos: a página 404 só usa arquivos que existem e o manifesto é válido.
+
+Testes: 5 de 5 passaram, 66 testes cada, sem falhas.

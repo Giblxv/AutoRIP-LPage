@@ -798,3 +798,10 @@ html.lightbox-open { overflow: hidden; }
 .faq summary:focus-visible { outline-offset: -4px; border-radius: 12px; }
 .faq details p a, .honest a { color: var(--c); font-weight: 700; }
 @media (max-width: 560px) { .release-text, .faq details p, .group li { hyphens: auto; -webkit-hyphens: auto; } }
+
+/* ---------- Rodada 6: privacidade, 404 e cabeçalho ---------- */
+.legal-back { margin-left: auto; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none; }
+.legal-back:hover { border-color: var(--c); }
+.not-found-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.not-found-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.not-found-links a { display: inline-block; padding-block: 10px; color: var(--muted); font-weight: 600; }
