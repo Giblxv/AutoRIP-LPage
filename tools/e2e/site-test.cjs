@@ -182,6 +182,13 @@ const staticTests = {
     for (const k of ['name', 'start_url', 'icons', 'theme_color']) if (!m[k]) throw new Error(`manifesto sem ${k}`);
     for (const i of m.icons) if (!fs.existsSync(path.join(root, i.src))) throw new Error(`ícone ausente: ${i.src}`);
   },
+  'html: as três páginas com o mesmo cabeçalho básico'() {
+    const base = ['<meta charset="UTF-8"', 'viewport-fit=cover', 'name="theme-color"', 'name="color-scheme"', 'name="format-detection"', 'rel="icon"', '<html lang="pt-BR"'];
+    for (const f of ['index.html', 'privacidade.html', '404.html']) {
+      const h = read(f);
+      for (const b of base) if (!h.includes(b)) throw new Error(`${f} sem ${b}`);
+    }
+  },
   'sitemap e robots corretos'() {
     const sm = read('sitemap.xml');
     if (!/<loc>https:\/\/giblxv\.github\.io\/AutoRIP-LPage\/<\/loc>/.test(sm)) throw new Error('sitemap sem a página principal');
@@ -443,6 +450,19 @@ async function browserTests(browser, base) {
     await page.click('a.zoom');
     await page.waitForSelector('.lightbox-error', { timeout: 3000 });
     await page.keyboard.press('Escape');
+    await ctx.close();
+  });
+  await check('pausa da animação é lembrada ao recarregar', async () => {
+    const { page, ctx } = await open('/');
+    await page.waitForSelector('.replay:not([hidden])');
+    await page.click('.replay');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    if (!/Continuar/.test(await page.textContent('.replay'))) throw new Error('voltou a animar depois de recarregar');
+    await page.click('.replay');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    if (!/Pausar/.test(await page.textContent('.replay'))) throw new Error('continuou pausada depois de pedir para continuar');
     await ctx.close();
   });
   await check('privacidade: abre sem erros', async () => {

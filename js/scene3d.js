@@ -84,6 +84,8 @@
     press.classList.toggle('is-parked', p);
     if (!p && !calm.matches) { press.classList.add('is-unparking'); unpark = setTimeout(function () { press.classList.remove('is-unparking'); }, 520); }
     if (p) stop(); else resume();
+    // Lembra a escolha enquanto a aba estiver aberta (recarregar não volta a animar).
+    try { sessionStorage.setItem('autorip-anim', p ? 'pausado' : 'rodando'); } catch (e) { /* armazenamento bloqueado */ }
   }
 
   if (world && toggle) {
@@ -91,6 +93,11 @@
     // Quem pediu economia de dados ou está em rede 2G começa com a animação pausada.
     var conn = navigator.connection || {};
     if (conn.saveData || /2g/.test(conn.effectiveType || '')) { setPaused(true); document.documentElement.classList.add('save-data'); }
+    else {
+      var saved = null;
+      try { saved = sessionStorage.getItem('autorip-anim'); } catch (e) { /* armazenamento bloqueado */ }
+      if (saved === 'pausado') setPaused(true);
+    }
     if (!calm.matches) {
       toggle.hidden = false;
       draw(0);

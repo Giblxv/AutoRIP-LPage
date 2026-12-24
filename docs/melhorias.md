@@ -3,7 +3,36 @@
 Cada rodada traz 15 melhorias. Depois de aplicar, a bateria `npm run test:site`
 (`tools/e2e/site-test.cjs`) roda 5 vezes seguidas e precisa passar em todas, sem
 nenhuma falha. A bateria testa arquivos (HTML, SEO, JSON-LD, links, build) e a página
-num navegador de verdade em 5 larguras de tela, com e sem "reduzir movimento".
+num navegador de verdade em 6 larguras de tela (320 a 1440 px), com e sem "reduzir movimento".
+
+## Resumo
+
+| Rodada | Tema | Testes |
+| --- | --- | --- |
+| 1 | Base de testes, acessibilidade e SEO | 5 de 5 |
+| 2 | Topo | 5 de 5 |
+| 3 | Camadas e etapas | 5 de 5 |
+| 4 | Painel, recursos, planejador e celular | 1 falha na primeira série, corrigida; depois 10 de 10 |
+| 5 | Novidades, aviso e dúvidas | 5 de 5 |
+| 6 | Privacidade, 404 e cabeçalho | 5 de 5 |
+| 7 | Desempenho e bateria | 5 de 5 |
+| 8 | Acessibilidade a fundo | 5 de 5 |
+| 9 | Busca, compartilhamento e documentação | 5 de 5 |
+| 10 | Acabamento do 3D e do movimento | 5 de 5 |
+| 11 | Celular e telas pequenas | 5 de 5 |
+| 12 | Qualidade do código e checagem automática | 5 de 5 |
+| 13 | Textos e clareza para quem compra | 5 de 5 |
+| 14 | Robustez (sem JavaScript, rede ruim, navegadores antigos) | 5 de 5 |
+| 15 | Revisão final | 5 de 5 |
+
+## O que depende do dono do AutoRIP
+
+Itens do checklist de publicação que só o Gabriel pode decidir ou fornecer:
+
+- Termos de uso e política de reembolso.
+- Dados da empresa para o rodapé (razão social, CNPJ e contato).
+- Confirmar a frase da página de privacidade: "Usamos o seu número e a sua mensagem só para responder sobre o AutoRIP."
+- Perfis de Instagram e Facebook, se quiser os botões (vazios hoje; o texto da página não cita esses canais).
 
 ## Rodada 1: base de testes, acessibilidade e SEO
 
@@ -295,3 +324,23 @@ Testes: 5 de 5 passaram, sem falhas.
 15. A bateria de testes ganhou opções para simular página sem JavaScript, arquivo bloqueado e README diferente.
 
 Testes: 5 de 5 passaram, sem falhas. Durante a rodada, o teste sem JavaScript falhou uma vez porque clicava na dúvida enquanto o cartão ainda se movia com a rolagem; o teste passou a rolar antes de clicar (a página em si funcionava).
+
+## Rodada 15: revisão final
+
+1. Páginas de privacidade e 404 respeitam a área segura do iPhone, como a principal.
+2. Privacidade e 404 também não transformam números em links de telefone sozinhas.
+3. Ícone do site com tamanho declarado nas três páginas.
+4. Teste novo: as três páginas têm o mesmo cabeçalho básico (idioma, tema, área segura, ícone).
+5. A pausa da animação do topo é lembrada ao recarregar a página (enquanto a aba estiver aberta).
+6. Teste novo: pausar, recarregar e continuar pausado; continuar, recarregar e continuar animando.
+7. Se o navegador bloquear o armazenamento, a pausa funciona normalmente, só não é lembrada.
+8. Em tablet, o texto do painel usa a largura disponível.
+9. Comentários do CSS nomeados pelo assunto, com a rodada de origem.
+10. Resumo das 15 rodadas no topo deste arquivo.
+11. Lista do que depende do dono do AutoRIP antes de publicar.
+12. Revisão visual em 320, 390, 768, 1024 e 1440 px, com JavaScript e sem.
+13. Revisão de classes CSS sem uso (nenhuma sobrando).
+14. Lint, testes de unidade e build conferidos junto com a bateria.
+15. Última bateria completa: 5 rodadas seguidas.
+
+Testes: 5 de 5 passaram, sem falhas (84 testes em cada rodada, contra 54 na rodada 1).
