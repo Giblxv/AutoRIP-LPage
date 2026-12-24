@@ -1,7 +1,7 @@
 /* Movimento que segue o mouse, no mesmo vocabulário do painel do AutoRIP.
    - Fundo de tinta do topo e luzes do fundo: derivam sozinhos e têm paralaxe leve contra o ponteiro.
    - Captura do painel: inclina alguns graus na direção do ponteiro.
-   - Etapas e grupos de recursos: a borda acende onde o ponteiro está.
+   - Grupos de recursos: a borda acende onde o ponteiro está.
    - Clique em botão: um anel abre do ponto clicado.
    Só com mouse e sem "reduzir movimento". Um único requestAnimationFrame, que para
    quando o movimento assenta e enquanto o topo está fora da tela. */
@@ -11,7 +11,7 @@
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
   var root = document.documentElement;
   var hero = document.querySelector('.hero');
-  var shot = document.querySelector('.hero-shot .sticker-tilt');
+  var shot = document.querySelector('.panel-shot .sticker-tilt');
   var aurora = document.querySelector('.aurora');
   var heroVisible = true, frame = 0, lit = null, last = 0;
   var target = { x: 0, y: 0, tx: 0, ty: 0 }, now = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -65,7 +65,7 @@
       target.tx = over ? (e.clientX - r.left) / r.width * 2 - 1 : 0;
       target.ty = over ? (e.clientY - r.top) / r.height * 2 - 1 : 0;
     }
-    light(e.target.closest ? e.target.closest('.step, .group') : null, e);
+    light(e.target.closest ? e.target.closest('.group') : null, e);
     schedule();
   }
   function onLeave() { target.x = target.y = target.tx = target.ty = 0; light(null); schedule(); }
@@ -97,7 +97,7 @@
   }
   // Sem rolagem ligada à animação (Firefox): o mesmo 3D ao aparecer na tela, uma vez.
   if (!calm.matches && !(window.CSS && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in window) {
-    var cards = document.querySelectorAll('.pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .releases .release, .faq-list details');
+    var cards = document.querySelectorAll('.panel .sticker, .feature-groups .group, .showcase .sticker, .mobile .phone, .releases .release, .faq-list details');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
