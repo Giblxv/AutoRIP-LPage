@@ -373,3 +373,14 @@ O que mudou:
 14. Cor do tema do navegador e do app atualizada para o fundo novo.
 
 Testes: 5 de 5 passaram, sem falhas.
+
+## Rodapé, privacidade, termos e reembolso, 24 dez
+
+1. Rodapé das páginas com "Vendido por Gabriel Araújo Da Silva, São Paulo, SP".
+2. Privacidade: o número do WhatsApp é o contato pessoal do Gabriel, para qualquer dúvida; nova seção "Quem cuida dos seus dados".
+3. Página nova `termos.html` (rascunho para revisão).
+4. Página nova `reembolso.html` com o direito de arrependimento de 7 dias (art. 49 do CDC), rascunho para revisão.
+5. Links para Termos de uso e Reembolso no rodapé de todas as páginas, na 404 e no sitemap.
+6. Testes novos: as duas páginas abrem sem erro e sem rolagem lateral no celular.
+
+Testes: 5 de 5 passaram, sem falhas.
