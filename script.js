@@ -1,4 +1,5 @@
 (() => {
+  'use strict';
   const site = window.AUTORIP_SITE || {};
 
   /* Contatos: WhatsApp com mensagem pronta, Instagram e Facebook só se configurados. */

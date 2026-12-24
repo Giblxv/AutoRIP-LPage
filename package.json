@@ -6,6 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "test:site": "node tools/e2e/site-test.cjs --runs 5",
+    "test:site:1": "node tools/e2e/site-test.cjs --runs 1",
+    "lint": "node tools/lint.cjs",
+    "check": "npm run lint && npm test && npm run test:site",
     "sync": "node tools/sync-program.cjs",
     "sync:local": "node tools/sync-program.cjs --repo ../Autorip",
     "capture": "node tools/capture/capture.cjs ../Autorip images",

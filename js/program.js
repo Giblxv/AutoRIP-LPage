@@ -4,6 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AutoRIPProgram = api;
 }(typeof self !== 'undefined' ? self : this, () => {
+  'use strict';
   const REPO = 'Giblxv/Autorip';
   const BLOB = `https://github.com/${REPO}/blob/main/`;
   const README_URL = `https://raw.githubusercontent.com/${REPO}/main/README.md`;

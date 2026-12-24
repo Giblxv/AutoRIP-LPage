@@ -97,6 +97,16 @@ rodadas de melhoria está em `docs/melhorias.md`.
   dúvidas. A sincronização atualiza a versão, a data e as dúvidas sozinha.
 - `sitemap.xml` lista as duas páginas e as capturas do painel.
 
+## Estrutura
+
+- `index.html`, `privacidade.html`, `404.html`: as páginas.
+- `styles.css`: todo o visual, incluindo as cenas 3D (feitas só com CSS).
+- `script.js`: menu, botão flutuante do WhatsApp, dúvidas e capturas ampliadas.
+- `js/config.js`: número do WhatsApp, perfis e mensagens prontas. É o único arquivo para editar contatos.
+- `js/program.js`: lê o README do programa (versão e novidades). Roda no navegador e no Node.
+- `js/scene3d.js`: impressão do topo e camadas da arte. `js/motion.js`: movimentos leves ao rolar.
+- `tools/`: sincronização com o programa, capturas, testes da página e checagem do código.
+
 ## Comandos
 
 ```bash
@@ -104,6 +114,8 @@ npm test              # testes do leitor de novidades
 npm run sync          # lê o README publicado no GitHub
 npm run sync:local    # lê ../Autorip
 npm run capture       # tira capturas do painel de ../Autorip (requer Python + Playwright)
+npm run lint     # checagem do código (sintaxe, 'use strict', variáveis CSS)
+npm run check    # lint, testes de unidade e as 5 rodadas no navegador
 npm run build         # gera dist/
 npm run dev           # build + servidor em http://localhost:3000
 ```

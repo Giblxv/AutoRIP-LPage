@@ -235,3 +235,23 @@ Testes: 5 de 5 passaram, sem falhas.
 15. Testes novos: painel em largura cheia no celular e menu fechando ao tocar fora.
 
 Testes: 5 de 5 passaram, sem falhas.
+
+## Rodada 12: qualidade do código e checagem automática
+
+1. `.editorconfig`: mesmo jeito de escrever em qualquer editor.
+2. `.gitattributes`: fim de linha padrão e imagens tratadas como binário.
+3. Checagem automática no GitHub em cada pull request (`testes.yml`). Não publica nada.
+4. `npm run lint`: checagem do código sem dependências.
+5. `script.js` em modo estrito.
+6. `js/program.js` em modo estrito.
+7. O lint confere se toda variável CSS usada existe.
+8. O lint barra tabulação e espaço sobrando no fim da linha.
+9. Servidor local devolve a página 404 de verdade, com status 404.
+10. Servidor local recusa métodos que não são de leitura (405).
+11. Servidor local responde HEAD e informa o tamanho do arquivo.
+12. Servidor pode ser testado sem subir uma porta fixa.
+13. Teste de unidade do servidor (página, 404, HEAD, 405, caminho fora da pasta).
+14. README com a estrutura dos arquivos e os comandos novos.
+15. Scripts `npm run check` (tudo) e `npm run test:site:1` (uma rodada rápida).
+
+Testes: 5 de 5 passaram, sem falhas; lint e testes de unidade também.

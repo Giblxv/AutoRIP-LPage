@@ -20,12 +20,29 @@ function safePath(urlPath) {
   return path.isAbsolute(fromRoot) || fromRoot === '..' || fromRoot.startsWith(`..${path.sep}`) ? null : candidate;
 }
 
-http.createServer((req, res) => {
+const notFound = path.join(root, '404.html');
+
+function send(req, res, status, file, type) {
+  fs.stat(file, (error, stat) => {
+    if (error || !stat.isFile()) return res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+    res.writeHead(status, { 'Content-Type': type || mime[path.extname(file)] || 'application/octet-stream', 'Content-Length': stat.size, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    // HEAD responde só os cabeçalhos.
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+const server = http.createServer((req, res) => {
+  // Site estático: só leitura.
+  if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, { Allow: 'GET, HEAD' }).end('Method not allowed');
   const file = safePath(req.url);
   if (!file) return res.writeHead(400).end('Bad request');
   fs.stat(file, (error, stat) => {
-    if (error || !stat.isFile()) return res.writeHead(404).end('Not found');
-    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
-    fs.createReadStream(file).pipe(res);
+    // Endereço que não existe: a mesma página 404 do GitHub Pages, com status 404.
+    if (error || !stat.isFile()) return send(req, res, 404, notFound, mime['.html']);
+    send(req, res, 200, file);
   });
-}).listen(port, '0.0.0.0', () => console.log(`AutoRIP landing page listening on ${port}`));
+});
+
+if (require.main === module) server.listen(port, '0.0.0.0', () => console.log(`AutoRIP landing page listening on ${port}`));
+module.exports = { server, safePath };
