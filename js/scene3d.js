@@ -1,7 +1,7 @@
 /* Cenas 3D da proposta do AutoRIP (o estilo está no fim de styles.css).
-   1. Topo: o cabeçote anda no trilho e imprime a folha no filme, faixa por faixa,
-      indo e voltando como uma impressora de verdade. Roda uma vez ao abrir; o botão
-      "Imprimir de novo" repete. Com "reduzir movimento" a folha já aparece impressa.
+   1. Topo: como numa DTF têxtil, o filme sai do rolo e avança enquanto o cabeçote imprime
+      as folhas faixa por faixa, indo e voltando. Roda em loop, com botão para pausar.
+      Com "reduzir movimento" a folha já aparece impressa e parada.
    2. Fluxo: a pilha de camadas acompanha a etapa que está no meio da tela.
    Só mexe em variáveis CSS (transform e clip-path); um requestAnimationFrame por vez. */
 (function () {
@@ -9,18 +9,20 @@
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- 1. Impressão no topo ----------
-     Como numa DTF têxtil: o trilho fica parado e o filme sai do rolo e avança para a frente.
+     Como numa DTF têxtil: o trilho fica parado e o filme sai do rolo e avança sem parar.
      A cada faixa o cabeçote vai (ou volta) de um lado ao outro; entre as faixas o filme anda
-     uma faixa. A tinta começa pela ponta do filme que sai primeiro. */
+     uma faixa. O filme tem duas folhas iguais em sequência: quando a de trás fica pronta, ela
+     está exatamente onde a da frente estava, e o ciclo recomeça sem emenda.
+     Roda em loop; para fora da tela, com a aba escondida e no botão "Pausar animação". */
   var press = document.querySelector('[data-press]');
   var world = press && press.querySelector('.press-world');
-  var replay = press && press.querySelector('.replay');
+  var toggle = press && press.querySelector('.replay');
   var BANDS = 7, FILM_H = 31, FILM_W = 24, BAND = FILM_H / BANDS;
   var HEAD = 5;            // linha do cabeçote, medida do topo do filme parado (--gy no CSS)
-  var PASS = 560, STEP = 170, frame = 0, start = 0;
-  // Avanço do filme para a faixa n ficar embaixo do cabeçote (no fim, n = BANDS: filme todo à frente).
-  function feedFor(n) { return HEAD - FILM_H + (n + .5) * BAND - BAND / 2 + BAND / 2; }
-  var REST = feedFor(BANDS) - BAND / 2;
+  var PASS = 560, STEP = 170, PER = PASS + STEP, CYCLE = BANDS * PER;
+  var frame = 0, last = 0, clock = 0, paused = false, visible = true;
+  // Avanço do filme para a faixa n (contada a partir da ponta da folha) ficar sob o cabeçote.
+  function feedFor(n) { return HEAD - FILM_H + (n + .5) * BAND; }
 
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function em(n) { return n.toFixed(2) + 'em'; }
@@ -29,7 +31,7 @@
     world.style.setProperty('--feed', em(feed));
     world.style.setProperty('--printed', clip);
   }
-  // Parte já impressa: as faixas da ponta inteiras e a faixa da vez até o cabeçote.
+  // Parte já impressa da folha de trás: as faixas da ponta inteiras e a da vez até o cabeçote.
   function clipFor(n, edge, right) {
     var bot = FILM_H - n * BAND, top = bot - BAND, e = Math.max(0, Math.min(FILM_W, edge));
     var pts = right
@@ -37,50 +39,60 @@
       : [[0, FILM_H], [FILM_W, FILM_H], [FILM_W, top], [e, top], [e, bot], [0, bot]];
     return 'polygon(' + pts.map(function (p) { return em(p[0]) + ' ' + em(p[1]); }).join(', ') + ')';
   }
-  function tick(t) {
-    frame = 0;
-    if (!start) start = t;
-    var el = t - start, per = PASS + STEP, n = Math.floor(el / per);
-    if (n >= BANDS) { // terminou: folha inteira impressa à frente do trilho
-      set(1, REST, 'none');
-      press.classList.remove('printing');
-      if (replay) replay.hidden = false;
-      return;
-    }
-    var within = el - n * per, right = n % 2 === 0, feed = feedFor(n), x, clip;
+  function draw(time) {
+    var el = time % CYCLE, n = Math.floor(el / PER), within = el - n * PER;
+    var right = n % 2 === 0, feed = feedFor(n), x, clip;
     if (within < PASS) {
       var k = ease(within / PASS);
       x = right ? k : 1 - k;
       clip = clipFor(n, 0.5 + 23 * x, right); // borda da tinta = centro do cabeçote no filme
     } else { // entre faixas: o filme anda uma faixa para a frente
       x = right ? 1 : 0;
-      var to = n === BANDS - 1 ? REST : feedFor(n + 1);
-      feed += (to - feed) * ease((within - PASS) / STEP);
+      feed += BAND * ease((within - PASS) / STEP);
       clip = clipFor(n, right ? FILM_W : 0, right);
     }
     set(x, feed, clip);
+  }
+  function running() { return !paused && visible && !document.hidden && !calm.matches; }
+  function tick(t) {
+    frame = 0;
+    clock += last ? Math.min(t - last, 64) : 0;
+    last = t;
+    draw(clock);
+    if (running()) frame = requestAnimationFrame(tick);
+  }
+  function resume() {
+    if (frame || !world || !running()) return;
+    last = 0;
     frame = requestAnimationFrame(tick);
   }
-  function print() {
-    if (!world || calm.matches) return;
-    cancelAnimationFrame(frame);
-    start = 0;
-    press.classList.add('printing');
-    if (replay) replay.hidden = true;
-    set(0, feedFor(0), clipFor(0, 0, true));
-    frame = requestAnimationFrame(tick);
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  function setPaused(p) {
+    paused = p;
+    toggle.setAttribute('aria-pressed', String(p));
+    toggle.textContent = p ? 'Continuar animação' : 'Pausar animação';
+    if (p) stop(); else resume();
   }
-  if (world) {
-    if (replay) replay.addEventListener('click', function () { print(); press.querySelector('.press-stage').scrollIntoView({ block: 'nearest' }); });
-    if (calm.matches) { if (replay) replay.hidden = true; }
-    else {
+
+  if (world && toggle) {
+    toggle.addEventListener('click', function () { setPaused(!paused); });
+    if (!calm.matches) {
+      toggle.hidden = false;
+      draw(0);
       // Começa depois da primeira pintura, para não disputar com o título.
-      var go = function () { setTimeout(print, 450); };
+      var go = function () { setTimeout(resume, 450); };
       if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
     }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) resume(); else stop();
+      }).observe(press);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else resume(); });
     calm.addEventListener('change', function () {
-      if (calm.matches) { cancelAnimationFrame(frame); frame = 0; world.removeAttribute('style'); press.classList.remove('printing'); if (replay) replay.hidden = true; }
-      else if (replay) replay.hidden = false;
+      if (calm.matches) { stop(); world.removeAttribute('style'); toggle.hidden = true; }
+      else { toggle.hidden = false; resume(); }
     });
   }
 
