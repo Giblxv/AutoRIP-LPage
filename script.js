@@ -130,6 +130,14 @@
         lightbox.scrollTop = 0;
       });
     });
+    // Ao passar o mouse sobre "Ampliar", a captura grande já começa a baixar.
+    document.querySelectorAll('a.zoom').forEach((link) => link.addEventListener('pointerenter', () => {
+      if (link.dataset.pre || navigator.connection?.saveData) return;
+      link.dataset.pre = '1';
+      const pre = document.createElement('link');
+      pre.rel = 'prefetch'; pre.as = 'image'; pre.href = link.getAttribute('href');
+      document.head.appendChild(pre);
+    }, { passive: true }));
     lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
     lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
@@ -170,6 +178,8 @@
   }
 
   async function refreshFromProgram() {
+    // Economia de dados ligada: fica a lista do último build, sem baixar o README.
+    if (navigator.connection?.saveData) return;
     if (!program || site.liveUpdates === false || !list) return;
     try {
       // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.

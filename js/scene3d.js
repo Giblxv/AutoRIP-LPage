@@ -27,7 +27,8 @@
   function feedFor(n) { return HEAD - FILM_H + (n + .5) * BAND; }
 
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-  function em(n) { return n.toFixed(2) + 'em'; }
+  // Arredonda para 0,05 em: mudança menor que isso não aparece e não vale redesenhar.
+  function em(n) { return (Math.round(n * 20) / 20).toFixed(2) + 'em'; }
   // Só escreve no estilo o que mudou: menos trabalho para o navegador a cada quadro.
   var prev = {};
   function put(name, value) { if (prev[name] !== value) { prev[name] = value; world.style.setProperty(name, value); } }
@@ -84,7 +85,7 @@
     toggle.addEventListener('click', function () { setPaused(!paused); });
     // Quem pediu economia de dados ou está em rede 2G começa com a animação pausada.
     var conn = navigator.connection || {};
-    if (conn.saveData || /2g/.test(conn.effectiveType || '')) setPaused(true);
+    if (conn.saveData || /2g/.test(conn.effectiveType || '')) { setPaused(true); document.documentElement.classList.add('save-data'); }
     if (!calm.matches) {
       toggle.hidden = false;
       draw(0);
@@ -146,8 +147,18 @@
       if (best) activate(best);
     }
     function schedulePick() { if (!pending) pending = requestAnimationFrame(pick); }
-    addEventListener('scroll', schedulePick, { passive: true });
-    addEventListener('resize', schedulePick);
+    // Só acompanha a rolagem enquanto a seção está perto da tela.
+    var listening = false;
+    function listen(on) {
+      if (on === listening) return;
+      listening = on;
+      if (on) { addEventListener('scroll', schedulePick, { passive: true }); addEventListener('resize', schedulePick); schedulePick(); }
+      else { removeEventListener('scroll', schedulePick); removeEventListener('resize', schedulePick); }
+    }
+    var flow = layers.closest('section') || document.body;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { listen(entries[0].isIntersecting); }, { rootMargin: '200px 0px' }).observe(flow);
+    } else listen(true);
     pick();
   }
 })();

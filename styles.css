@@ -805,3 +805,17 @@ html.lightbox-open { overflow: hidden; }
 .not-found-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .not-found-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
 .not-found-links a { display: inline-block; padding-block: 10px; color: var(--muted); font-weight: 600; }
+
+/* ---------- Rodada 7: desempenho e bateria ---------- */
+/* Seções do fim da página só são desenhadas quando chegam perto da tela. */
+.news, .contact { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* A cena do topo deixa de ser desenhada quando sai da tela. */
+.press-stage { content-visibility: auto; contain-intrinsic-size: auto 34em; contain: layout; }
+/* Economia de dados: fundo parado. */
+.save-data .hero::before, .save-data .aurora i { animation: none !important; }
+@media (max-width: 560px) {
+  /* No celular: fundo do topo parado, uma luz a menos e cabeçalho sem desfoque (pesa na bateria). */
+  .hero::before { animation: none; }
+  .aurora i:nth-child(3) { display: none; }
+  .topbar { backdrop-filter: none; background: rgba(13, 7, 26, .94); }
+}

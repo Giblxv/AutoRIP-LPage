@@ -151,6 +151,13 @@ const staticTests = {
       if (!fs.existsSync(path.join(root, f))) throw new Error(`404 usa ${f}, que não existe`);
     }
   },
+  'peso: página leve para celular'() {
+    const size = (f) => fs.statSync(path.join(root, f)).size;
+    const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
+    if (code > 200 * 1024) throw new Error(`HTML, CSS e JS somam ${Math.round(code / 1024)} KB (limite 200 KB)`);
+    const imgs = fs.readdirSync(path.join(root, 'images')).filter((f) => /\.(webp|avif|png|jpg)$/.test(f)).reduce((s, f) => s + size('images/' + f), 0);
+    if (imgs > 1.5 * 1024 * 1024) throw new Error(`imagens somam ${Math.round(imgs / 1024)} KB (limite 1,5 MB)`);
+  },
   'manifesto do app válido'() {
     const m = JSON.parse(read('manifest.webmanifest'));
     for (const k of ['name', 'start_url', 'icons', 'theme_color']) if (!m[k]) throw new Error(`manifesto sem ${k}`);

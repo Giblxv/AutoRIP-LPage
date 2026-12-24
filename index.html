@@ -263,7 +263,7 @@
       </div>
       <figure class="panel-shot">
         <div class="sticker sticker-tilt">
-          <a class="zoom" href="images/painel-desktop.webp" aria-label="Ampliar a captura do painel no computador"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" loading="lazy" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+          <a class="zoom" href="images/painel-desktop.webp" aria-label="Ampliar a captura do painel no computador"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" loading="lazy" fetchpriority="low" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         </div>
         <figcaption>Painel real do AutoRIP <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>, com artes de exemplo.</figcaption>
       </figure>
@@ -327,14 +327,14 @@
         <p class="quiet">As artes continuam na pasta. O planejamento não manda nada para a impressora.</p>
       </div>
       <figure class="sticker">
-        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura do Planejar folha"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura do Planejar folha"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" fetchpriority="low" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         <figcaption class="shot-caption">Captura real do Planejar folha.</figcaption>
       </figure>
     </section>
 
     <section class="mobile" aria-labelledby="celular-titulo">
       <figure class="phone">
-        <a class="zoom" href="images/painel-celular.webp" aria-label="Ampliar a captura da fila no celular"><img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="(max-width: 400px) 80vw, 320px" width="780" height="1688" loading="lazy" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <a class="zoom" href="images/painel-celular.webp" aria-label="Ampliar a captura da fila no celular"><img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="(max-width: 400px) 80vw, 320px" width="780" height="1688" loading="lazy" fetchpriority="low" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         <figcaption class="shot-caption">Captura real da fila no celular.</figcaption>
       </figure>
       <div class="mobile-copy">
@@ -420,7 +420,7 @@
     </section>
 
     <section class="contact" id="contato" aria-labelledby="contato-titulo">
-      <img class="contact-mark" src="images/brand-mark.png" width="120" height="120" alt="" loading="lazy" decoding="async" />
+      <img class="contact-mark" src="images/brand-mark.png" width="120" height="120" alt="" loading="lazy" fetchpriority="low" decoding="async" />
       <h2 id="contato-titulo">Vamos colocar o AutoRIP na sua produção?</h2>
       <p>Conte qual impressora você usa e quanto imprime por dia. Respondemos com os próximos passos.</p>
       <div class="contact-buttons">
@@ -441,7 +441,7 @@
   </main>
 
   <footer class="footer">
-    <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" decoding="async" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
+    <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" fetchpriority="low" decoding="async" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="#fluxo">Como funciona</a>
       <a href="#recursos">Recursos</a>
@@ -470,7 +470,7 @@
     <button class="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-menu">Falar com a gente</button>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js" defer></script>
   <script src="js/program.js" defer></script>
   <script src="script.js" defer></script>
   <script src="js/motion.js" defer></script>

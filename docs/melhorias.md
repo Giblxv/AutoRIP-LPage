@@ -135,3 +135,23 @@ Testes: 5 de 5 passaram, 64 testes cada (um novo: link direto para uma dúvida),
 15. Dois testes novos: a página 404 só usa arquivos que existem e o manifesto é válido.
 
 Testes: 5 de 5 passaram, 66 testes cada, sem falhas.
+
+## Rodada 7: desempenho e economia de bateria
+
+1. Novidades e Contato só são desenhados quando chegam perto da tela.
+2. Com economia de dados ligada, o fundo do topo e as luzes ficam paradas.
+3. As camadas só acompanham a rolagem enquanto a seção está perto da tela.
+4. A inclinação da captura com o mouse não recalcula o layout a cada movimento.
+5. O arquivo de contatos (`config.js`) não segura mais o carregamento da página.
+6. No celular, o fundo de tinta do topo fica parado (menos bateria).
+7. A cena do topo deixa de ser desenhada quando sai da tela.
+8. O arquivo `capturas.json`, que só serve ao GitHub Actions, não vai mais ao ar.
+9. No celular, uma luz de fundo a menos.
+10. Com economia de dados, a página não baixa o README para conferir novidades.
+11. Ao passar o mouse sobre "Ampliar", a captura grande já começa a baixar.
+12. No celular, cabeçalho sem desfoque de fundo (pesa na bateria), com fundo quase opaco.
+13. Novo teste de peso: HTML, CSS e JS até 200 KB e imagens até 1,5 MB.
+14. A cena do topo só redesenha quando o movimento passa de 0,05 em.
+15. Imagens do meio e do fim da página baixam com prioridade baixa.
+
+Testes: 5 de 5 passaram, 67 testes cada, sem falhas.

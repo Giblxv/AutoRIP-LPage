@@ -11,7 +11,8 @@ fs.mkdirSync(dist, { recursive: true });
 for (const entry of entries) {
   const from = path.join(root, entry);
   if (!fs.existsSync(from)) throw new Error(`Arquivo ausente: ${entry}`);
-  fs.cpSync(from, path.join(dist, entry), { recursive: true });
+  // capturas.json só serve ao GitHub Actions (saber de que versão são as capturas); não vai ao ar.
+  fs.cpSync(from, path.join(dist, entry), { recursive: true, filter: (src) => !src.endsWith('capturas.json') });
 }
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 console.log(`Static build ready: ${path.relative(root, dist)}`);

@@ -60,7 +60,9 @@
     target.y = e.clientY / innerHeight * 2 - 1;
     // A captura só inclina com o ponteiro sobre ela; fora, volta a ficar reta.
     if (shot) {
-      var r = shot.getBoundingClientRect();
+      // Medida da captura guardada: recalcula só depois de rolar ou redimensionar,
+      // e não a cada movimento do mouse (evita recalcular o layout a todo instante).
+      var r = shotRect || (shotRect = shot.getBoundingClientRect());
       var over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       target.tx = over ? (e.clientX - r.left) / r.width * 2 - 1 : 0;
       target.ty = over ? (e.clientY - r.top) / r.height * 2 - 1 : 0;
@@ -68,6 +70,10 @@
     light(e.target.closest ? e.target.closest('.group') : null, e);
     schedule();
   }
+  var shotRect = null;
+  function forgetRect() { shotRect = null; }
+  addEventListener('scroll', forgetRect, { passive: true });
+  addEventListener('resize', forgetRect);
   function onLeave() { target.x = target.y = target.tx = target.ty = 0; light(null); schedule(); }
 
   function onDown(e) {
