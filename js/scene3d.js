@@ -22,7 +22,7 @@
   var BANDS = 7, FILM_H = 31, FILM_W = 24, BAND = FILM_H / BANDS;
   var HEAD = 5;            // linha do cabeçote, medida do topo do filme parado (--gy no CSS)
   var PASS = 560, STEP = 170, PER = PASS + STEP, CYCLE = BANDS * PER;
-  var frame = 0, last = 0, clock = 0, paused = false, visible = true;
+  var frame = 0, last = 0, clock = 0, paused = false, visible = true, unpark = 0;
   // Avanço do filme para a faixa n (contada a partir da ponta da folha) ficar sob o cabeçote.
   function feedFor(n) { return HEAD - FILM_H + (n + .5) * BAND; }
 
@@ -79,6 +79,10 @@
     // O texto do botão diz o que ele faz agora (sem aria-pressed, para não dizer duas vezes).
     toggle.dataset.state = p ? 'pausado' : 'rodando';
     toggle.querySelector('.replay-label').textContent = p ? 'Continuar animação' : 'Pausar animação';
+    // Pausado, o cabeçote vai descansar na estação de limpeza; ao continuar, volta suave.
+    clearTimeout(unpark);
+    press.classList.toggle('is-parked', p);
+    if (!p && !calm.matches) { press.classList.add('is-unparking'); unpark = setTimeout(function () { press.classList.remove('is-unparking'); }, 520); }
     if (p) stop(); else resume();
   }
 
@@ -129,7 +133,10 @@
       var n = step.getAttribute('data-stage');
       layers.setAttribute('data-stage', n);
       if (label) label.innerHTML = labels[n];
-      if (stepChip) stepChip.textContent = 'Etapa ' + n + ' de ' + steps.length;
+      if (stepChip) {
+        stepChip.textContent = 'Etapa ' + n + ' de ' + steps.length;
+        stepChip.classList.remove('pop'); void stepChip.offsetWidth; stepChip.classList.add('pop');
+      }
     };
     activate(steps[0]);
     // A etapa da vez é a que está na linha de leitura (meio da tela; no celular, logo
@@ -161,5 +168,23 @@
       new IntersectionObserver(function (entries) { listen(entries[0].isIntersecting); }, { rootMargin: '200px 0px' }).observe(flow);
     } else listen(true);
     pick();
+
+    // Com mouse, a pilha de camadas gira alguns graus seguindo o ponteiro; ao sair, volta.
+    var fine = matchMedia('(hover: hover) and (pointer: fine)');
+    var lx = 0, lxTarget = 0, lxFrame = 0;
+    function lxStep() {
+      lxFrame = 0;
+      lx += (lxTarget - lx) * 0.18;
+      if (Math.abs(lxTarget - lx) < 0.002) lx = lxTarget;
+      layers.style.setProperty('--lx', lx.toFixed(3));
+      if (lx !== lxTarget) lxFrame = requestAnimationFrame(lxStep);
+    }
+    function lxTo(v) { lxTarget = v; if (!lxFrame) lxFrame = requestAnimationFrame(lxStep); }
+    layers.addEventListener('pointermove', function (e) {
+      if (!fine.matches || calm.matches) return;
+      var r = layers.getBoundingClientRect();
+      lxTo(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)));
+    }, { passive: true });
+    layers.addEventListener('pointerleave', function () { lxTo(0); });
   }
 })();

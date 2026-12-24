@@ -566,12 +566,12 @@ main { overflow-x: clip; }
 .print-c { left: 4.5em; top: 16em; width: 13em; height: 13em; }
 /* Trilho do cabeçote, atravessando a mesa. */
 .rail { --w: 38em; --d: 2.4em; --h: 3.2em; left: -4em; top: calc(var(--gy, 5em) - 2.2em); }
-.rail > .t { background: linear-gradient(90deg, var(--c), var(--m), var(--y)) 0 100% / 100% .35em no-repeat, #2b1c47; }
+.rail > .t { background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, #05020a 60% 80%, #fffdf7 80%) 0 100% / 100% .35em no-repeat, #2b1c47; }
 .rail > .f { background: #1e1335; }
 .rail > .k { background: #1e1335; }
 .rail > .l, .rail > .r { background: #160d28; }
 /* Carro com os cabeçotes: anda no trilho (--x de 0 a 1). */
-.carriage { position: absolute; left: 0; top: calc(var(--gy, 5em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1) * 23em), 0, 0); }
+.carriage { position: absolute; left: 0; top: calc(var(--gy, 5em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1.29) * 23em), 0, 0); }
 .head { --w: 7em; --d: 5.6em; --h: 5em; left: 0; top: 0; }
 .head > .t { border: .2em solid var(--k); border-radius: .4em; background: var(--y); }
 .head > .t b { position: absolute; inset: 1.4em 1.1em; border: .18em solid var(--k); border-radius: .3em; background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, var(--k) 60% 80%, #fffdf7 80%); }
@@ -596,7 +596,7 @@ main { overflow-x: clip; }
 .layers { font-size: clamp(7px, 1.25vw, 15px); height: 36em; perspective: 120em; perspective-origin: 50% 0; display: grid; place-items: center; }
 .layers-world {
   position: relative; width: 20em; height: 20em; transform-style: preserve-3d;
-  transform: rotateX(58deg) rotateZ(-38deg); transition: transform .9s var(--ease);
+  transform: rotateX(58deg) rotateZ(calc(-38deg + var(--lx, 0) * 4deg)); transition: transform .9s var(--ease);
 }
 .plate {
   position: absolute; inset: 0; transform-style: preserve-3d; border-radius: .6em;
@@ -609,9 +609,6 @@ main { overflow-x: clip; }
 .plate-w svg { filter: drop-shadow(0 0 .1em rgba(5, 2, 10, .6)); }
 .plate-art svg { transition: filter .8s var(--ease); }
 /* Retícula: a arte vira pontos de tinta (etapa 3 em diante). */
-.layers[data-stage="3"] .tinta-c, .layers[data-stage="4"] .tinta-c { fill: url(#ret-c); }
-.layers[data-stage="3"] .tinta-m, .layers[data-stage="4"] .tinta-m { fill: url(#ret-m); }
-.layers[data-stage="3"] .tinta-y, .layers[data-stage="4"] .tinta-y { fill: url(#ret-y); }
 /* Faixa do perfil ICC: atravessa a arte na etapa 2. */
 .icc-scan {
   position: absolute; top: -.6em; bottom: -.6em; left: 0; width: 2.4em; border-radius: .4em; opacity: 0;
@@ -636,7 +633,7 @@ main { overflow-x: clip; }
 .layers[data-stage="5"] .plate-m { --z: 8.4em; }
 .layers[data-stage="5"] .plate-c { --z: 11.6em; }
 .layers[data-stage="5"] .plate-k { --z: 14.8em; }
-.layers[data-stage="5"] .layers-world { transform: translateY(5em) rotateX(60deg) rotateZ(-38deg) translateZ(-5em); }
+.layers[data-stage="5"] .layers-world { transform: translateY(5em) rotateX(60deg) rotateZ(calc(-38deg + var(--lx, 0) * 4deg)) translateZ(-5em); }
 .layers-caption { display: grid; gap: 4px; justify-items: center; min-height: 4.6em; margin-top: 4px; color: var(--text); font-size: .98rem; text-align: center; text-wrap: balance; }
 .layers-caption small { color: var(--muted); font-size: .82rem; }
 .chip { display: inline-block; min-width: 1.7em; padding: 0 .35em; border: 2px solid var(--k); border-radius: 6px; font: 800 .85em/1.45 var(--body); font-style: normal; color: var(--k); }
@@ -839,3 +836,41 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
   .footer-nav a { padding-block: 12px; }
   .release-notes, .text-link { padding-block: 12px; }
 }
+
+/* ---------- Rodada 10: acabamento do 3D e do movimento ---------- */
+/* Sombra do trilho sobre o filme, logo à frente dele. */
+.rail-shadow { position: absolute; left: 3em; width: 24em; top: calc(var(--gy, 5em) + .2em); height: 2.4em; transform: translateZ(.14em); background: linear-gradient(180deg, rgba(5, 2, 10, .38), transparent); pointer-events: none; }
+/* Esteira de cabos: vai do começo do trilho até o carro, como nas impressoras de verdade. */
+.drag-chain { position: absolute; left: -2.5em; top: calc(var(--gy, 5em) - 4.6em); height: 1.1em; width: calc(var(--x, 1.29) * 23em + 4em); transform: translateZ(2.4em); border: .14em solid #05020a; border-radius: .5em; background: repeating-linear-gradient(90deg, #3a2a5c 0 .7em, #241545 .7em .9em); }
+/* O filme escurece de leve onde sai do rolo (a curva do rolo). */
+.feed-window::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 3em; background: linear-gradient(180deg, rgba(5, 2, 10, .45), transparent); pointer-events: none; }
+/* Borda chanfrada da mesa. */
+.bed { box-shadow: 0 0 0 .5em #120a22, inset 0 .25em 0 rgba(255, 255, 255, .06), inset 0 -.3em 0 rgba(0, 0, 0, .35), 1.6em 1.6em 0 .5em rgba(5, 2, 10, .7); }
+/* Luz do cabeçote: verde imprimindo, âmbar parado. */
+.head > .t::after { content: ""; position: absolute; right: .5em; top: .45em; width: .7em; height: .7em; border: .12em solid var(--k); border-radius: 50%; background: #ffb020; }
+.press.is-printing .head > .t::after { background: #39e07a; box-shadow: 0 0 .5em #39e07a; }
+/* Pausou: o cabeçote vai descansar na estação de limpeza; ao continuar, volta suave. */
+.press.is-parked .carriage { --x: 1.29 !important; transform: translate3d(29.67em, 0, 0); transition: transform .6s var(--ease); }
+.press.is-parked .drag-chain { width: 33.67em; transition: width .6s var(--ease); }
+.press.is-unparking .carriage { transition: transform .5s var(--ease); }
+.press.is-unparking .drag-chain { transition: width .5s var(--ease); }
+/* Retícula entra aos poucos sobre a cor cheia. */
+.art-ret { opacity: 0; transition: opacity .7s var(--ease); }
+.art-solid { transition: opacity .7s var(--ease); }
+.layers[data-stage="3"] .art-ret, .layers[data-stage="4"] .art-ret { opacity: 1; }
+.layers[data-stage="3"] .art-solid, .layers[data-stage="4"] .art-solid { opacity: 0; }
+/* Na separação, cada camada com a borda da cor da tinta. */
+.layers[data-stage="5"] .plate-c { border-color: var(--c); } .layers[data-stage="5"] .plate-m { border-color: var(--m); }
+.layers[data-stage="5"] .plate-y { border-color: var(--y); } .layers[data-stage="5"] .plate-k { border-color: #8a7aa8; }
+.layers[data-stage="5"] .plate-w { border-color: #fffdf7; }
+/* Marcas de corte no filme das camadas, como no filme do topo. */
+.plate-film::before, .plate-film::after { content: ""; position: absolute; width: 1.1em; height: 1.1em; border: .12em solid #05020a; border-right: 0; border-bottom: 0; }
+.plate-film::before { left: .6em; top: .6em; } .plate-film::after { right: .6em; bottom: .6em; transform: rotate(180deg); }
+/* Etiqueta ICC de frente para quem lê. */
+.icc-scan b { transform: rotateZ(38deg) rotateX(-58deg); transform-origin: 50% 100%; }
+/* Selo da etapa pisca de leve ao trocar. */
+@keyframes chipPop { from { transform: scale(1.12); border-color: var(--c); } }
+.stage-chip.pop { animation: chipPop .4s var(--ease); }
+/* Em telas pequenas a esteira de cabos some (pouco espaço) e a luz do cabeçote não brilha. */
+@media (max-width: 560px) { .drag-chain { display: none; } .press.is-printing .head > .t::after { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .stage-chip.pop { animation: none; } .press.is-parked .carriage, .art-ret, .art-solid { transition: none; } }

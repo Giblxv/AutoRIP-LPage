@@ -216,12 +216,14 @@ async function browserTests(browser, base) {
       if (!x1 || x1 === x2) throw new Error('a animação não está andando');
       await page.click('.replay');
       if (!/Continuar/.test(await page.textContent('.replay'))) throw new Error('botão não diz Continuar quando pausado');
+      if (!(await page.evaluate(() => document.querySelector('.press').classList.contains('is-parked')))) throw new Error('cabeçote não foi para a estação de limpeza ao pausar');
       const p1 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
       await page.waitForTimeout(600);
       const p2 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
       if (p1 !== p2) throw new Error('continua andando depois de pausar');
       await page.click('.replay');
       if (!/Pausar/.test(await page.textContent('.replay'))) throw new Error('botão não volta a dizer Pausar');
+      if (await page.evaluate(() => document.querySelector('.press').classList.contains('is-parked'))) throw new Error('cabeçote ficou parado depois de continuar');
     });
     await check(`${w}px: camadas seguem a etapa da vez`, async () => {
       for (let i = 1; i <= 5; i++) {

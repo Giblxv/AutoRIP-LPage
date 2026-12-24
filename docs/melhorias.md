@@ -195,3 +195,23 @@ Testes: 5 de 5 passaram, 68 testes cada, sem falhas.
 15. README explica os testes da página e o que a página entrega para busca.
 
 Testes: 5 de 5 passaram, 68 testes cada (o de SEO ficou mais rigoroso), sem falhas.
+
+## Rodada 10: acabamento do 3D e do movimento
+
+1. Sombra do trilho sobre o filme.
+2. Esteira de cabos que acompanha o carro, como nas impressoras de verdade.
+3. O filme escurece de leve onde sai do rolo.
+4. Borda chanfrada na mesa da impressora.
+5. Luz no cabeçote: verde imprimindo, âmbar parado.
+6. Ao pausar, o cabeçote vai descansar na estação de limpeza.
+7. Ao continuar, ele volta suave para a faixa.
+8. Na etapa da retícula, os pontos aparecem aos poucos sobre a cor cheia.
+9. Na separação, cada camada ganha a borda da cor da tinta.
+10. Marcas de corte no filme das camadas, como no filme do topo.
+11. Etiqueta ICC de frente para quem lê.
+12. Selo "Etapa N de 5" pisca de leve ao trocar.
+13. Com mouse, a pilha de camadas gira alguns graus seguindo o ponteiro.
+14. Em telas pequenas a esteira some e a luz não brilha; com "reduzir movimento", nada disso se mexe.
+15. Teste novo: pausar manda o cabeçote para a estação e continuar tira ele de lá.
+
+Testes: 5 de 5 passaram, sem falhas.
