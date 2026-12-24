@@ -82,6 +82,31 @@ Os testes desse leitor (`npm test`) rodam antes de cada publicação.
 - As fontes já vêm recortadas: Bricolage só no peso 800 e Inter de 400 a 800,
   ambas com Latin-1. Se for usar outro peso, gere a fonte de novo.
 
+## Testes da página
+
+`npm run test:site` roda `tools/e2e/site-test.cjs` 5 vezes. Cada rodada confere os arquivos
+(HTML, SEO, dados estruturados, links, build, peso) e abre a página num Chromium em 6 larguras
+de tela, com e sem "reduzir movimento": rolagem lateral, animações, teclado, contraste, área de
+toque, imagens e erros no console. Precisa do Playwright (`npm i --no-save playwright@1` e
+`npx playwright install chromium`); `CHROMIUM_PATH` aponta outro Chromium. O histórico das
+rodadas de melhoria está em `docs/melhorias.md`.
+
+## Busca e compartilhamento
+
+- `index.html` tem dados estruturados do programa (versão, data, requisitos e recursos) e das
+  dúvidas. A sincronização atualiza a versão, a data e as dúvidas sozinha.
+- `sitemap.xml` lista as duas páginas e as capturas do painel.
+
+## Estrutura
+
+- `index.html`, `privacidade.html`, `404.html`: as páginas.
+- `styles.css`: todo o visual, incluindo as cenas 3D (feitas só com CSS).
+- `script.js`: menu, botão flutuante do WhatsApp, dúvidas e capturas ampliadas.
+- `js/config.js`: número do WhatsApp, perfis e mensagens prontas. É o único arquivo para editar contatos.
+- `js/program.js`: lê o README do programa (versão e novidades). Roda no navegador e no Node.
+- `js/scene3d.js`: impressão do topo e camadas da arte. `js/motion.js`: movimentos leves ao rolar.
+- `tools/`: sincronização com o programa, capturas, testes da página e checagem do código.
+
 ## Comandos
 
 ```bash
@@ -89,6 +114,8 @@ npm test              # testes do leitor de novidades
 npm run sync          # lê o README publicado no GitHub
 npm run sync:local    # lê ../Autorip
 npm run capture       # tira capturas do painel de ../Autorip (requer Python + Playwright)
+npm run lint     # checagem do código (sintaxe, 'use strict', variáveis CSS)
+npm run check    # lint, testes de unidade e as 5 rodadas no navegador
 npm run build         # gera dist/
 npm run dev           # build + servidor em http://localhost:3000
 ```

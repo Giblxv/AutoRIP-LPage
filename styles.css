@@ -38,7 +38,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%) fixed, var(--paper); }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: radial-gradient(ellipse 80% 50% at 0 0, #291346, transparent 70%) fixed, var(--paper); }
 body {
   margin: 0;
   overflow-x: hidden;
@@ -200,7 +200,7 @@ p { margin: 0; text-wrap: pretty; }
 .checks { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
 .checks li { display: flex; gap: 12px; align-items: flex-start; }
 .checks li::before {
-  content: "✓"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px;
+  content: "✓" / ""; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px;
   border: 2px solid var(--k); border-radius: 50%; background: var(--c); color: var(--k); font-weight: 800; font-size: .85rem;
 }
 
@@ -242,11 +242,11 @@ p { margin: 0; text-wrap: pretty; }
 .faq details { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
 .faq details[open] { border-color: var(--k); box-shadow: 4px 4px 0 var(--k); }
 .faq summary {
-  display: flex; justify-content: space-between; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 14px 22px; cursor: pointer; list-style: none;
   font: 700 1.12rem/1.35 var(--body);
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; flex: none; color: var(--c); font: 800 1.4rem/1 var(--display); transition: transform .2s ease; }
+.faq summary::after { content: "+" / ""; flex: none; color: var(--c); font: 800 1.4rem/1 var(--display); transition: transform .2s ease; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { padding: 0 22px 20px; color: var(--muted); max-width: 46em; }
 
@@ -327,6 +327,9 @@ p { margin: 0; text-wrap: pretty; }
 .lightbox img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
 /* Em telas estreitas a captura abre no tamanho real e dá para arrastar para os lados. */
 @media (max-width: 999px) { .lightbox img { width: auto; min-width: 100%; max-width: none; } }
+/* Legenda da captura ampliada: o que a imagem mostra, em texto. */
+.lightbox-caption { max-width: 60em; margin: 0 auto; padding: 14px 20px 18px; color: var(--muted); font-size: .95rem; }
+.lightbox-caption:empty { display: none; }
 .lightbox-close {
   position: fixed; top: 22px; right: 22px; z-index: 1; min-height: 44px; padding: 10px 18px; cursor: pointer;
   border: 2px solid var(--k); border-radius: 12px; background: var(--y); color: var(--k); font: 800 1rem var(--body); box-shadow: 3px 3px 0 var(--k);
@@ -563,12 +566,12 @@ main { overflow-x: clip; }
 .print-c { left: 4.5em; top: 16em; width: 13em; height: 13em; }
 /* Trilho do cabeçote, atravessando a mesa. */
 .rail { --w: 38em; --d: 2.4em; --h: 3.2em; left: -4em; top: calc(var(--gy, 5em) - 2.2em); }
-.rail > .t { background: linear-gradient(90deg, var(--c), var(--m), var(--y)) 0 100% / 100% .35em no-repeat, #2b1c47; }
+.rail > .t { background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, #05020a 60% 80%, #fffdf7 80%) 0 100% / 100% .35em no-repeat, #2b1c47; }
 .rail > .f { background: #1e1335; }
 .rail > .k { background: #1e1335; }
 .rail > .l, .rail > .r { background: #160d28; }
 /* Carro com os cabeçotes: anda no trilho (--x de 0 a 1). */
-.carriage { position: absolute; left: 0; top: calc(var(--gy, 5em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1) * 23em), 0, 0); }
+.carriage { position: absolute; left: 0; top: calc(var(--gy, 5em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1.29) * 23em), 0, 0); }
 .head { --w: 7em; --d: 5.6em; --h: 5em; left: 0; top: 0; }
 .head > .t { border: .2em solid var(--k); border-radius: .4em; background: var(--y); }
 .head > .t b { position: absolute; inset: 1.4em 1.1em; border: .18em solid var(--k); border-radius: .3em; background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, var(--k) 60% 80%, #fffdf7 80%); }
@@ -593,7 +596,7 @@ main { overflow-x: clip; }
 .layers { font-size: clamp(7px, 1.25vw, 15px); height: 36em; perspective: 120em; perspective-origin: 50% 0; display: grid; place-items: center; }
 .layers-world {
   position: relative; width: 20em; height: 20em; transform-style: preserve-3d;
-  transform: rotateX(58deg) rotateZ(-38deg); transition: transform .9s var(--ease);
+  transform: rotateX(58deg) rotateZ(calc(-38deg + var(--lx, 0) * 4deg)); transition: transform .9s var(--ease);
 }
 .plate {
   position: absolute; inset: 0; transform-style: preserve-3d; border-radius: .6em;
@@ -606,9 +609,6 @@ main { overflow-x: clip; }
 .plate-w svg { filter: drop-shadow(0 0 .1em rgba(5, 2, 10, .6)); }
 .plate-art svg { transition: filter .8s var(--ease); }
 /* Retícula: a arte vira pontos de tinta (etapa 3 em diante). */
-.layers[data-stage="3"] .tinta-c, .layers[data-stage="4"] .tinta-c { fill: url(#ret-c); }
-.layers[data-stage="3"] .tinta-m, .layers[data-stage="4"] .tinta-m { fill: url(#ret-m); }
-.layers[data-stage="3"] .tinta-y, .layers[data-stage="4"] .tinta-y { fill: url(#ret-y); }
 /* Faixa do perfil ICC: atravessa a arte na etapa 2. */
 .icc-scan {
   position: absolute; top: -.6em; bottom: -.6em; left: 0; width: 2.4em; border-radius: .4em; opacity: 0;
@@ -633,7 +633,7 @@ main { overflow-x: clip; }
 .layers[data-stage="5"] .plate-m { --z: 8.4em; }
 .layers[data-stage="5"] .plate-c { --z: 11.6em; }
 .layers[data-stage="5"] .plate-k { --z: 14.8em; }
-.layers[data-stage="5"] .layers-world { transform: translateY(5em) rotateX(60deg) rotateZ(-38deg) translateZ(-5em); }
+.layers[data-stage="5"] .layers-world { transform: translateY(5em) rotateX(60deg) rotateZ(calc(-38deg + var(--lx, 0) * 4deg)) translateZ(-5em); }
 .layers-caption { display: grid; gap: 4px; justify-items: center; min-height: 4.6em; margin-top: 4px; color: var(--text); font-size: .98rem; text-align: center; text-wrap: balance; }
 .layers-caption small { color: var(--muted); font-size: .82rem; }
 .chip { display: inline-block; min-width: 1.7em; padding: 0 .35em; border: 2px solid var(--k); border-radius: 6px; font: 800 .85em/1.45 var(--body); font-style: normal; color: var(--k); }
@@ -651,7 +651,10 @@ main { overflow-x: clip; }
 
 /* Painel real */
 .panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* No celular o painel fica embaixo do texto, em largura cheia (antes ficava espremido ao lado). */
+@media (max-width: 900px) { .panel { grid-template-columns: minmax(0, 1fr); gap: 24px; } .panel-shot figcaption { text-align: left; } }
 .panel-copy p { margin-top: 20px; color: var(--muted); max-width: 30em; }
+@media (min-width: 600px) and (max-width: 900px) { .panel-copy p { max-width: 40em; } }
 
 @media (max-width: 900px) {
   .press-stage { font-size: clamp(7px, 2.6vw, 14px); height: 30em; }
@@ -685,3 +688,231 @@ main { overflow-x: clip; }
 .press-stage { position: relative; }
 .press-stage::before { content: ""; position: absolute; inset: 6% -4% 0; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(13, 7, 26, .88), rgba(13, 7, 26, .55) 60%, transparent); }
 .press figcaption span { padding: 4px 10px; border-radius: 8px; background: rgba(13, 7, 26, .82); }
+
+/* Alto contraste do Windows: bordas e foco à mostra, cenas decorativas fora. */
+@media (forced-colors: active) {
+  .btn, .replay, .dock-toggle, .social, .faq details, .step, .group, .sticker { border: 2px solid CanvasText; }
+  .press-stage, .layers, .aurora, .hero::before, .hero::after { display: none; }
+  .chip { border: 1px solid CanvasText; forced-color-adjust: none; }
+}
+/* Impressão em papel: só o conteúdo, sem animação nem botões flutuantes. */
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff !important; color: #000; }
+  .aurora, .press-stage, .replay, .layers-wrap, .contact-dock, .menu-toggle, .site-nav, .zoom-hint, .lightbox, .skip-link { display: none !important; }
+  .topbar { position: static; }
+  .hero::before, .hero::after { display: none; }
+  .hero h1, h2, h3 { color: #000; text-shadow: none; }
+  p, li, .lead, .step p, .group li, .faq details p { color: #222 !important; }
+  .step, .group, .faq details, .sticker { box-shadow: none; border-color: #999; background: #fff; }
+  .faq details { break-inside: avoid; }
+  .faq details > p { display: block; }
+  a[href^="https://wa.me"]::after { content: " (WhatsApp 11 95333-6229)"; font-size: .9em; }
+}
+
+/* ---------- Topo (rodada 2, ver docs/melhorias.md) ---------- */
+/* Texto só para leitores de tela. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Ícone do WhatsApp no botão de compra: reconhecível antes de ler. */
+.btn-icon { flex: none; width: 1.3em; height: 1.3em; margin-right: .5em; fill: currentColor; }
+.hero-note { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+/* Sem a fonte carregada, o navegador não inventa negrito ou itálico falso. */
+h1, h2, h3, .wordmark { font-synthesis: none; }
+/* Se o fundo de tinta não carregar, fica a cor da tinta roxa. */
+.hero { background-color: transparent; }
+.hero::before { background-color: #1a0f30; }
+/* No celular o texto do topo fica sobre uma camada mais escura do fundo. */
+@media (max-width: 900px) {
+  .hero::after { background: linear-gradient(180deg, rgba(13, 7, 26, .78), rgba(13, 7, 26, .55) 55%, transparent); }
+}
+/* Botão de pausa: ícone de pausa ou de continuar, além do texto. */
+.replay { display: inline-flex; align-items: center; gap: 10px; }
+.replay-icon { position: relative; width: 12px; height: 14px; }
+.replay-icon::before, .replay-icon::after { content: ""; position: absolute; top: 0; width: 4px; height: 14px; border-radius: 1px; background: currentColor; }
+.replay-icon::before { left: 0; } .replay-icon::after { right: 0; }
+.replay[data-state="pausado"] .replay-icon::before { left: 1px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+.replay[data-state="pausado"] .replay-icon::after { display: none; }
+/* Estação de limpeza no fim do trilho, onde o cabeçote descansa nas impressoras de verdade. */
+.cap-station { --w: 4em; --d: 4.4em; --h: 2.4em; left: 31.2em; top: calc(var(--gy, 5em) - 3.2em); }
+.cap-station > .t { border: .18em solid var(--k); border-radius: .3em; background: repeating-linear-gradient(90deg, #3a2a5c 0 .5em, #2b1c47 .5em 1em); }
+.cap-station > .f, .cap-station > .k { background: #1e1335; }
+.cap-station > .l, .cap-station > .r { background: #160d28; }
+/* Rolo de filme gira conforme o filme anda (as listras acompanham o avanço). */
+.roll > .t { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .0) 0 .5em, rgba(140, 160, 176, .35) .5em .6em) 0 calc(var(--feed, 0em) * -1) / 100% 1.1em, linear-gradient(180deg, #f4f8fb, #b9c9d6 70%, #8ea3b3); }
+/* Névoa de tinta sob o cabeçote, na faixa que está sendo impressa. */
+.ink-mist { position: absolute; left: .8em; top: 3.9em; width: 5.4em; height: .5em; border-radius: .3em; transform: translateZ(.25em); background: linear-gradient(90deg, var(--c), var(--m), var(--y), #05020a); opacity: .55; filter: blur(.15em); }
+.press:not(.is-printing) .ink-mist { opacity: .25; }
+@media (max-width: 359px) { .btn { padding-inline: 14px; font-size: 1rem; } }
+
+/* ---------- Camadas e etapas (rodada 3, ver docs/melhorias.md) ---------- */
+.stage-chip { justify-self: center; padding: 2px 10px; border: 2px solid var(--line); border-radius: 999px; color: var(--muted); font: 700 .8rem/1.4 var(--body); }
+.icc-scan b { position: absolute; top: -2.2em; left: 50%; translate: -50% 0; padding: .1em .5em; border: .12em solid var(--k); border-radius: .4em; background: var(--c); color: var(--k); font: 800 1em/1.3 var(--body); }
+/* Etapa 1: a arte chega de cima, como um arquivo caindo na pasta. */
+@keyframes arteChega { from { transform: translateZ(10em); opacity: 0; } to { transform: translateZ(2.2em); opacity: 1; } }
+.layers[data-stage="1"] .plate-art { animation: arteChega .7s var(--ease) both; }
+/* Etapa 4: a borda da arte em ciano mostra o recuo do branco. */
+.recuo-borda { fill: none; opacity: 0; transition: opacity .5s var(--ease); }
+.recuo-borda { stroke-width: 1.4px; stroke-dasharray: 4 3; }
+.layers[data-stage="4"] .recuo-borda { opacity: 1; }
+/* Camadas saem mais rápido do que entram. */
+.plate { transition: transform .8s var(--ease), opacity .3s ease-out; backface-visibility: hidden; }
+.layers[data-stage] .plate[style], .layers .plate { will-change: auto; }
+.layers { contain: layout paint; height: min(36em, 68vh); }
+/* Etapa da vez com a borda da tinta dela. */
+.flow .step.is-active { border-color: var(--ink); }
+.flow .pipeline { padding-block: 4vh 12vh; }
+@media (max-width: 900px) {
+  .flow .step { padding: 16px 18px 18px; }
+  .flow .step .step-n { width: 34px; height: 34px; margin: 0 0 10px; font-size: 1rem; }
+  .layers { height: min(31em, 40vh); }
+}
+
+/* ---------- Painel, recursos, planejador e celular (rodada 4, ver docs/melhorias.md) ---------- */
+@supports not (content: "x" / "") { .checks li::before { content: "✓"; } }
+@media (min-width: 700px) and (max-width: 900px) { .feature-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shot-caption { margin-top: 14px; color: var(--muted); font-size: .85rem; text-align: center; }
+.phone .shot-caption { margin: 10px 0 2px; color: #cbbbe8; }
+/* Janela de ampliar: a página atrás não rola, e há um fundo enquanto a captura carrega. */
+html.lightbox-open { overflow: hidden; }
+.lightbox { overscroll-behavior: contain; }
+.lightbox img { min-height: 120px; background: var(--surface); }
+/* Celular: fenda do alto-falante no topo da moldura. */
+.phone { position: relative; }
+.phone::before { content: ""; position: absolute; top: 5px; left: 50%; z-index: 1; width: 54px; height: 5px; border-radius: 3px; background: #2a2140; translate: -50% 0; }
+@media (max-width: 560px) {
+  .group li strong { display: block; }
+}
+.speed-note { text-wrap: balance; max-width: 40em; }
+@media (max-width: 560px) {
+  .flow, .panel, .features, .showcase, .mobile, .news, .faq, .contact { padding-block: 44px; }
+}
+
+/* ---------- Novidades, aviso e dúvidas (rodada 5, ver docs/melhorias.md) ---------- */
+@supports not (content: "x" / "") { .faq summary::after { content: "+"; } }
+/* Resposta abre deslizando (navegadores novos); nos outros abre na hora, como antes. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; overflow: clip; transition: height .28s var(--ease), content-visibility .28s allow-discrete; }
+  .faq details[open]::details-content { height: auto; }
+}
+.faq summary:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.faq details p a, .honest a { color: var(--c); font-weight: 700; }
+@media (max-width: 560px) { .release-text, .faq details p, .group li { hyphens: auto; -webkit-hyphens: auto; } }
+
+/* ---------- Privacidade, 404 e cabeçalho (rodada 6, ver docs/melhorias.md) ---------- */
+.legal-back { margin-left: auto; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none; }
+.legal-back:hover { border-color: var(--c); }
+.not-found-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.not-found-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.not-found-links a { display: inline-block; padding-block: 10px; color: var(--muted); font-weight: 600; }
+
+/* ---------- Desempenho e bateria (rodada 7, ver docs/melhorias.md) ---------- */
+/* Seções do fim da página só são desenhadas quando chegam perto da tela. */
+.news, .contact { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* A cena do topo deixa de ser desenhada quando sai da tela. */
+.press-stage { content-visibility: auto; contain-intrinsic-size: auto 34em; contain: layout; }
+/* Economia de dados: fundo parado. */
+.save-data .hero::before, .save-data .aurora i { animation: none !important; }
+@media (max-width: 560px) {
+  /* No celular: fundo do topo parado, uma luz a menos e cabeçalho sem desfoque (pesa na bateria). */
+  .hero::before { animation: none; }
+  .aurora i:nth-child(3) { display: none; }
+  .topbar { backdrop-filter: none; background: rgba(13, 7, 26, .94); }
+}
+
+/* ---------- Acessibilidade (rodada 8, ver docs/melhorias.md) ---------- */
+/* Foco dentro das capturas: o contorno fica por dentro, senão a moldura corta. */
+.zoom:focus-visible { outline-offset: -5px; border-radius: 12px; }
+main:focus, .hero:focus { outline: none; }
+abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+/* Quem pede mais contraste no sistema: texto secundário mais claro e bordas mais fortes. */
+@media (prefers-contrast: more) {
+  :root { --muted: #ece4fb; --line: #a58fc4; }
+  .faq details, .flow .step, .more-news, .menu-toggle { border-color: var(--text); }
+}
+/* Quem pede menos transparência: cabeçalho e fundos sólidos. */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar { backdrop-filter: none; background: var(--paper); }
+  .press figcaption span, .site-nav { background: var(--paper); }
+}
+@media (max-width: 900px) {
+  .footer-nav a { padding-block: 12px; }
+  .release-notes, .text-link { padding-block: 12px; }
+}
+
+/* ---------- Acabamento do 3D e do movimento (rodada 10, ver docs/melhorias.md) ---------- */
+/* Sombra do trilho sobre o filme, logo à frente dele. */
+.rail-shadow { position: absolute; left: 3em; width: 24em; top: calc(var(--gy, 5em) + .2em); height: 2.4em; transform: translateZ(.14em); background: linear-gradient(180deg, rgba(5, 2, 10, .38), transparent); pointer-events: none; }
+/* Esteira de cabos: vai do começo do trilho até o carro, como nas impressoras de verdade. */
+.drag-chain { position: absolute; left: -2.5em; top: calc(var(--gy, 5em) - 4.6em); height: 1.1em; width: calc(var(--x, 1.29) * 23em + 4em); transform: translateZ(2.4em); border: .14em solid #05020a; border-radius: .5em; background: repeating-linear-gradient(90deg, #3a2a5c 0 .7em, #241545 .7em .9em); }
+/* O filme escurece de leve onde sai do rolo (a curva do rolo). */
+.feed-window::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 3em; background: linear-gradient(180deg, rgba(5, 2, 10, .45), transparent); pointer-events: none; }
+/* Borda chanfrada da mesa. */
+.bed { box-shadow: 0 0 0 .5em #120a22, inset 0 .25em 0 rgba(255, 255, 255, .06), inset 0 -.3em 0 rgba(0, 0, 0, .35), 1.6em 1.6em 0 .5em rgba(5, 2, 10, .7); }
+/* Luz do cabeçote: verde imprimindo, âmbar parado. */
+.head > .t::after { content: ""; position: absolute; right: .5em; top: .45em; width: .7em; height: .7em; border: .12em solid var(--k); border-radius: 50%; background: #ffb020; }
+.press.is-printing .head > .t::after { background: #39e07a; box-shadow: 0 0 .5em #39e07a; }
+/* Pausou: o cabeçote vai descansar na estação de limpeza; ao continuar, volta suave. */
+.press.is-parked .carriage { --x: 1.29 !important; transform: translate3d(29.67em, 0, 0); transition: transform .6s var(--ease); }
+.press.is-parked .drag-chain { width: 33.67em; transition: width .6s var(--ease); }
+.press.is-unparking .carriage { transition: transform .5s var(--ease); }
+.press.is-unparking .drag-chain { transition: width .5s var(--ease); }
+/* Retícula entra aos poucos sobre a cor cheia. */
+.art-ret { opacity: 0; transition: opacity .7s var(--ease); }
+.art-solid { transition: opacity .7s var(--ease); }
+.layers[data-stage="3"] .art-ret, .layers[data-stage="4"] .art-ret { opacity: 1; }
+.layers[data-stage="3"] .art-solid, .layers[data-stage="4"] .art-solid { opacity: 0; }
+/* Na separação, cada camada com a borda da cor da tinta. */
+.layers[data-stage="5"] .plate-c { border-color: var(--c); } .layers[data-stage="5"] .plate-m { border-color: var(--m); }
+.layers[data-stage="5"] .plate-y { border-color: var(--y); } .layers[data-stage="5"] .plate-k { border-color: #8a7aa8; }
+.layers[data-stage="5"] .plate-w { border-color: #fffdf7; }
+/* Marcas de corte no filme das camadas, como no filme do topo. */
+.plate-film::before, .plate-film::after { content: ""; position: absolute; width: 1.1em; height: 1.1em; border: .12em solid #05020a; border-right: 0; border-bottom: 0; }
+.plate-film::before { left: .6em; top: .6em; } .plate-film::after { right: .6em; bottom: .6em; transform: rotate(180deg); }
+/* Etiqueta ICC de frente para quem lê. */
+.icc-scan b { transform: rotateZ(38deg) rotateX(-58deg); transform-origin: 50% 100%; }
+/* Selo da etapa pisca de leve ao trocar. */
+@keyframes chipPop { from { transform: scale(1.12); border-color: var(--c); } }
+.stage-chip.pop { animation: chipPop .4s var(--ease); }
+/* Em telas pequenas a esteira de cabos some (pouco espaço) e a luz do cabeçote não brilha. */
+@media (max-width: 560px) { .drag-chain { display: none; } .press.is-printing .head > .t::after { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .stage-chip.pop { animation: none; } .press.is-parked .carriage, .art-ret, .art-solid { transition: none; } }
+
+/* ---------- Celular e telas pequenas (rodada 11, ver docs/melhorias.md) ---------- */
+/* Toque sem atraso e sem o retângulo azul do navegador; o botão afunda um pouco ao ser tocado. */
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.btn:active, .nav-buy:active, .dock-toggle:active, .replay:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--k); }
+/* Telas com recorte (iPhone): botão flutuante e topo respeitam a área segura. */
+.contact-dock { right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); }
+.topbar { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
+/* Topo mais baixo no celular: links internos param logo abaixo dele, sem sobra. */
+@media (max-width: 700px) { html { scroll-padding-top: 72px; } }
+/* Menu aberto no celular: a rolagem não vaza para a página de trás. */
+.site-nav.open { overscroll-behavior: contain; }
+/* Na captura ampliada, dá para dar zoom com os dedos. */
+.lightbox img { touch-action: pinch-zoom; }
+/* Celular deitado: a impressora do topo não ocupa a tela inteira. */
+@media (max-height: 500px) and (orientation: landscape) { .press-stage { height: min(30em, 86vh); } .hero { min-height: auto; } }
+/* Telas de 320px: título do topo um pouco menor para não quebrar palavra. */
+@media (max-width: 340px) { .hero h1 { font-size: 2.6rem; } }
+
+/* ---------- Robustez (rodada 14, ver docs/melhorias.md) ---------- */
+/* Sem JavaScript: o menu do celular vira uma linha de links que rola de lado, e os botões que
+   dependem de script somem (o contato continua no fim da página). */
+@media (scripting: none) {
+  .menu-toggle, .contact-dock, .replay, .more-news { display: none !important; }
+  .site-nav { position: static; display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 0; border: 0; background: none; gap: 4px; }
+  .site-nav a { white-space: nowrap; }
+}
+@media (scripting: none) and (max-width: 900px) {
+  .topbar { flex-wrap: wrap; }
+  .site-nav { order: 3; width: 100%; padding-bottom: 4px; flex-wrap: wrap; overflow: visible; }
+  .site-nav a { padding: 10px; font-size: 1rem; }
+  .site-nav .nav-buy { margin: 0 0 0 4px; }
+}
+/* Imagem que não carregou: o texto alternativo aparece legível, no tom da página. */
+img { color: var(--muted); font-size: .85rem; }
+/* Captura ampliada que não abriu: aviso no lugar da imagem. */
+.lightbox.failed img { display: none; }
+.lightbox-error { margin: 24px; color: var(--text); }
+.lightbox-error a { color: var(--c); }

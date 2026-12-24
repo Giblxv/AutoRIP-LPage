@@ -85,8 +85,10 @@ function replaceBlock(html, name, content) {
   let html = fs.readFileSync(indexFile, 'utf8');
   html = replaceBlock(html, 'version', program.escapeHtml(version));
   html = replaceBlock(html, 'date', program.escapeHtml(dateText));
+  if (!Number.isNaN(date.getTime())) html = html.replace(/(<time data-program="date" datetime=")[^"]*/, `$1${date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })}`);
   html = replaceBlock(html, 'changes', `\n${program.renderChanges(parsed.changes, CHANGES_ON_PAGE)}\n`);
   html = html.replace(/("softwareVersion"\s*:\s*")[^"]*(")/, `$1${version}$2`);
+  if (!Number.isNaN(date.getTime())) html = html.replace(/("dateModified"\s*:\s*")[^"]*(")/, `$1${date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })}$2`);
   html = withFaqData(html);
   fs.writeFileSync(indexFile, html);
 

@@ -1,4 +1,5 @@
 (() => {
+  'use strict';
   const site = window.AUTORIP_SITE || {};
 
   /* Contatos: WhatsApp com mensagem pronta, Instagram e Facebook só se configurados. */
@@ -71,11 +72,16 @@
     else setDock(dockMenu.hidden);
   });
   const singleContact = dockMenu && dockMenu.querySelectorAll('a:not([hidden])').length === 1;
-  if (singleContact) { dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls'); }
+  if (singleContact) {
+    dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls');
+    // Com um contato só, o botão já abre o WhatsApp: o nome diz isso.
+    const only = dockMenu.querySelector('a:not([hidden])');
+    dockToggle.setAttribute('aria-label', `Falar com a gente no ${only.textContent.trim()} (abre em outra aba)`);
+  }
 
-  /* Esconde o botão flutuante quando o topo (com os botões de compra) ou o contato estão visíveis. */
+  /* Esconde o botão flutuante quando o topo (com os botões de compra), o contato ou o rodapé estão visíveis. */
   const dock = document.querySelector('.contact-dock');
-  const watched = [document.querySelector('.hero-actions'), document.getElementById('contato')].filter(Boolean);
+  const watched = [document.querySelector('.hero-actions'), document.getElementById('contato'), document.querySelector('.footer')].filter(Boolean);
   if (dock && watched.length && 'IntersectionObserver' in window) {
     const visible = new Set();
     const observer = new IntersectionObserver((entries) => {
@@ -112,21 +118,52 @@
   });
   document.addEventListener('click', (event) => {
     if (dockMenu && !dockMenu.hidden && !event.target.closest('.contact-dock')) setDock(false);
+    // Tocar fora do menu do celular fecha o menu.
+    if (nav?.classList.contains('open') && !event.target.closest('#site-nav, .menu-toggle')) setMenu(false);
   });
+  // Virar o celular ou alargar a janela com o menu aberto: fecha o menu.
+  matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches && nav?.classList.contains('open')) setMenu(false); });
 
   /* Capturas: abrem em tamanho real numa janela por cima da página. */
   const lightbox = document.querySelector('.lightbox');
   if (lightbox && typeof lightbox.showModal === 'function') {
     const big = lightbox.querySelector('img');
+    const caption = lightbox.querySelector('.lightbox-caption');
     document.querySelectorAll('a.zoom').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
+        lightbox.classList.remove('failed');
+        lightbox.querySelector('.lightbox-error')?.remove();
         big.src = link.getAttribute('href');
         big.alt = link.querySelector('img')?.alt || '';
+        if (caption) caption.textContent = big.alt;
         lightbox.showModal();
+        document.documentElement.classList.add('lightbox-open');
         lightbox.scrollTop = 0;
       });
     });
+    // Ao passar o mouse sobre "Ampliar", a captura grande já começa a baixar.
+    document.querySelectorAll('a.zoom').forEach((link) => link.addEventListener('pointerenter', () => {
+      if (link.dataset.pre || navigator.connection?.saveData) return;
+      link.dataset.pre = '1';
+      const pre = document.createElement('link');
+      pre.rel = 'prefetch'; pre.as = 'image'; pre.href = link.getAttribute('href');
+      document.head.appendChild(pre);
+    }, { passive: true }));
+    // A captura grande não carregou (rede caiu, arquivo sumiu): avisa e oferece abrir direto.
+    big.addEventListener('error', () => {
+      if (!lightbox.open || !big.getAttribute('src')) return;
+      lightbox.classList.add('failed');
+      const note = document.createElement('p');
+      note.className = 'lightbox-error';
+      note.setAttribute('role', 'alert');
+      note.append('Não consegui abrir a captura agora. ');
+      const direct = document.createElement('a');
+      direct.href = big.getAttribute('src'); direct.textContent = 'Tentar abrir direto';
+      note.append(direct, '.');
+      big.after(note);
+    });
+    lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
     lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
   }
@@ -165,16 +202,31 @@
     setupNews();
   }
 
+  let refreshed = false;
   async function refreshFromProgram() {
+    // Roda uma vez só, mesmo que dois avisos de "página pronta" cheguem.
+    if (refreshed) return;
+    refreshed = true;
+    // Economia de dados ligada: fica a lista do último build, sem baixar o README.
+    if (navigator.connection?.saveData) return;
+    // Navegador muito antigo, sem fetch: fica o conteúdo do build.
+    if (!('fetch' in window)) return;
     if (!program || site.liveUpdates === false || !list) return;
     try {
-      const response = await fetch(program.README_URL, { cache: 'no-cache' });
+      // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.
+      const controller = 'AbortController' in window ? new AbortController() : null;
+      const timer = controller && setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(program.README_URL, { cache: 'no-cache', signal: controller?.signal });
+      clearTimeout(timer);
       if (!response.ok) return;
-      const parsed = program.parseReadme(await response.text());
-      if (!parsed.version || !parsed.changes.length) return;
+      const text = await response.text();
+      // Resposta estranha (página de erro, arquivo gigante): ignora e fica o conteúdo do build.
+      if (text.length > 1_000_000 || /^\s*</.test(text)) return;
+      const parsed = program.parseReadme(text);
+      if (!/^\d+\.\d+\.\d+$/.test(parsed.version || '') || !parsed.changes.length) return;
       if (program.compareVersions(parsed.version, currentVersion()) > 0) {
         applyVersion(parsed.version, parsed.changes);
-        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; });
+        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; el.removeAttribute('datetime'); });
         if (status) status.textContent = `Versão ${parsed.version} acabou de sair e já está na lista.`;
       }
     } catch {
@@ -186,4 +238,28 @@
   const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
   if (document.readyState === 'complete') whenIdle(refreshFromProgram);
   else window.addEventListener('load', () => whenIdle(refreshFromProgram), { once: true });
+
+  /* Links que abrem outra aba avisam isso aos leitores de tela. */
+  const markExternal = (scope) => scope.querySelectorAll('a[target="_blank"]:not([data-ext])').forEach((a) => {
+    a.dataset.ext = '';
+    const note = document.createElement('span');
+    note.className = 'sr-only';
+    note.textContent = ' (abre em outra aba)';
+    a.appendChild(note);
+  });
+  markExternal(document);
+  if (list && 'MutationObserver' in window) new MutationObserver(() => markExternal(list)).observe(list, { childList: true });
+
+  /* Dúvidas: um endereço com #duvida-... abre a pergunta certa. */
+  const openFromHash = () => {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView({ block: 'center' }); target.querySelector('summary')?.focus(); }
+  };
+  addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  /* Ao imprimir, todas as respostas das dúvidas saem abertas; depois voltam como estavam. */
+  let closedForPrint = [];
+  addEventListener('beforeprint', () => { closedForPrint = [...document.querySelectorAll('.faq details:not([open])')]; closedForPrint.forEach((d) => { d.open = true; }); });
+  addEventListener('afterprint', () => { closedForPrint.forEach((d) => { d.open = false; }); closedForPrint = []; });
 })();

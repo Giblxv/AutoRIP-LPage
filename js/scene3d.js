@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // Safari antigo (até o 13) só tem addListener nas media queries.
+  function onChange(q, fn) { if (q.addEventListener) q.addEventListener('change', fn); else if (q.addListener) q.addListener(fn); }
 
   /* ---------- 1. Impressão no topo ----------
      Como numa DTF têxtil: o trilho fica parado e o filme sai do rolo e avança sem parar.
@@ -20,16 +22,20 @@
   var BANDS = 7, FILM_H = 31, FILM_W = 24, BAND = FILM_H / BANDS;
   var HEAD = 5;            // linha do cabeçote, medida do topo do filme parado (--gy no CSS)
   var PASS = 560, STEP = 170, PER = PASS + STEP, CYCLE = BANDS * PER;
-  var frame = 0, last = 0, clock = 0, paused = false, visible = true;
+  var frame = 0, last = 0, clock = 0, paused = false, visible = true, unpark = 0;
   // Avanço do filme para a faixa n (contada a partir da ponta da folha) ficar sob o cabeçote.
   function feedFor(n) { return HEAD - FILM_H + (n + .5) * BAND; }
 
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-  function em(n) { return n.toFixed(2) + 'em'; }
+  // Arredonda para 0,05 em: mudança menor que isso não aparece e não vale redesenhar.
+  function em(n) { return (Math.round(n * 20) / 20).toFixed(2) + 'em'; }
+  // Só escreve no estilo o que mudou: menos trabalho para o navegador a cada quadro.
+  var prev = {};
+  function put(name, value) { if (prev[name] !== value) { prev[name] = value; world.style.setProperty(name, value); } }
   function set(x, feed, clip) {
-    world.style.setProperty('--x', x.toFixed(4));
-    world.style.setProperty('--feed', em(feed));
-    world.style.setProperty('--printed', clip);
+    put('--x', x.toFixed(4));
+    put('--feed', em(feed));
+    put('--printed', clip);
   }
   // Parte já impressa da folha de trás: as faixas da ponta inteiras e a da vez até o cabeçote.
   function clipFor(n, edge, right) {
@@ -64,18 +70,34 @@
   function resume() {
     if (frame || !world || !running()) return;
     last = 0;
+    press.classList.add('is-printing');
     frame = requestAnimationFrame(tick);
   }
-  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; if (press) press.classList.remove('is-printing'); }
   function setPaused(p) {
     paused = p;
-    toggle.setAttribute('aria-pressed', String(p));
-    toggle.textContent = p ? 'Continuar animação' : 'Pausar animação';
+    // O texto do botão diz o que ele faz agora (sem aria-pressed, para não dizer duas vezes).
+    toggle.dataset.state = p ? 'pausado' : 'rodando';
+    toggle.querySelector('.replay-label').textContent = p ? 'Continuar animação' : 'Pausar animação';
+    // Pausado, o cabeçote vai descansar na estação de limpeza; ao continuar, volta suave.
+    clearTimeout(unpark);
+    press.classList.toggle('is-parked', p);
+    if (!p && !calm.matches) { press.classList.add('is-unparking'); unpark = setTimeout(function () { press.classList.remove('is-unparking'); }, 520); }
     if (p) stop(); else resume();
+    // Lembra a escolha enquanto a aba estiver aberta (recarregar não volta a animar).
+    try { sessionStorage.setItem('autorip-anim', p ? 'pausado' : 'rodando'); } catch (e) { /* armazenamento bloqueado */ }
   }
 
   if (world && toggle) {
     toggle.addEventListener('click', function () { setPaused(!paused); });
+    // Quem pediu economia de dados ou está em rede 2G começa com a animação pausada.
+    var conn = navigator.connection || {};
+    if (conn.saveData || /2g/.test(conn.effectiveType || '')) { setPaused(true); document.documentElement.classList.add('save-data'); }
+    else {
+      var saved = null;
+      try { saved = sessionStorage.getItem('autorip-anim'); } catch (e) { /* armazenamento bloqueado */ }
+      if (saved === 'pausado') setPaused(true);
+    }
     if (!calm.matches) {
       toggle.hidden = false;
       draw(0);
@@ -90,8 +112,8 @@
       }).observe(press);
     }
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else resume(); });
-    calm.addEventListener('change', function () {
-      if (calm.matches) { stop(); world.removeAttribute('style'); toggle.hidden = true; }
+    onChange(calm, function () {
+      if (calm.matches) { stop(); world.removeAttribute('style'); prev = {}; toggle.hidden = true; }
       else { toggle.hidden = false; resume(); }
     });
   }
@@ -99,8 +121,8 @@
   /* ---------- 2. Camadas do fluxo ---------- */
   var layers = document.querySelector('[data-layers]');
   var steps = Array.prototype.slice.call(document.querySelectorAll('.flow .step[data-stage]'));
-  if (layers && steps.length && 'IntersectionObserver' in window) {
-    var current = null, label = document.querySelector('[data-layers-label]');
+  if (layers && steps.length) {
+    var current = null, label = document.querySelector('[data-layers-label]'), stepChip = document.querySelector('[data-layers-step]');
     // Legenda de cada etapa (texto fixo desta página; a do fim já vem no HTML).
     var labels = {
       1: 'A arte chega na pasta de entrada, do jeito que foi salva.',
@@ -111,20 +133,65 @@
     };
     var activate = function (step) {
       if (step === current) return;
-      if (current) current.classList.remove('is-active');
+      if (current) { current.classList.remove('is-active'); current.removeAttribute('aria-current'); }
       current = step;
       step.classList.add('is-active');
+      step.setAttribute('aria-current', 'step');
       var n = step.getAttribute('data-stage');
       layers.setAttribute('data-stage', n);
       if (label) label.innerHTML = labels[n];
+      if (stepChip) {
+        stepChip.textContent = 'Etapa ' + n + ' de ' + steps.length;
+        stepChip.classList.remove('pop'); void stepChip.offsetWidth; stepChip.classList.add('pop');
+      }
     };
     activate(steps[0]);
-    // A etapa que cruza a faixa de leitura é a da vez. No celular as camadas ficam presas
-    // no alto, então a faixa fica mais para baixo, logo abaixo delas.
-    var narrow = matchMedia('(max-width: 900px)').matches;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { if (entry.isIntersecting) activate(entry.target); });
-    }, { rootMargin: narrow ? '-62% 0px -30% 0px' : '-46% 0px -46% 0px' });
-    steps.forEach(function (s) { io.observe(s); });
+    // A etapa da vez é a que está na linha de leitura (meio da tela; no celular, logo
+    // abaixo das camadas presas no alto). Conta na rolagem, uma vez por quadro, para não
+    // pular etapa quando a página desce rápido.
+    var pending = 0;
+    function pick() {
+      pending = 0;
+      var line = innerHeight * (innerWidth <= 900 ? 0.66 : 0.5), best = null, dist = Infinity;
+      for (var i = 0; i < steps.length; i++) {
+        var r = steps[i].getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        var d = r.top > line ? r.top - line : (r.bottom < line ? line - r.bottom : 0);
+        if (d < dist) { dist = d; best = steps[i]; }
+      }
+      if (best) activate(best);
+    }
+    function schedulePick() { if (!pending) pending = requestAnimationFrame(pick); }
+    // Só acompanha a rolagem enquanto a seção está perto da tela.
+    var listening = false;
+    function listen(on) {
+      if (on === listening) return;
+      listening = on;
+      if (on) { addEventListener('scroll', schedulePick, { passive: true }); addEventListener('resize', schedulePick); schedulePick(); }
+      else { removeEventListener('scroll', schedulePick); removeEventListener('resize', schedulePick); }
+    }
+    var flow = layers.closest('section') || document.body;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { listen(entries[0].isIntersecting); }, { rootMargin: '200px 0px' }).observe(flow);
+    } else listen(true);
+    pick();
+
+    // Com mouse, a pilha de camadas gira alguns graus seguindo o ponteiro; ao sair, volta.
+    var fine = matchMedia('(hover: hover) and (pointer: fine)');
+    var lx = 0, lxTarget = 0, lxFrame = 0;
+    function lxStep() {
+      lxFrame = 0;
+      lx += (lxTarget - lx) * 0.18;
+      if (Math.abs(lxTarget - lx) < 0.002) lx = lxTarget;
+      layers.style.setProperty('--lx', lx.toFixed(3));
+      if (lx !== lxTarget) lxFrame = requestAnimationFrame(lxStep);
+    }
+    function lxTo(v) { lxTarget = v; if (!lxFrame) lxFrame = requestAnimationFrame(lxStep); }
+    layers.addEventListener('pointermove', function (e) {
+      if (!fine.matches || calm.matches) return;
+      var r = layers.getBoundingClientRect();
+      lxTo(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)));
+    }, { passive: true });
+    layers.addEventListener('pointerleave', function () { lxTo(0); });
   }
 })();

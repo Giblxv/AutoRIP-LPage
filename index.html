@@ -2,26 +2,39 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0d071a" />
   <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="color-scheme" content="dark" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="application-name" content="AutoRIP" />
+  <meta name="apple-mobile-web-app-title" content="AutoRIP" />
   <title>AutoRIP | RIP para DTF e DTF UV que gera o PRT sozinho</title>
   <meta name="description" content="O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o .PRT pronto para o PrintExp. DTF e DTF UV, no seu computador, com a fila no celular." />
   <link rel="canonical" href="https://giblxv.github.io/AutoRIP-LPage/" />
-  <link rel="icon" type="image/png" href="images/brand-mark.png" />
+  <link rel="alternate" hreflang="pt-BR" href="https://giblxv.github.io/AutoRIP-LPage/" />
+  <link rel="icon" type="image/png" sizes="256x256" href="images/brand-mark.png" />
   <link rel="apple-touch-icon" href="images/brand-mark.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="AutoRIP" />
   <meta property="og:url" content="https://giblxv.github.io/AutoRIP-LPage/" />
   <meta property="og:title" content="AutoRIP: da arte ao PRT sem parar a produção" />
   <meta property="og:description" content="RIP automático para DTF e DTF UV: hot folder, base branca, ICC, fila no celular e PRT pronto para o PrintExp." />
   <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AutoRIP: da arte ao PRT sem parar a produção" />
+  <meta name="twitter:description" content="RIP automático para DTF e DTF UV: hot folder, base branca, ICC, fila no celular e PRT pronto para o PrintExp." />
   <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
+  <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
   <link rel="preload" href="images/backdrop.avif" as="image" type="image/avif" fetchpriority="high" />
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
@@ -31,9 +44,15 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "AutoRIP",
+    "url": "https://giblxv.github.io/AutoRIP-LPage/",
+    "image": "https://giblxv.github.io/AutoRIP-LPage/images/og.jpg",
+    "screenshot": "https://giblxv.github.io/AutoRIP-LPage/images/painel-desktop.webp",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Windows 10, Windows 11",
     "softwareVersion": "0.8.115",
+    "dateModified": "2026-12-20",
+    "softwareRequirements": "Windows 10 ou 11 e o PrintExp da impressora",
+    "featureList": ["Hot folder automática", "Google Drive como entrada", "Envio de artes pelo celular", "Modo DTF UV com verniz", "Base branca com recuo e densidade ajustáveis", "Perfil ICC", "Estimativa de tinta e filme", "PrintExp dentro do AutoRIP", "Fila com pausa e prioridade", "Histórico e reimpressão", "Planejar folha", "Funciona sem internet", "Contas de operador"],
     "description": "RIP automático para DTF e DTF UV que gera arquivos PRT para o PrintExp.",
     "inLanguage": "pt-BR"
   }
@@ -93,10 +112,26 @@
       },
       {
         "@type": "Question",
+        "name": "O que preciso para usar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Um computador com Windows 10 ou 11 e o PrintExp da sua impressora. O celular é opcional: serve para acompanhar a fila, enviar artes e marcar o que já foi impresso."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O AutoRIP substitui o PrintExp?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. O AutoRIP gera o arquivo PRT e o PrintExp continua imprimindo. Se quiser, o próprio PrintExp fica encaixado numa aba da janela do AutoRIP, com os parâmetros de sempre."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Como faço para comprar?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Chame no WhatsApp, Instagram ou Facebook. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora."
+          "text": "Chame no WhatsApp. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora."
         }
       }
     ]
@@ -144,23 +179,24 @@
     </nav>
   </header>
 
-  <main id="conteudo">
-    <section class="hero" id="topo">
+  <main id="conteudo" tabindex="-1">
+    <section class="hero" id="topo" tabindex="-1" aria-labelledby="topo-titulo">
       <div class="hero-copy">
         <a class="version-pill" href="#novidades">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>Versão <b data-program="version"><!-- @program:version -->0.8.115<!-- @end --></b>, de <span data-program="date"><!-- @program:date -->20 de dezembro de 2026<!-- @end --></span></span>
+          <span>Versão <b data-program="version"><!-- @program:version -->0.8.115<!-- @end --></b>, de <time data-program="date" datetime="2026-12-20"><!-- @program:date -->20 de dezembro de 2026<!-- @end --></time><span class="sr-only">. Ver as novidades</span></span>
         </a>
-        <h1>Da arte ao PRT sem parar a produção.</h1>
-        <p class="lead">O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o <b>.PRT</b> pronto para o PrintExp. Para DTF e DTF UV, rodando no seu computador, com a fila na palma da mão.</p>
+        <h1 id="topo-titulo">Da arte ao PRT sem parar a produção.</h1>
+        <p class="lead">O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o <b>.PRT</b> pronto para o PrintExp. Para DTF e DTF UV, rodando no seu computador, e você acompanha a fila pelo celular.</p>
         <div class="hero-actions">
-          <a class="btn btn-y" data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Comprar pelo WhatsApp</a>
+          <a class="btn btn-y" data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Comprar pelo WhatsApp</a>
           <a class="btn btn-ghost" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Pedir uma demonstração</a>
         </div>
-        <ul class="hero-facts" aria-label="Em resumo">
-          <li><b>DTF e DTF UV</b> <span>com verniz</span></li>
-          <li><b>Offline</b> <span>por padrão</span></li>
-          <li><b>Windows</b> <span>10 e 11</span></li>
+        <p class="hero-note">Quem responde no WhatsApp é quem faz o AutoRIP.</p>
+        <ul class="hero-facts" role="list" aria-label="Em resumo">
+          <li><strong>DTF e DTF UV</strong> <span>com verniz</span></li>
+          <li><strong>Funciona</strong> <span>sem internet</span></li>
+          <li><strong>Windows</strong> <span>10 e 11</span></li>
         </ul>
       </div>
       <figure class="press" data-press>
@@ -183,15 +219,19 @@
               </div>
             </div>
             <div class="box rail"><i class="t"></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
+            <span class="rail-shadow"></span>
+            <span class="drag-chain"></span>
+            <div class="box cap-station"><i class="t"></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
             <div class="carriage">
               <div class="box head"><i class="t"><b></b></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
               <span class="head-shadow"></span>
+              <span class="ink-mist"></span>
             </div>
           </div>
         </div>
         <figcaption>
           <span>Ilustração: o filme avança e o cabeçote imprime as folhas montadas pelo AutoRIP, faixa por faixa.</span>
-          <button class="replay" type="button" aria-pressed="false" hidden>Pausar animação</button>
+          <button class="replay" type="button" data-state="rodando" hidden><span class="replay-icon" aria-hidden="true"></span><span class="replay-label">Pausar animação</span></button>
         </figcaption>
       </figure>
     </section>
@@ -199,29 +239,29 @@
     <section class="flow" id="fluxo" aria-labelledby="fluxo-titulo">
       <div class="section-head">
         <h2 id="fluxo-titulo">O que acontece com cada arte</h2>
-        <p>Você salva a arte na pasta de entrada, ou envia pelo celular. O resto o AutoRIP faz em sequência, sem ninguém clicar.</p>
+        <p>Você salva a arte na pasta de entrada, ou envia pelo celular. O resto o AutoRIP faz em sequência, sem ninguém clicar. Ao rolar, a arte de exemplo passa por cada etapa.</p>
       </div>
       <div class="flow-body">
         <figure class="layers-wrap">
           <div class="layers" data-layers data-stage="5" aria-hidden="true">
             <div class="layers-world">
               <div class="plate plate-film"></div>
-              <div class="plate plate-w"><svg viewBox="0 0 200 200"><use href="#arte-w" fill="#fffdf7" /></svg></div>
-              <div class="plate plate-art"><svg viewBox="0 0 200 200"><g style="isolation: isolate"><circle class="tinta-c" cx="100" cy="76" r="52" /><circle class="tinta-m" cx="70" cy="126" r="52" /><circle class="tinta-y" cx="130" cy="126" r="52" /></g><use href="#arte-k" stroke="#05020a" /></svg><span class="icc-scan"></span></div>
+              <div class="plate plate-w"><svg viewBox="0 0 200 200"><use href="#arte-w" fill="#fffdf7" /><use class="recuo-borda" href="#arte-k" stroke="#00f5d4" /></svg></div>
+              <div class="plate plate-art"><svg viewBox="0 0 200 200"><g class="art-solid" style="isolation: isolate"><circle class="tinta-c" cx="100" cy="76" r="52" /><circle class="tinta-m" cx="70" cy="126" r="52" /><circle class="tinta-y" cx="130" cy="126" r="52" /></g><g class="art-ret" style="isolation: isolate"><circle class="tinta-c" fill="url(#ret-c)" cx="100" cy="76" r="52" /><circle class="tinta-m" fill="url(#ret-m)" cx="70" cy="126" r="52" /><circle class="tinta-y" fill="url(#ret-y)" cx="130" cy="126" r="52" /></g><use href="#arte-k" stroke="#05020a" /></svg><span class="icc-scan"><b>ICC</b></span></div>
               <div class="plate plate-ch plate-y"><svg viewBox="0 0 200 200"><use href="#arte-y" fill="url(#ret-y)" /></svg></div>
               <div class="plate plate-ch plate-m"><svg viewBox="0 0 200 200"><use href="#arte-m" fill="url(#ret-m)" /></svg></div>
               <div class="plate plate-ch plate-c"><svg viewBox="0 0 200 200"><use href="#arte-c" fill="url(#ret-c)" /></svg></div>
               <div class="plate plate-ch plate-k"><svg viewBox="0 0 200 200"><use href="#arte-k" stroke="#05020a" /></svg></div>
             </div>
           </div>
-          <figcaption class="layers-caption"><span data-layers-label>No PRT, cada tinta vira um canal. De cima para baixo: <i class="chip chip-k">K</i> <i class="chip chip-c">C</i> <i class="chip chip-m">M</i> <i class="chip chip-y">Y</i> e <i class="chip chip-w">branco</i>.</span> <small>Ilustração com uma arte de exemplo.</small></figcaption>
+          <figcaption class="layers-caption"><span class="stage-chip" data-layers-step>Etapa 5 de 5</span><span data-layers-label>No PRT, cada tinta vira um canal. De cima para baixo: <i class="chip chip-k">K</i> <i class="chip chip-c">C</i> <i class="chip chip-m">M</i> <i class="chip chip-y">Y</i> e <i class="chip chip-w">branco</i>.</span> <small>Ilustração com uma arte de exemplo.</small></figcaption>
         </figure>
-        <ol class="pipeline">
-          <li class="step step-c" data-stage="1"><span class="step-n">1</span><h3>Recebe</h3><p>PNG, TIFF, JPEG ou WebP, inclusive cinza de 16 bits. A orientação da câmera (EXIF) é respeitada.</p></li>
-          <li class="step step-m" data-stage="2"><span class="step-n">2</span><h3>Converte a cor</h3><p>Aplica o perfil ICC da sua impressora. Perfil inválido para o RIP em vez de imprimir errado.</p></li>
-          <li class="step step-y" data-stage="3"><span class="step-n">3</span><h3>Faz o meio-tom</h3><p>Retícula de 2 bits com curva de tinta igual à do FlexiPrint e menos granulação em peles e cinzas.</p></li>
-          <li class="step step-w" data-stage="4"><span class="step-n">4</span><h3>Monta o branco</h3><p>Base branca pela transparência, com recuo de 0,3 mm, furos fechados e densidade ajustável.</p></li>
-          <li class="step step-k" data-stage="5"><span class="step-n">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade.</p></li>
+        <ol class="pipeline" role="list">
+          <li class="step step-c" data-stage="1"><span class="step-n" aria-hidden="true">1</span><h3>Recebe</h3><p>PNG, TIFF, JPEG ou WebP, inclusive cinza de 16 bits. A orientação da câmera (EXIF) é respeitada.</p></li>
+          <li class="step step-m" data-stage="2"><span class="step-n" aria-hidden="true">2</span><h3>Converte a cor</h3><p>Aplica o perfil <abbr title="International Color Consortium, o padrão dos perfis de cor">ICC</abbr> da sua impressora. Se o perfil for inválido, o RIP para em vez de imprimir com a cor errada.</p></li>
+          <li class="step step-y" data-stage="3"><span class="step-n" aria-hidden="true">3</span><h3>Faz o meio-tom</h3><p>Retícula de 2 bits com curva de tinta igual à do FlexiPrint e menos granulação em peles e cinzas.</p></li>
+          <li class="step step-w" data-stage="4"><span class="step-n" aria-hidden="true">4</span><h3>Monta o branco</h3><p>Base branca pela transparência, com recuo de 0,3 mm, furos fechados e densidade ajustável.</p></li>
+          <li class="step step-k" data-stage="5"><span class="step-n" aria-hidden="true">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade. <a href="#duvida-printexp">O AutoRIP substitui o PrintExp?</a></p></li>
         </ol>
       </div>
     </section>
@@ -229,11 +269,11 @@
     <section class="panel" aria-labelledby="painel-titulo">
       <div class="panel-copy">
         <h2 id="painel-titulo">Tudo isso numa tela só</h2>
-        <p>O painel mostra a pasta que está sendo vigiada, a fila com o andamento de cada arte e quem enviou. É dele que você pausa, passa um trabalho na frente e libera os que estavam segurados.</p>
+        <p>O painel mostra a pasta que está sendo vigiada, a fila com o andamento de cada arte e quem enviou. É dele que você pausa, passa um trabalho na frente e libera os que estavam em espera.</p>
       </div>
       <figure class="panel-shot">
         <div class="sticker sticker-tilt">
-          <a class="zoom" href="images/painel-desktop.webp" aria-label="Ampliar a captura para o tamanho real"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" loading="lazy" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+          <a class="zoom" href="images/painel-desktop.webp" aria-label="Ampliar a captura do painel no computador"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" loading="lazy" fetchpriority="low" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         </div>
         <figcaption>Painel real do AutoRIP <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>, com artes de exemplo.</figcaption>
       </figure>
@@ -248,70 +288,72 @@
       <div class="feature-groups">
         <article class="group group-c">
           <h3>Entrada sem trabalho manual</h3>
-          <ul>
-            <li><b>Hot folder automática.</b> Salvou na pasta, entrou na fila. Arquivo que ainda está copiando é esperado.</li>
-            <li><b>Google Drive como entrada.</b> Envie de outro PC ou do celular para a pasta do Drive e o RIP começa quando sincronizar.</li>
-            <li><b>Envio pelo celular.</b> Escolha artes da galeria e mande direto para a fila do computador.</li>
-            <li><b>Giro automático.</b> Arte em pé é deitada para usar a largura da folha, quando cabe.</li>
+          <ul role="list">
+            <li><strong>Hot folder automática.</strong> Salvou na pasta, entrou na fila. Se o arquivo ainda está sendo copiado, ele espera terminar.</li>
+            <li><strong>Google Drive como entrada.</strong> Envie de outro PC ou do celular para a pasta do Drive e o RIP começa quando sincronizar.</li>
+            <li><strong>Envio pelo celular.</strong> Escolha artes da galeria e mande direto para a fila do computador.</li>
+            <li><strong>Giro automático.</strong> Arte em pé é deitada para usar a largura da folha, quando cabe.</li>
           </ul>
         </article>
 
         <article class="group group-m">
           <h3>Impressão mais previsível</h3>
-          <ul>
-            <li><b>Modo DTF UV.</b> O branco é duplicado como verniz num canal à sua escolha e o espelho é desligado.</li>
-            <li><b>Branco sob controle.</b> Densidade, recuo, preenchimento de furos e tamanho do ponto (grande, médio ou pequeno).</li>
-            <li><b>Tinta e filme estimados.</b> Cada PRT mostra quanto vai gastar de tinta e de filme, com o custo em reais.</li>
-            <li><b>Aviso de arte repetida.</b> Mesma arte e largura nas últimas 24 horas? O cartão avisa antes de imprimir de novo.</li>
+          <ul role="list">
+            <li><strong>Modo DTF UV.</strong> O branco é duplicado como verniz num canal à sua escolha e o espelho é desligado.</li>
+            <li><strong>Branco sob controle.</strong> Densidade, recuo, preenchimento de furos e tamanho do ponto (grande, médio ou pequeno).</li>
+            <li><strong>Tinta e filme estimados.</strong> Cada PRT mostra quanto vai gastar de tinta e de filme, com o custo em reais.</li>
+            <li><strong>Aviso de arte repetida.</strong> Mesma arte e largura nas últimas 24 horas? O cartão avisa antes de imprimir de novo.</li>
           </ul>
         </article>
 
         <article class="group group-y">
           <h3>Fila e PrintExp no mesmo lugar</h3>
-          <ul>
-            <li><b>PrintExp dentro do AutoRIP.</b> O próprio PrintExp fica encaixado numa aba da janela, com os parâmetros de sempre.</li>
-            <li><b>Fila no controle.</b> Passe um trabalho na frente, pause, segure os novos até um horário e libere tudo de uma vez.</li>
-            <li><b>Histórico e reimpressão.</b> Veja quem enviou cada PRT, reimprima e baixe o relatório do dia em CSV.</li>
-            <li><b>Refazer em outro tamanho.</b> A arte já processada volta para a fila com outra largura, sem procurar o arquivo.</li>
+          <ul role="list">
+            <li><strong>PrintExp dentro do AutoRIP.</strong> O próprio PrintExp fica encaixado numa aba da janela, com os parâmetros de sempre.</li>
+            <li><strong>Fila no controle.</strong> Passe um trabalho na frente, pause, segure os novos até um horário e libere tudo de uma vez.</li>
+            <li><strong>Histórico e reimpressão.</strong> Veja quem enviou cada PRT, reimprima e baixe o relatório do dia em CSV.</li>
+            <li><strong>Refazer em outro tamanho.</strong> A arte já processada volta para a fila com outra largura, sem procurar o arquivo.</li>
           </ul>
         </article>
 
         <article class="group group-k">
           <h3>Seguro para a operação</h3>
-          <ul>
-            <li><b>Funciona sem internet.</b> RIP, PRT e fila rodam no computador. Integrações só com você ligando.</li>
-            <li><b>Contas de operador.</b> Cada pessoa entra com a sua senha, e o nome vai para o histórico e a margem impressa.</li>
-            <li><b>Recupera depois de queda.</b> Faltou luz no meio do RIP? Ele retoma sem duplicar nem trocar PRT.</li>
-            <li><b>Atualização conferida.</b> Avisa quando sai versão nova, confere o instalador e só instala quando você mandar.</li>
+          <ul role="list">
+            <li><strong>Funciona sem internet.</strong> RIP, PRT e fila rodam no computador. Integrações só funcionam se você ligar.</li>
+            <li><strong>Contas de operador.</strong> Cada pessoa entra com a sua senha, e o nome vai para o histórico e a margem impressa.</li>
+            <li><strong>Recupera depois de queda.</strong> Faltou luz no meio do RIP? Ele retoma sem duplicar nem trocar PRT.</li>
+            <li><strong>Atualização conferida.</strong> Avisa quando sai versão nova, confere o instalador e só instala quando você mandar.</li>
           </ul>
         </article>
       </div>
 
-      <p class="speed-note">Usa todos os núcleos do processador. Nas medições do projeto, artes reais (logo, degradê e foto com ICC) ficaram de 6 a 9,5 vezes mais rápidas do que na versão 0.8.45.</p>
+      <p class="speed-note">Usa todos os núcleos do processador. Nas medições do projeto, artes reais (logo, degradê e foto com ICC) ficaram de 6 a 9,5 vezes mais rápidas do que na versão 0.8.45.</p>
     </section>
 
     <section class="showcase" aria-labelledby="folha-titulo">
       <div class="showcase-copy">
         <h2 id="folha-titulo">Monte a folha antes de gastar filme</h2>
-        <p>Em <b>Planejar folha</b>, escolha as artes e as quantidades. O AutoRIP encaixa até 100 peças numa folha de até 58 cm, mostra o aproveitamento e exporta a prévia em SVG e o plano em JSON.</p>
+        <p>Em <b>Planejar folha</b>, escolha as artes e as quantidades. O AutoRIP encaixa até 100 peças numa folha de até 58 cm, mostra o aproveitamento e exporta a prévia em SVG e o plano em JSON.</p>
         <p class="quiet">As artes continuam na pasta. O planejamento não manda nada para a impressora.</p>
       </div>
       <figure class="sticker">
-        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura para o tamanho real"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura do Planejar folha"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" fetchpriority="low" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <figcaption class="shot-caption">Captura real do Planejar folha.</figcaption>
       </figure>
     </section>
 
     <section class="mobile" aria-labelledby="celular-titulo">
       <figure class="phone">
-        <a class="zoom" href="images/painel-celular.webp" aria-label="Ampliar a captura para o tamanho real"><img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="310px" width="780" height="1688" loading="lazy" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <a class="zoom" href="images/painel-celular.webp" aria-label="Ampliar a captura da fila no celular"><img src="images/painel-celular.webp" srcset="images/painel-celular-400.webp 400w, images/painel-celular.webp 780w" sizes="(max-width: 400px) 80vw, 320px" width="780" height="1688" loading="lazy" fetchpriority="low" decoding="async" alt="Fila de RIP do AutoRIP no celular, com botões de pausar, passar na frente e cancelar" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <figcaption class="shot-caption">Captura real da fila no celular.</figcaption>
       </figure>
       <div class="mobile-copy">
         <h2 id="celular-titulo">A fila no bolso, o RIP no computador</h2>
         <p>No painel, toque em <b>Conectar celular</b> e leia o QR. O telefone entra na rede da oficina e você acompanha o andamento, envia artes, muda a ordem da fila e marca o que já foi impresso.</p>
-        <ul class="checks">
-          <li>App para Android. No iPhone e no iPad, o painel abre pelo navegador</li>
-          <li>Vários aparelhos ao mesmo tempo, cada um com a sua conta</li>
-          <li>Perdeu o celular? Desconecte os outros aparelhos com um toque</li>
+        <ul class="checks" role="list">
+          <li>App para Android. No iPhone e no iPad, o painel abre pelo navegador.</li>
+          <li>Vários aparelhos ao mesmo tempo, cada um com a sua conta.</li>
+          <li>Perdeu o celular? Desconecte os outros aparelhos com um toque.</li>
         </ul>
       </div>
     </section>
@@ -322,65 +364,73 @@
         <p>Esta lista vem direto do repositório do AutoRIP. Saiu versão nova, ela aparece aqui.</p>
         <p class="news-status" data-program="status" aria-live="polite"></p>
       </div>
-      <ol class="releases" id="lista-novidades" data-program="changes">
+      <ol class="releases" role="list" id="lista-novidades" data-program="changes">
 <!-- @program:changes -->
-<li class="release"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
-<li class="release"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
-<li class="release"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
-<li class="release"><p class="release-version">v0.8.112</p><p class="release-text">Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.112</a></li>
-<li class="release"><p class="release-version">v0.8.111</p><p class="release-text">Robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.111</a></li>
-<li class="release"><p class="release-version">v0.8.110</p><p class="release-text">Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.110</a></li>
+<li class="release" id="v0-8-115"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
+<li class="release" id="v0-8-114"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
+<li class="release" id="v0-8-113"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
+<li class="release" id="v0-8-112"><p class="release-version">v0.8.112</p><p class="release-text">Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.112</a></li>
+<li class="release" id="v0-8-111"><p class="release-version">v0.8.111</p><p class="release-text">Robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.111</a></li>
+<li class="release" id="v0-8-110"><p class="release-version">v0.8.110</p><p class="release-text">Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.110</a></li>
 <!-- @end -->
       </ol>
       <button class="more-news" type="button" aria-controls="lista-novidades" aria-expanded="false" hidden>Ver mais novidades</button>
-      <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo</a>
+      <a class="text-link" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Ver o histórico completo no GitHub</a>
     </section>
 
     <section class="honest" aria-labelledby="honesto-titulo">
       <h2 id="honesto-titulo">Antes da primeira produção</h2>
-      <p>O AutoRIP não substitui o PrintExp nem o driver do fabricante. O formato PRT foi estudado a partir de arquivos reais, não de uma especificação oficial. Por isso, faça uma prova na sua impressora com material barato e confira abertura no PrintExp, ordem dos canais, tamanho, branco, espelho e densidade. A gente ajuda nesse teste.</p>
+      <p>O AutoRIP não substitui o PrintExp nem o driver do fabricante. O formato PRT foi estudado a partir de arquivos reais, não de uma especificação oficial. Por isso, faça uma prova na sua impressora com material barato e confira se o arquivo abre no PrintExp, a ordem dos canais, o tamanho, o branco, o espelho e a densidade. <a data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">A gente ajuda nesse teste</a>.</p>
     </section>
 
     <section class="faq" id="duvidas" aria-labelledby="duvidas-titulo">
       <div class="faq-intro">
         <h2 id="duvidas-titulo">Dúvidas comuns</h2>
-        <p>Não achou a sua? Mande a pergunta no WhatsApp. Quem responde é quem faz o AutoRIP.</p>
+        <p>Não achou a sua? Mande a pergunta no WhatsApp e a resposta vem de quem faz o programa.</p>
         <a class="btn btn-y" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Perguntar no WhatsApp</a>
       </div>
       <div class="faq-list">
-        <details>
+        <details id="duvida-internet">
           <summary>Preciso de internet para usar?</summary>
           <p>Não. O modo offline vem ligado: RIP, geração do PRT e fila funcionam sem rede. A internet só é usada se você ligar integrações como Trello, Notion, Jira ou Google Drive, ou para procurar atualizações.</p>
         </details>
-        <details>
+        <details id="duvida-impressora">
           <summary>Funciona com a minha impressora?</summary>
-          <p>O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos.</p>
+          <p>O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos.</p>
         </details>
-        <details>
+        <details id="duvida-celular">
           <summary>O RIP roda no celular?</summary>
-          <p>Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila.</p>
+          <p>Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila.</p>
         </details>
-        <details>
+        <details id="duvida-uv">
           <summary>Serve para DTF UV?</summary>
           <p>Sim. Em Configurações, escolha DTF UV: o branco vira também verniz no canal que você definir e o espelho é desligado. A ordem branco, cor e verniz é ajustada no PrintExp.</p>
         </details>
-        <details>
+        <details id="duvida-atualizacoes">
           <summary>Como chegam as atualizações?</summary>
           <p>O programa procura versão nova ao abrir e a cada 6 horas, baixa, confere o instalador e mostra um aviso no painel. Nada é instalado durante um RIP nem sem você clicar em Atualizar agora.</p>
         </details>
-        <details>
+        <details id="duvida-operadores">
           <summary>Mais de uma pessoa pode usar?</summary>
           <p>Pode. Cada operador tem conta e senha. O histórico, o relatório e o índice impresso na margem mostram quem enviou cada trabalho.</p>
         </details>
-        <details>
+        <details id="duvida-requisitos">
+          <summary>O que preciso para usar?</summary>
+          <p>Um computador com Windows 10 ou 11 e o PrintExp da sua impressora. O celular é opcional: serve para acompanhar a fila, enviar artes e marcar o que já foi impresso.</p>
+        </details>
+        <details id="duvida-printexp">
+          <summary>O AutoRIP substitui o PrintExp?</summary>
+          <p>Não. O AutoRIP gera o arquivo PRT e o PrintExp continua imprimindo. Se quiser, o próprio PrintExp fica encaixado numa aba da janela do AutoRIP, com os parâmetros de sempre.</p>
+        </details>
+        <details id="duvida-compra">
           <summary>Como faço para comprar?</summary>
-          <p>Chame no WhatsApp, Instagram ou Facebook. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora.</p>
+          <p>Chame no <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>. Combinamos a demonstração, a instalação e a configuração do perfil da sua impressora.</p>
         </details>
       </div>
     </section>
 
     <section class="contact" id="contato" aria-labelledby="contato-titulo">
-      <img class="contact-mark" src="images/brand-mark.png" width="120" height="120" alt="" loading="lazy" />
+      <img class="contact-mark" src="images/brand-mark.png" width="120" height="120" alt="" loading="lazy" fetchpriority="low" decoding="async" />
       <h2 id="contato-titulo">Vamos colocar o AutoRIP na sua produção?</h2>
       <p>Conte qual impressora você usa e quanto imprime por dia. Respondemos com os próximos passos.</p>
       <div class="contact-buttons">
@@ -401,7 +451,7 @@
   </main>
 
   <footer class="footer">
-    <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
+    <a class="brand" href="#topo"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" fetchpriority="low" decoding="async" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="#fluxo">Como funciona</a>
       <a href="#recursos">Recursos</a>
@@ -409,13 +459,16 @@
       <a href="#duvidas">Dúvidas</a>
       <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="privacidade.html">Privacidade</a>
+      <a href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Notas das versões</a>
+      <a href="#topo">Voltar ao topo</a>
     </nav>
     <p>RIP automático para DTF e DTF UV. Versão <span data-program="version"><!-- @program:version -->0.8.115<!-- @end --></span>.</p>
   </footer>
 
   <dialog class="lightbox" aria-label="Captura em tamanho real">
-    <button class="lightbox-close" type="button">Fechar</button>
-    <img alt="" />
+    <button class="lightbox-close" type="button">Fechar captura</button>
+    <img alt="" decoding="async" />
+    <p class="lightbox-caption"></p>
   </dialog>
 
   <div class="contact-dock">
@@ -427,7 +480,7 @@
     <button class="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-menu">Falar com a gente</button>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js" defer></script>
   <script src="js/program.js" defer></script>
   <script src="script.js" defer></script>
   <script src="js/motion.js" defer></script>
