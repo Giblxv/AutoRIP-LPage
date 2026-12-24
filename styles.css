@@ -709,3 +709,37 @@ main { overflow-x: clip; }
   .faq details > p { display: block; }
   a[href^="https://wa.me"]::after { content: " (WhatsApp 11 95333-6229)"; font-size: .9em; }
 }
+
+/* ---------- Rodada 2: topo ---------- */
+/* Texto só para leitores de tela. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Ícone do WhatsApp no botão de compra: reconhecível antes de ler. */
+.btn-icon { flex: none; width: 1.3em; height: 1.3em; margin-right: .5em; fill: currentColor; }
+.hero-note { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+/* Sem a fonte carregada, o navegador não inventa negrito ou itálico falso. */
+h1, h2, h3, .wordmark { font-synthesis: none; }
+/* Se o fundo de tinta não carregar, fica a cor da tinta roxa. */
+.hero { background-color: transparent; }
+.hero::before { background-color: #1a0f30; }
+/* No celular o texto do topo fica sobre uma camada mais escura do fundo. */
+@media (max-width: 900px) {
+  .hero::after { background: linear-gradient(180deg, rgba(13, 7, 26, .78), rgba(13, 7, 26, .55) 55%, transparent); }
+}
+/* Botão de pausa: ícone de pausa ou de continuar, além do texto. */
+.replay { display: inline-flex; align-items: center; gap: 10px; }
+.replay-icon { position: relative; width: 12px; height: 14px; }
+.replay-icon::before, .replay-icon::after { content: ""; position: absolute; top: 0; width: 4px; height: 14px; border-radius: 1px; background: currentColor; }
+.replay-icon::before { left: 0; } .replay-icon::after { right: 0; }
+.replay[aria-pressed="true"] .replay-icon::before { left: 1px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+.replay[aria-pressed="true"] .replay-icon::after { display: none; }
+/* Estação de limpeza no fim do trilho, onde o cabeçote descansa nas impressoras de verdade. */
+.cap-station { --w: 4em; --d: 4.4em; --h: 2.4em; left: 31.2em; top: calc(var(--gy, 5em) - 3.2em); }
+.cap-station > .t { border: .18em solid var(--k); border-radius: .3em; background: repeating-linear-gradient(90deg, #3a2a5c 0 .5em, #2b1c47 .5em 1em); }
+.cap-station > .f, .cap-station > .k { background: #1e1335; }
+.cap-station > .l, .cap-station > .r { background: #160d28; }
+/* Rolo de filme gira conforme o filme anda (as listras acompanham o avanço). */
+.roll > .t { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .0) 0 .5em, rgba(140, 160, 176, .35) .5em .6em) 0 calc(var(--feed, 0em) * -1) / 100% 1.1em, linear-gradient(180deg, #f4f8fb, #b9c9d6 70%, #8ea3b3); }
+/* Névoa de tinta sob o cabeçote, na faixa que está sendo impressa. */
+.ink-mist { position: absolute; left: .8em; top: 3.9em; width: 5.4em; height: .5em; border-radius: .3em; transform: translateZ(.25em); background: linear-gradient(90deg, var(--c), var(--m), var(--y), #05020a); opacity: .55; filter: blur(.15em); }
+.press:not(.is-printing) .ink-mist { opacity: .25; }
+@media (max-width: 359px) { .btn { padding-inline: 14px; font-size: 1rem; } }

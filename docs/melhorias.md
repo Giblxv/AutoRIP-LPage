@@ -27,3 +27,26 @@ Testes: 5 de 5 passaram, 54 testes cada, sem falhas. Antes delas, a primeira pas
 as perguntas das Dúvidas com menos de 44 px no celular (corrigido no item 2) e três ajustes
 na própria bateria (imagem da janela de ampliar sem `src`, cena fora da tela no celular
 estreito e tempo do link "Ir para o conteúdo").
+
+## Rodada 2: topo da página
+
+1. Botão de pausa com ícone de pausar e de continuar, além do texto.
+2. Névoa de tinta sob o cabeçote, na faixa que está sendo impressa.
+3. Quem pediu economia de dados (ou está em rede 2G) começa com a animação pausada.
+4. Frase abaixo dos botões: quem responde no WhatsApp é quem faz o AutoRIP.
+5. Selo de versão diz aos leitores de tela que leva às novidades.
+6. Cor de fundo de reserva se a imagem de tinta do topo não carregar.
+7. No celular, camada mais escura atrás do texto do topo, para ler melhor sobre o fundo colorido.
+8. Ícone do WhatsApp no botão "Comprar pelo WhatsApp".
+9. Títulos sem negrito ou itálico falso enquanto a fonte carrega.
+10. Tela de 320 px entra nos testes; botões mais compactos abaixo de 360 px.
+11. Estação de limpeza no fim do trilho, como nas impressoras de verdade.
+12. Rolo de filme gira junto com o avanço do filme.
+13. Data da versão marcada como data (`<time datetime>`), para buscadores e leitores de tela.
+14. A sincronização com o programa atualiza essa data sozinha.
+15. Névoa de tinta enfraquece quando a animação está pausada.
+
+Testes: 5 de 5 passaram, 63 testes cada, sem falhas. Nesta rodada a bateria ganhou um teste de
+aspas e de `preload`, que achou um erro deixado na rodada 1 (aspas faltando no `preload` do fundo
+do topo, o navegador ignorava esse pré-carregamento). Corrigido antes das 5 passadas, e agora
+qualquer aviso do navegador no console também reprova a página.

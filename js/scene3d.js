@@ -69,18 +69,22 @@
   function resume() {
     if (frame || !world || !running()) return;
     last = 0;
+    press.classList.add('is-printing');
     frame = requestAnimationFrame(tick);
   }
-  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; if (press) press.classList.remove('is-printing'); }
   function setPaused(p) {
     paused = p;
     toggle.setAttribute('aria-pressed', String(p));
-    toggle.textContent = p ? 'Continuar animação' : 'Pausar animação';
+    toggle.querySelector('.replay-label').textContent = p ? 'Continuar animação' : 'Pausar animação';
     if (p) stop(); else resume();
   }
 
   if (world && toggle) {
     toggle.addEventListener('click', function () { setPaused(!paused); });
+    // Quem pediu economia de dados ou está em rede 2G começa com a animação pausada.
+    var conn = navigator.connection || {};
+    if (conn.saveData || /2g/.test(conn.effectiveType || '')) setPaused(true);
     if (!calm.matches) {
       toggle.hidden = false;
       draw(0);

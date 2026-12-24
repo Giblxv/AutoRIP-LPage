@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="RIP automático para DTF e DTF UV: hot folder, base branca, ICC, fila no celular e PRT pronto para o PrintExp." />
   <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
   <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
-  <link rel="preload" href="images/backdrop.avif as="image" type="image/avif" fetchpriority="high" />
+  <link rel="preload" href="images/backdrop.avif" as="image" type="image/avif" fetchpriority="high" />
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
@@ -155,14 +155,15 @@
       <div class="hero-copy">
         <a class="version-pill" href="#novidades">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>Versão <b data-program="version"><!-- @program:version -->0.8.115<!-- @end --></b>, de <span data-program="date"><!-- @program:date -->20 de dezembro de 2026<!-- @end --></span></span>
+          <span>Versão <b data-program="version"><!-- @program:version -->0.8.115<!-- @end --></b>, de <time data-program="date" datetime="2026-12-20"><!-- @program:date -->20 de dezembro de 2026<!-- @end --></time><span class="sr-only">. Ver as novidades</span></span>
         </a>
         <h1>Da arte ao PRT sem parar a produção.</h1>
         <p class="lead">O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o <b>.PRT</b> pronto para o PrintExp. Para DTF e DTF UV, rodando no seu computador, com a fila na palma da mão.</p>
         <div class="hero-actions">
-          <a class="btn btn-y" data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Comprar pelo WhatsApp</a>
+          <a class="btn btn-y" data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Comprar pelo WhatsApp</a>
           <a class="btn btn-ghost" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Pedir uma demonstração</a>
         </div>
+        <p class="hero-note">Quem responde no WhatsApp é quem faz o AutoRIP.</p>
         <ul class="hero-facts" aria-label="Em resumo">
           <li><b>DTF e DTF UV</b> <span>com verniz</span></li>
           <li><b>Offline</b> <span>por padrão</span></li>
@@ -189,15 +190,17 @@
               </div>
             </div>
             <div class="box rail"><i class="t"></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
+            <div class="box cap-station"><i class="t"></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
             <div class="carriage">
               <div class="box head"><i class="t"><b></b></i><i class="f"></i><i class="k"></i><i class="l"></i><i class="r"></i></div>
               <span class="head-shadow"></span>
+              <span class="ink-mist"></span>
             </div>
           </div>
         </div>
         <figcaption>
           <span>Ilustração: o filme avança e o cabeçote imprime as folhas montadas pelo AutoRIP, faixa por faixa.</span>
-          <button class="replay" type="button" aria-pressed="false" hidden>Pausar animação</button>
+          <button class="replay" type="button" aria-pressed="false" hidden><span class="replay-icon" aria-hidden="true"></span><span class="replay-label">Pausar animação</span></button>
         </figcaption>
       </figure>
     </section>

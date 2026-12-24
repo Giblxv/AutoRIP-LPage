@@ -132,6 +132,17 @@ const staticTests = {
     }
     fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
   },
+  'html: atributos com aspas fechadas e preload válido'() {
+    for (const p of pages) {
+      const html = read(p);
+      for (const m of html.matchAll(/<link\b[^>]*>/g)) {
+        const tag = m[0];
+        if ((tag.match(/"/g) || []).length % 2) throw new Error(`${p}: aspas abertas em ${tag.slice(0, 90)}`);
+        if (/rel="preload"/.test(tag) && !/\sas="(image|font|style|script|fetch)"/.test(tag)) throw new Error(`${p}: preload sem "as" válido: ${tag.slice(0, 90)}`);
+      }
+      for (const m of html.matchAll(/="[^"\n]*\s[a-z-]+="/g)) throw new Error(`${p}: atributo engolido por aspas abertas: ${m[0].slice(0, 80)}`);
+    }
+  },
   'sitemap e robots corretos'() {
     const sm = read('sitemap.xml');
     if (!/<loc>https:\/\/giblxv\.github\.io\/AutoRIP-LPage\/<\/loc>/.test(sm)) throw new Error('sitemap sem a página principal');
@@ -140,7 +151,7 @@ const staticTests = {
 };
 
 /* ---------------- testes no navegador ---------------- */
-const VIEWPORTS = [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
+const VIEWPORTS = [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
 
 async function browserTests(browser, base) {
   const fails = [];
@@ -155,7 +166,7 @@ async function browserTests(browser, base) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push('erro de script: ' + e.message));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|WebGL/.test(m.text()))) errors.push(`console (${m.type()}): ` + m.text()); });
     page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(`${r.status()} em ${r.url().slice(base.length)}`); });
     await page.goto(base + url, { waitUntil: 'load' });
     return { page, ctx, errors };
