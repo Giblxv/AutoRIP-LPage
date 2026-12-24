@@ -50,3 +50,23 @@ Testes: 5 de 5 passaram, 63 testes cada, sem falhas. Nesta rodada a bateria ganh
 aspas e de `preload`, que achou um erro deixado na rodada 1 (aspas faltando no `preload` do fundo
 do topo, o navegador ignorava esse pré-carregamento). Corrigido antes das 5 passadas, e agora
 qualquer aviso do navegador no console também reprova a página.
+
+## Rodada 3: "O que acontece com cada arte"
+
+1. Selo "Etapa N de 5" na legenda das camadas.
+2. Etiqueta "ICC" na faixa do perfil de cor que atravessa a arte.
+3. Na etapa 1, a arte chega de cima, como um arquivo caindo na pasta.
+4. Na etapa 4, a borda da arte em ciano mostra o recuo da base branca.
+5. Números e unidades não quebram de linha ("720 × 2400 dpi", "0,3 mm", "16 bits" e outros).
+6. Listas sem marcador continuam sendo listas para o VoiceOver (`role="list"`).
+7. Número da etapa não é lido duas vezes por leitores de tela.
+8. Camadas cabem em telas baixas (altura limitada pela janela).
+9. Etapa da vez ganha a borda na cor da tinta dela.
+10. No celular, cartões das etapas mais compactos, com menos rolagem.
+11. Camadas saem mais rápido do que entram.
+12. Cena das camadas isolada do resto da página para redesenhar menos.
+13. Camadas sem tremor ao girar (verso escondido).
+14. Menos espaço vazio depois da última etapa no computador.
+15. Introdução da seção avisa que a arte de exemplo acompanha a rolagem.
+
+Testes: 5 de 5 passaram, 63 testes cada, sem falhas.

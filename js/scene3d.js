@@ -109,7 +109,7 @@
   var layers = document.querySelector('[data-layers]');
   var steps = Array.prototype.slice.call(document.querySelectorAll('.flow .step[data-stage]'));
   if (layers && steps.length && 'IntersectionObserver' in window) {
-    var current = null, label = document.querySelector('[data-layers-label]');
+    var current = null, label = document.querySelector('[data-layers-label]'), stepChip = document.querySelector('[data-layers-step]');
     // Legenda de cada etapa (texto fixo desta página; a do fim já vem no HTML).
     var labels = {
       1: 'A arte chega na pasta de entrada, do jeito que foi salva.',
@@ -127,6 +127,7 @@
       var n = step.getAttribute('data-stage');
       layers.setAttribute('data-stage', n);
       if (label) label.innerHTML = labels[n];
+      if (stepChip) stepChip.textContent = 'Etapa ' + n + ' de ' + steps.length;
     };
     activate(steps[0]);
     // A etapa que cruza a faixa de leitura é a da vez. No celular as camadas ficam presas

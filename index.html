@@ -62,7 +62,7 @@
         "name": "Funciona com a minha impressora?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
+          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
         }
       },
       {
@@ -70,7 +70,7 @@
         "name": "O RIP roda no celular?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila."
+          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila."
         }
       },
       {
@@ -164,7 +164,7 @@
           <a class="btn btn-ghost" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Pedir uma demonstração</a>
         </div>
         <p class="hero-note">Quem responde no WhatsApp é quem faz o AutoRIP.</p>
-        <ul class="hero-facts" aria-label="Em resumo">
+        <ul class="hero-facts" role="list" aria-label="Em resumo">
           <li><b>DTF e DTF UV</b> <span>com verniz</span></li>
           <li><b>Offline</b> <span>por padrão</span></li>
           <li><b>Windows</b> <span>10 e 11</span></li>
@@ -208,29 +208,29 @@
     <section class="flow" id="fluxo" aria-labelledby="fluxo-titulo">
       <div class="section-head">
         <h2 id="fluxo-titulo">O que acontece com cada arte</h2>
-        <p>Você salva a arte na pasta de entrada, ou envia pelo celular. O resto o AutoRIP faz em sequência, sem ninguém clicar.</p>
+        <p>Você salva a arte na pasta de entrada, ou envia pelo celular. O resto o AutoRIP faz em sequência, sem ninguém clicar. Ao rolar, a arte de exemplo ao lado passa por cada etapa.</p>
       </div>
       <div class="flow-body">
         <figure class="layers-wrap">
           <div class="layers" data-layers data-stage="5" aria-hidden="true">
             <div class="layers-world">
               <div class="plate plate-film"></div>
-              <div class="plate plate-w"><svg viewBox="0 0 200 200"><use href="#arte-w" fill="#fffdf7" /></svg></div>
-              <div class="plate plate-art"><svg viewBox="0 0 200 200"><g style="isolation: isolate"><circle class="tinta-c" cx="100" cy="76" r="52" /><circle class="tinta-m" cx="70" cy="126" r="52" /><circle class="tinta-y" cx="130" cy="126" r="52" /></g><use href="#arte-k" stroke="#05020a" /></svg><span class="icc-scan"></span></div>
+              <div class="plate plate-w"><svg viewBox="0 0 200 200"><use href="#arte-w" fill="#fffdf7" /><use class="recuo-borda" href="#arte-k" stroke="#00f5d4" /></svg></div>
+              <div class="plate plate-art"><svg viewBox="0 0 200 200"><g style="isolation: isolate"><circle class="tinta-c" cx="100" cy="76" r="52" /><circle class="tinta-m" cx="70" cy="126" r="52" /><circle class="tinta-y" cx="130" cy="126" r="52" /></g><use href="#arte-k" stroke="#05020a" /></svg><span class="icc-scan"><b>ICC</b></span></div>
               <div class="plate plate-ch plate-y"><svg viewBox="0 0 200 200"><use href="#arte-y" fill="url(#ret-y)" /></svg></div>
               <div class="plate plate-ch plate-m"><svg viewBox="0 0 200 200"><use href="#arte-m" fill="url(#ret-m)" /></svg></div>
               <div class="plate plate-ch plate-c"><svg viewBox="0 0 200 200"><use href="#arte-c" fill="url(#ret-c)" /></svg></div>
               <div class="plate plate-ch plate-k"><svg viewBox="0 0 200 200"><use href="#arte-k" stroke="#05020a" /></svg></div>
             </div>
           </div>
-          <figcaption class="layers-caption"><span data-layers-label>No PRT, cada tinta vira um canal. De cima para baixo: <i class="chip chip-k">K</i> <i class="chip chip-c">C</i> <i class="chip chip-m">M</i> <i class="chip chip-y">Y</i> e <i class="chip chip-w">branco</i>.</span> <small>Ilustração com uma arte de exemplo.</small></figcaption>
+          <figcaption class="layers-caption"><span class="stage-chip" data-layers-step>Etapa 5 de 5</span><span data-layers-label>No PRT, cada tinta vira um canal. De cima para baixo: <i class="chip chip-k">K</i> <i class="chip chip-c">C</i> <i class="chip chip-m">M</i> <i class="chip chip-y">Y</i> e <i class="chip chip-w">branco</i>.</span> <small>Ilustração com uma arte de exemplo.</small></figcaption>
         </figure>
-        <ol class="pipeline">
-          <li class="step step-c" data-stage="1"><span class="step-n">1</span><h3>Recebe</h3><p>PNG, TIFF, JPEG ou WebP, inclusive cinza de 16 bits. A orientação da câmera (EXIF) é respeitada.</p></li>
-          <li class="step step-m" data-stage="2"><span class="step-n">2</span><h3>Converte a cor</h3><p>Aplica o perfil ICC da sua impressora. Perfil inválido para o RIP em vez de imprimir errado.</p></li>
-          <li class="step step-y" data-stage="3"><span class="step-n">3</span><h3>Faz o meio-tom</h3><p>Retícula de 2 bits com curva de tinta igual à do FlexiPrint e menos granulação em peles e cinzas.</p></li>
-          <li class="step step-w" data-stage="4"><span class="step-n">4</span><h3>Monta o branco</h3><p>Base branca pela transparência, com recuo de 0,3 mm, furos fechados e densidade ajustável.</p></li>
-          <li class="step step-k" data-stage="5"><span class="step-n">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade.</p></li>
+        <ol class="pipeline" role="list">
+          <li class="step step-c" data-stage="1"><span class="step-n" aria-hidden="true">1</span><h3>Recebe</h3><p>PNG, TIFF, JPEG ou WebP, inclusive cinza de 16 bits. A orientação da câmera (EXIF) é respeitada.</p></li>
+          <li class="step step-m" data-stage="2"><span class="step-n" aria-hidden="true">2</span><h3>Converte a cor</h3><p>Aplica o perfil ICC da sua impressora. Perfil inválido para o RIP em vez de imprimir errado.</p></li>
+          <li class="step step-y" data-stage="3"><span class="step-n" aria-hidden="true">3</span><h3>Faz o meio-tom</h3><p>Retícula de 2 bits com curva de tinta igual à do FlexiPrint e menos granulação em peles e cinzas.</p></li>
+          <li class="step step-w" data-stage="4"><span class="step-n" aria-hidden="true">4</span><h3>Monta o branco</h3><p>Base branca pela transparência, com recuo de 0,3 mm, furos fechados e densidade ajustável.</p></li>
+          <li class="step step-k" data-stage="5"><span class="step-n" aria-hidden="true">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade.</p></li>
         </ol>
       </div>
     </section>
@@ -257,7 +257,7 @@
       <div class="feature-groups">
         <article class="group group-c">
           <h3>Entrada sem trabalho manual</h3>
-          <ul>
+          <ul role="list">
             <li><b>Hot folder automática.</b> Salvou na pasta, entrou na fila. Arquivo que ainda está copiando é esperado.</li>
             <li><b>Google Drive como entrada.</b> Envie de outro PC ou do celular para a pasta do Drive e o RIP começa quando sincronizar.</li>
             <li><b>Envio pelo celular.</b> Escolha artes da galeria e mande direto para a fila do computador.</li>
@@ -267,17 +267,17 @@
 
         <article class="group group-m">
           <h3>Impressão mais previsível</h3>
-          <ul>
+          <ul role="list">
             <li><b>Modo DTF UV.</b> O branco é duplicado como verniz num canal à sua escolha e o espelho é desligado.</li>
             <li><b>Branco sob controle.</b> Densidade, recuo, preenchimento de furos e tamanho do ponto (grande, médio ou pequeno).</li>
             <li><b>Tinta e filme estimados.</b> Cada PRT mostra quanto vai gastar de tinta e de filme, com o custo em reais.</li>
-            <li><b>Aviso de arte repetida.</b> Mesma arte e largura nas últimas 24 horas? O cartão avisa antes de imprimir de novo.</li>
+            <li><b>Aviso de arte repetida.</b> Mesma arte e largura nas últimas 24 horas? O cartão avisa antes de imprimir de novo.</li>
           </ul>
         </article>
 
         <article class="group group-y">
           <h3>Fila e PrintExp no mesmo lugar</h3>
-          <ul>
+          <ul role="list">
             <li><b>PrintExp dentro do AutoRIP.</b> O próprio PrintExp fica encaixado numa aba da janela, com os parâmetros de sempre.</li>
             <li><b>Fila no controle.</b> Passe um trabalho na frente, pause, segure os novos até um horário e libere tudo de uma vez.</li>
             <li><b>Histórico e reimpressão.</b> Veja quem enviou cada PRT, reimprima e baixe o relatório do dia em CSV.</li>
@@ -287,7 +287,7 @@
 
         <article class="group group-k">
           <h3>Seguro para a operação</h3>
-          <ul>
+          <ul role="list">
             <li><b>Funciona sem internet.</b> RIP, PRT e fila rodam no computador. Integrações só com você ligando.</li>
             <li><b>Contas de operador.</b> Cada pessoa entra com a sua senha, e o nome vai para o histórico e a margem impressa.</li>
             <li><b>Recupera depois de queda.</b> Faltou luz no meio do RIP? Ele retoma sem duplicar nem trocar PRT.</li>
@@ -296,17 +296,17 @@
         </article>
       </div>
 
-      <p class="speed-note">Usa todos os núcleos do processador. Nas medições do projeto, artes reais (logo, degradê e foto com ICC) ficaram de 6 a 9,5 vezes mais rápidas do que na versão 0.8.45.</p>
+      <p class="speed-note">Usa todos os núcleos do processador. Nas medições do projeto, artes reais (logo, degradê e foto com ICC) ficaram de 6 a 9,5 vezes mais rápidas do que na versão 0.8.45.</p>
     </section>
 
     <section class="showcase" aria-labelledby="folha-titulo">
       <div class="showcase-copy">
         <h2 id="folha-titulo">Monte a folha antes de gastar filme</h2>
-        <p>Em <b>Planejar folha</b>, escolha as artes e as quantidades. O AutoRIP encaixa até 100 peças numa folha de até 58 cm, mostra o aproveitamento e exporta a prévia em SVG e o plano em JSON.</p>
+        <p>Em <b>Planejar folha</b>, escolha as artes e as quantidades. O AutoRIP encaixa até 100 peças numa folha de até 58 cm, mostra o aproveitamento e exporta a prévia em SVG e o plano em JSON.</p>
         <p class="quiet">As artes continuam na pasta. O planejamento não manda nada para a impressora.</p>
       </div>
       <figure class="sticker">
-        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura para o tamanho real"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
+        <a class="zoom" href="images/planejador.webp" aria-label="Ampliar a captura para o tamanho real"><img src="images/planejador.webp" srcset="images/planejador-560.webp 560w, images/planejador.webp 1060w" sizes="(max-width: 900px) 92vw, 560px" width="1060" height="1232" loading="lazy" decoding="async" alt="Janela Planejar folha do AutoRIP com 9 peças encaixadas numa folha de 58 por 22,8 centímetros e 83,56% de aproveitamento" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
       </figure>
     </section>
 
@@ -317,7 +317,7 @@
       <div class="mobile-copy">
         <h2 id="celular-titulo">A fila no bolso, o RIP no computador</h2>
         <p>No painel, toque em <b>Conectar celular</b> e leia o QR. O telefone entra na rede da oficina e você acompanha o andamento, envia artes, muda a ordem da fila e marca o que já foi impresso.</p>
-        <ul class="checks">
+        <ul class="checks" role="list">
           <li>App para Android. No iPhone e no iPad, o painel abre pelo navegador</li>
           <li>Vários aparelhos ao mesmo tempo, cada um com a sua conta</li>
           <li>Perdeu o celular? Desconecte os outros aparelhos com um toque</li>
@@ -331,7 +331,7 @@
         <p>Esta lista vem direto do repositório do AutoRIP. Saiu versão nova, ela aparece aqui.</p>
         <p class="news-status" data-program="status" aria-live="polite"></p>
       </div>
-      <ol class="releases" id="lista-novidades" data-program="changes">
+      <ol class="releases" role="list" id="lista-novidades" data-program="changes">
 <!-- @program:changes -->
 <li class="release"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
 <li class="release"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
@@ -363,11 +363,11 @@
         </details>
         <details>
           <summary>Funciona com a minha impressora?</summary>
-          <p>O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos.</p>
+          <p>O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos.</p>
         </details>
         <details>
           <summary>O RIP roda no celular?</summary>
-          <p>Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila.</p>
+          <p>Não. O processamento acontece no computador com Windows 10 ou 11. O celular acessa o painel, pelo app Android ou pelo navegador, pela rede da oficina para acompanhar e controlar a fila.</p>
         </details>
         <details>
           <summary>Serve para DTF UV?</summary>
