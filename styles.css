@@ -144,12 +144,12 @@ p { margin: 0; text-wrap: pretty; }
 .hero-facts b { font-size: 1rem; }
 .hero-facts li:nth-child(2) { border-color: var(--c); }
 .hero-facts li:nth-child(3) { border-color: var(--m); }
-.hero-shot { margin: 0; }
+.panel-shot { margin: 0; }
 .sticker-tilt { transform: rotate(1.4deg); box-shadow: 10px 10px 0 var(--k); }
-.hero-shot figcaption { margin-top: 18px; color: var(--muted); font-size: .85rem; text-align: right; }
+.panel-shot figcaption { margin-top: 18px; color: var(--muted); font-size: .85rem; text-align: right; }
 
 /* Seções */
-.flow, .features, .showcase, .mobile, .news, .honest, .faq, .contact {
+.flow, .panel, .features, .showcase, .mobile, .news, .honest, .faq, .contact {
   max-width: var(--max); margin: 0 auto; padding: clamp(48px, 6.5vw, 84px) var(--gutter);
 }
 .section-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 48px; }
@@ -158,7 +158,7 @@ p { margin: 0; text-wrap: pretty; }
 .news-status { grid-column: 2; color: var(--c) !important; font-weight: 600; }
 
 /* Pipeline: cada etapa leva uma tinta, na ordem do RIP */
-.pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.pipeline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .step {
   position: relative; padding: 22px 20px 24px; border: 2px solid var(--k); border-radius: var(--radius);
   background: var(--surface); box-shadow: 5px 5px 0 var(--k);
@@ -172,9 +172,6 @@ p { margin: 0; text-wrap: pretty; }
 }
 .step h3 { margin-bottom: 10px; font-stretch: 85%; font-size: 1.45rem; }
 .step p { color: var(--muted); font-size: .96rem; line-height: 1.55; }
-.pipeline .step:not(:last-child)::after {
-  content: ""; position: absolute; top: 44px; right: -14px; z-index: 1; width: 14px; height: 4px; background: var(--k);
-}
 
 /* Recursos agrupados pelo trabalho que resolvem */
 .feature-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -342,15 +339,9 @@ p { margin: 0; text-wrap: pretty; }
 .not-found p:not(.not-found-code) { color: var(--muted); max-width: 30em; }
 
 /* Responsivo */
-@media (max-width: 1080px) {
-  .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pipeline .step:last-child { grid-column: 1 / -1; }
-  .pipeline .step::after { display: none; }
-}
 @media (max-width: 900px) {
-  .hero, .showcase, .mobile, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hero, .showcase, .mobile, .faq, .panel { grid-template-columns: minmax(0, 1fr); }
   .faq-intro { position: static; }
-  .hero-shot { max-width: 640px; }
   .section-head { grid-template-columns: minmax(0, 1fr); }
   .news-status { grid-column: 1; }
   .feature-groups { grid-template-columns: minmax(0, 1fr); }
@@ -368,7 +359,6 @@ p { margin: 0; text-wrap: pretty; }
   .site-nav .nav-buy { margin: 8px 0 0; text-align: center; }
 }
 @media (max-width: 560px) {
-  .pipeline { grid-template-columns: minmax(0, 1fr); }
   .release { grid-template-columns: minmax(0, 1fr); padding-left: 22px; }
   .release-notes { grid-column: 1; }
   .hero-actions .btn, .social { width: 100%; }
@@ -399,12 +389,12 @@ main { overflow-x: clip; }
   100% { transform: scale(1.13) rotate(1deg) translate3d(2%, .8%, 0); }
 }
 /* Captura do painel: inclina na direção do ponteiro, sem perder o giro de adesivo. */
-.motion-on .hero-shot .sticker-tilt {
+.motion-on .panel-shot .sticker-tilt {
   transform: perspective(1400px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) rotate(1.4deg);
   transition: box-shadow .2s var(--ease);
 }
 /* Etapas e grupos: a borda acende onde o ponteiro está (camadas de fundo; ::before/::after já têm uso). */
-.motion-on .step.lit, .motion-on .group.lit {
+.motion-on .group.lit {
   border-color: transparent;
   background:
     radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 245, 212, .07), transparent 60%) padding-box,
@@ -421,7 +411,7 @@ main { overflow-x: clip; }
   .hero::before { animation: none; translate: none; }
   .tap-ring { display: none; }
 }
-@media (max-width: 560px) { .motion-on .hero-shot .sticker-tilt { transform: none; } }
+@media (max-width: 560px) { .motion-on .panel-shot .sticker-tilt { transform: none; } }
 
 /* Fundo vivo da página inteira: três luzes CMYK que derivam devagar atrás de tudo, com retícula por cima
    (a textura da impressão). Camada fixa, só transform: o compositor anima sem repintar. */
@@ -445,17 +435,14 @@ main { overflow-x: clip; }
    Navegador sem suporte ou com "reduzir movimento": quadros parados, como antes. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .pipeline .step, .feature-groups .group, .showcase .sticker, .mobile .phone, .faq-list details {
+    .panel .sticker, .feature-groups .group, .showcase .sticker, .mobile .phone, .faq-list details {
       transform-origin: 50% 100%;
       animation: card3d linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
     /* Colunas vizinhas chegam em sequência, como uma onda. */
-    .pipeline .step:nth-child(2), .feature-groups .group:nth-child(2) { animation-range: entry 6% exit 100%; }
-    .pipeline .step:nth-child(3) { animation-range: entry 12% exit 100%; }
-    .pipeline .step:nth-child(4) { animation-range: entry 18% exit 100%; }
-    .pipeline .step:nth-child(5) { animation-range: entry 24% exit 100%; }
+    .feature-groups .group:nth-child(2) { animation-range: entry 6% exit 100%; }
     /* Novidades: itens finos entram mais cedo e com menos inclinação (a lista não fica vazia). */
     .releases .release { transform-origin: 0 100%; animation: card3dSoft linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
     /* Barra de leitura: a linha CMYK do topo enche conforme a página desce. */
@@ -492,13 +479,197 @@ main { overflow-x: clip; }
   .hero-copy > :nth-child(3) { animation-name: heroSlide; animation-delay: 220ms; }
   .hero-copy > :nth-child(4) { animation-delay: 300ms; }
   .hero-copy > :nth-child(5) { animation-delay: 380ms; }
-  .hero-shot { animation: heroSlide 900ms var(--ease) 160ms backwards; }
+  .press { animation: heroIn 900ms var(--ease) 160ms backwards; }
 }
 @keyframes heroIn { from { opacity: 0; translate: 0 22px; } }
 @keyframes heroSlide { from { translate: 0 22px; } }
 
 /* Profundidade para o 3D dos quadros (só afeta filhos girados). */
-.pipeline, .feature-groups, .showcase, .mobile, .releases, .faq-list { perspective: 1100px; }
+.panel, .feature-groups, .showcase, .mobile, .releases, .faq-list { perspective: 1100px; }
 /* Navegador sem rolagem ligada à animação (Firefox): o mesmo 3D, disparado ao aparecer na tela. */
 .reveal3d { opacity: 0; translate: 0 70px; rotate: x 26deg; scale: .94; transform-origin: 50% 100%; transition: opacity .7s var(--ease), translate .8s var(--ease), rotate .8s var(--ease), scale .8s var(--ease); }
 .reveal3d.in { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; }
+
+/* ============================================================
+   3D da proposta do programa (js/scene3d.js)
+   Topo: a mesa de impressão. O cabeçote passa sobre o filme DTF, faixa por faixa,
+   e a folha montada pelo AutoRIP aparece atrás dele.
+   Fluxo: a mesma arte em camadas, que se separa conforme a etapa lida.
+   Tudo em CSS 3D (só transform/opacity), sem biblioteca. Sem JavaScript ou com
+   "reduzir movimento": a folha já impressa e as camadas separadas, paradas.
+   ============================================================ */
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tinta-c { fill: var(--c); mix-blend-mode: multiply; }
+.tinta-m { fill: var(--m); mix-blend-mode: multiply; }
+.tinta-y { fill: var(--y); mix-blend-mode: multiply; }
+
+/* Caixa 3D genérica: --w largura, --d profundidade (no chão), --h altura. Faces: t topo, f frente, k fundo, l/r lados. */
+.box { position: absolute; width: var(--w); height: var(--d); transform-style: preserve-3d; }
+.box > i { position: absolute; display: block; }
+.box > .t { inset: 0; transform: translateZ(var(--h)); }
+.box > .f, .box > .k { left: 0; width: var(--w); height: var(--h); transform-origin: 0 0; transform: rotateX(90deg); }
+.box > .f { top: 100%; }
+.box > .k { top: 0; }
+.box > .l, .box > .r { top: 0; width: var(--h); height: var(--d); transform-origin: 0 0; transform: rotateY(-90deg); }
+.box > .l { left: 0; }
+.box > .r { left: 100%; }
+
+/* --- Topo --- */
+.press { position: relative; margin: 0; min-width: 0; }
+.press-stage {
+  /* Tudo na cena é medido em em: o tamanho da letra do palco escala a mesa inteira. */
+  font-size: clamp(7px, 1.75vw, 13px);
+  height: 38em; perspective: 140em; perspective-origin: 50% 30%;
+  display: grid; place-items: center;
+}
+.press-world {
+  position: relative; width: 30em; height: 30em; transform-style: preserve-3d;
+  transform: translateY(-2em) rotateX(56deg) rotateZ(calc(-32deg + var(--px, 0) * 3deg)) translateY(calc(var(--py, 0) * .6em));
+}
+/* Mesa: chapa escura com os furos de vácuo. */
+.bed {
+  position: absolute; inset: -2em -3em; border: .2em solid var(--k); border-radius: 1.2em;
+  background: radial-gradient(circle, #35225a 0 .14em, transparent .2em) 0 0 / 1.2em 1.2em, #1a0f30;
+  box-shadow: 0 0 0 .5em #120a22, 1.6em 1.6em 0 .5em rgba(5, 2, 10, .7);
+}
+/* Filme PET: translúcido, com marcas de corte. Avança (--feed) a cada passada. */
+.film {
+  position: absolute; left: 3em; right: 3em; top: -1em; height: 31em; transform: translate3d(0, var(--feed, 0em), .12em);
+  border-radius: .3em; background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .35) 42%, transparent 54%),
+    rgba(226, 238, 247, .9);
+  box-shadow: inset 0 0 0 .12em rgba(255, 255, 255, .7);
+}
+.film::before, .film::after { content: ""; position: absolute; width: 1.4em; height: 1.4em; border: .14em solid #05020a; border-right: 0; border-bottom: 0; }
+.film::before { left: .8em; top: .8em; }
+.film::after { right: .8em; bottom: .8em; transform: rotate(180deg); }
+/* A folha montada: três artes encaixadas, como no Planejar folha. */
+.film-print { position: absolute; inset: 0; clip-path: var(--printed, none); }
+.print-art { position: absolute; width: 11em; height: 11em; }
+.print-a { left: 1.5em; top: 2em; }
+.print-b { right: 1.5em; top: 7.5em; width: 10em; height: 10em; transform: rotate(180deg); }
+.print-c { left: 4.5em; top: 16em; width: 13em; height: 13em; }
+/* Trilho do cabeçote, atravessando a mesa. */
+.rail { --w: 38em; --d: 2.4em; --h: 3.2em; left: -4em; top: calc(var(--gy, 32em) - 2.2em); }
+.rail > .t { background: linear-gradient(90deg, var(--c), var(--m), var(--y)) 0 100% / 100% .35em no-repeat, #2b1c47; }
+.rail > .f { background: #1e1335; }
+.rail > .k { background: #1e1335; }
+.rail > .l, .rail > .r { background: #160d28; }
+/* Carro com os cabeçotes: anda no trilho (--x de 0 a 1). */
+.carriage { position: absolute; left: 0; top: calc(var(--gy, 32em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1) * 23em), 0, 0); }
+.head { --w: 7em; --d: 5.6em; --h: 5em; left: 0; top: 0; }
+.head > .t { border: .2em solid var(--k); border-radius: .4em; background: var(--y); }
+.head > .t b { position: absolute; inset: 1.4em 1.1em; border: .18em solid var(--k); border-radius: .3em; background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, var(--k) 60% 80%, #fffdf7 80%); }
+.head > .f { background: #c9b400; box-shadow: inset 0 0 0 .2em var(--k); }
+.head > .k { background: #b39f00; }
+.head > .l { background: #a89500; box-shadow: inset 0 0 0 .2em var(--k); }
+.head > .r { background: #e2cb00; box-shadow: inset 0 0 0 .2em var(--k); }
+.head-shadow { position: absolute; left: -.6em; top: -.4em; width: 8.2em; height: 6.4em; border-radius: 1em; background: rgba(5, 2, 10, .45); filter: blur(.5em); transform: translateZ(.2em); }
+.press figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; margin-top: 6px; color: var(--muted); font-size: .85rem; text-align: right; }
+.replay {
+  min-height: 44px; padding: 8px 16px; cursor: pointer; border: 2px solid var(--k); border-radius: 12px;
+  background: var(--raised); color: var(--text); font: 700 .95rem var(--body); box-shadow: 3px 3px 0 var(--k);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.replay:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--k); border-color: var(--k); }
+.replay:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--k); }
+.replay[hidden] { display: none; }
+
+/* --- Fluxo: camadas ao lado das etapas --- */
+.flow-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.layers-wrap { position: sticky; top: 96px; margin: 0; }
+.layers { font-size: clamp(7px, 1.25vw, 15px); height: 36em; perspective: 120em; perspective-origin: 50% 0; display: grid; place-items: center; }
+.layers-world {
+  position: relative; width: 20em; height: 20em; transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-38deg); transition: transform .9s var(--ease);
+}
+.plate {
+  position: absolute; inset: 0; transform-style: preserve-3d; border-radius: .6em;
+  transform: translateZ(var(--z, 0em)); opacity: var(--o, 1);
+  transition: transform .8s var(--ease), opacity .5s var(--ease);
+}
+.plate svg { position: absolute; inset: 1.2em; width: calc(100% - 2.4em); height: calc(100% - 2.4em); overflow: visible; }
+.plate-film { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .3) 42%, transparent 54%), rgba(226, 238, 247, .88); box-shadow: inset 0 0 0 .12em rgba(255, 255, 255, .7), 1.4em 1.4em 0 rgba(5, 2, 10, .55); }
+.plate-ch, .plate-w { border: .12em dashed rgba(255, 253, 247, .4); }
+.plate-w svg { filter: drop-shadow(0 0 .1em rgba(5, 2, 10, .6)); }
+.plate-art svg { transition: filter .8s var(--ease); }
+/* Retícula: a arte vira pontos de tinta (etapa 3 em diante). */
+.layers[data-stage="3"] .tinta-c, .layers[data-stage="4"] .tinta-c { fill: url(#ret-c); }
+.layers[data-stage="3"] .tinta-m, .layers[data-stage="4"] .tinta-m { fill: url(#ret-m); }
+.layers[data-stage="3"] .tinta-y, .layers[data-stage="4"] .tinta-y { fill: url(#ret-y); }
+/* Faixa do perfil ICC: atravessa a arte na etapa 2. */
+.icc-scan {
+  position: absolute; top: -.6em; bottom: -.6em; left: 0; width: 2.4em; border-radius: .4em; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(0, 245, 212, .75), transparent); box-shadow: 0 0 1.2em rgba(0, 245, 212, .6);
+  transform: translate3d(-3em, 0, 1.6em);
+}
+.layers[data-stage="2"] .icc-scan { opacity: 1; animation: iccScan 1.6s var(--ease) both; }
+@keyframes iccScan { from { transform: translate3d(-3em, 0, 1.6em); } to { transform: translate3d(20.6em, 0, 1.6em); opacity: .0; } }
+.layers[data-stage="1"] .plate-art svg { filter: saturate(1.35) brightness(1.08); }
+
+/* Estado de cada etapa: --z altura da camada, --o visibilidade. */
+.layers .plate-ch, .layers .plate-w { --o: 0; }
+.layers[data-stage="1"] .plate-art { --z: 2.2em; }
+.layers[data-stage="2"] .plate-art, .layers[data-stage="3"] .plate-art { --z: 1.4em; }
+.layers[data-stage="4"] .plate-w { --o: 1; --z: 2.4em; }
+.layers[data-stage="4"] .plate-art { --z: 6em; }
+/* Etapa 5: a arte some e ficam os canais empilhados, prontos para o PRT. */
+.layers[data-stage="5"] .plate-art { --o: 0; --z: 6em; }
+.layers[data-stage="5"] .plate-ch, .layers[data-stage="5"] .plate-w { --o: 1; }
+.layers[data-stage="5"] .plate-w { --z: 2em; }
+.layers[data-stage="5"] .plate-y { --z: 5.2em; }
+.layers[data-stage="5"] .plate-m { --z: 8.4em; }
+.layers[data-stage="5"] .plate-c { --z: 11.6em; }
+.layers[data-stage="5"] .plate-k { --z: 14.8em; }
+.layers[data-stage="5"] .layers-world { transform: translateY(5em) rotateX(60deg) rotateZ(-38deg) translateZ(-5em); }
+.layers-caption { display: grid; gap: 4px; justify-items: center; min-height: 4.6em; margin-top: 4px; color: var(--text); font-size: .98rem; text-align: center; text-wrap: balance; }
+.layers-caption small { color: var(--muted); font-size: .82rem; }
+.chip { display: inline-block; min-width: 1.7em; padding: 0 .35em; border: 2px solid var(--k); border-radius: 6px; font: 800 .85em/1.45 var(--body); font-style: normal; color: var(--k); }
+.chip-c { background: var(--c); } .chip-m { background: var(--m); } .chip-y { background: var(--y); } .chip-w { background: var(--text); } .chip-k { background: var(--k); color: var(--text); border-color: var(--line); }
+
+/* Etapas: lista ao lado, a etapa da vez acende com a tinta dela. */
+.flow .pipeline { gap: 18px; padding-block: 4vh 18vh; }
+.flow .step { min-height: 36vh; display: grid; align-content: center; box-shadow: none; border-color: var(--line); background: transparent; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.flow .step::before { inset: 0 auto 0 0; width: 8px; height: auto; border-radius: 14px 0 0 14px; opacity: .35; transition: opacity .3s ease; }
+.flow .step p { max-width: 30em; }
+.flow .step.is-active { border-color: var(--k); background: var(--surface); box-shadow: 5px 5px 0 var(--k); }
+.flow .step.is-active::before { opacity: 1; }
+.flow .step.is-active .step-n { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 30%, transparent); }
+.flow .step-n { transition: box-shadow .3s ease; }
+
+/* Painel real */
+.panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.panel-copy p { margin-top: 20px; color: var(--muted); max-width: 30em; }
+
+@media (max-width: 900px) {
+  .press-stage { font-size: clamp(7px, 2.6vw, 14px); height: 30em; }
+  .flow-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* No celular as camadas ficam presas no alto e as etapas passam por baixo. */
+  .layers-wrap { top: 60px; z-index: 2; margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) 10px; background: var(--paper); box-shadow: 0 18px 18px -6px var(--paper); }
+  .layers { font-size: clamp(6px, 1.85vw, 10px); height: 31em; overflow: hidden; }
+  .layers[data-stage="5"] .layers-world { transform: translateY(6em) rotateX(60deg) rotateZ(-38deg) translateZ(-6em); }
+  .layers-caption { min-height: 3.2em; font-size: .9rem; }
+  .layers-caption small { display: none; }
+  .flow .pipeline { padding-block: 12px 30vh; gap: 14px; }
+  .flow .step { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .press-stage { height: 28em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-world { transform: translateY(-2em) rotateX(56deg) rotateZ(-32deg); }
+}
+
+/* Página de privacidade */
+.legal { max-width: 46rem; margin: 0 auto; padding: clamp(40px, 7vw, 88px) var(--gutter) 96px; }
+.legal h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-stretch: 80%; }
+.legal h2 { margin-top: 40px; font-size: 1.6rem; font-stretch: 85%; }
+.legal p, .legal li { color: var(--muted); }
+.legal .legal-lead { margin-top: 20px; font-size: 1.2rem; color: var(--text); }
+.legal p { margin-top: 14px; }
+.legal ul { display: grid; gap: 10px; margin: 16px 0 0; padding-left: 1.2em; }
+.legal-date { font-size: .9rem; margin-bottom: 32px; }
+/* Chão escuro sob a mesa, para a cena não brigar com o fundo de tinta. */
+.press-stage { position: relative; }
+.press-stage::before { content: ""; position: absolute; inset: 6% -4% 0; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(13, 7, 26, .88), rgba(13, 7, 26, .55) 60%, transparent); }
+.press figcaption span { padding: 4px 10px; border-radius: 8px; background: rgba(13, 7, 26, .82); }

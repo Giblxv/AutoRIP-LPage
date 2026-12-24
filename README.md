@@ -9,6 +9,24 @@ roxo tinta `#0d071a`, ciano `#00f5d4`, magenta `#ff2a85`, amarelo `#ffe600`, bot
 do instalador. Títulos em Bricolage Grotesque e texto em Inter (fontes OFL, servidas
 pelo próprio site, sem Google Fonts).
 
+## Cenas em 3D
+
+`js/scene3d.js` e o fim de `styles.css` desenham duas cenas em CSS 3D, sem biblioteca:
+
+- **Topo:** o cabeçote anda no trilho e imprime a folha no filme DTF, faixa por faixa.
+  Roda uma vez ao abrir; o botão "Imprimir de novo" repete.
+- **O que acontece com cada arte:** uma arte de exemplo em camadas fica presa ao lado
+  das etapas e muda conforme a etapa lida (arte, perfil ICC, retícula, branco e os
+  canais do PRT).
+
+Com "reduzir movimento" ligado no sistema, a folha já aparece impressa e as camadas
+trocam sem animação. A arte de exemplo está no `<svg class="defs">` do `index.html`.
+
+## Privacidade
+
+`privacidade.html` diz o que a página faz com os dados de quem visita. Se um dia entrar
+formulário, estatística, pixel de anúncio ou cookie, atualize essa página antes.
+
 ## Contatos (WhatsApp, Instagram, Facebook)
 
 Edite só `js/config.js`:
