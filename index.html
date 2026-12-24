@@ -12,7 +12,8 @@
   <title>AutoRIP | RIP para DTF e DTF UV que gera o PRT sozinho</title>
   <meta name="description" content="O AutoRIP pega as artes da pasta, converte as cores, monta a base branca e entrega o .PRT pronto para o PrintExp. DTF e DTF UV, no seu computador, com a fila no celular." />
   <link rel="canonical" href="https://giblxv.github.io/AutoRIP-LPage/" />
-  <link rel="icon" type="image/png" href="images/brand-mark.png" />
+  <link rel="alternate" hreflang="pt-BR" href="https://giblxv.github.io/AutoRIP-LPage/" />
+  <link rel="icon" type="image/png" sizes="256x256" href="images/brand-mark.png" />
   <link rel="apple-touch-icon" href="images/brand-mark.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
@@ -22,6 +23,7 @@
   <meta property="og:title" content="AutoRIP: da arte ao PRT sem parar a produção" />
   <meta property="og:description" content="RIP automático para DTF e DTF UV: hot folder, base branca, ICC, fila no celular e PRT pronto para o PrintExp." />
   <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
@@ -29,6 +31,7 @@
   <meta name="twitter:title" content="AutoRIP: da arte ao PRT sem parar a produção" />
   <meta name="twitter:description" content="RIP automático para DTF e DTF UV: hot folder, base branca, ICC, fila no celular e PRT pronto para o PrintExp." />
   <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
   <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
   <link rel="preload" href="images/backdrop.avif" as="image" type="image/avif" fetchpriority="high" />
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
@@ -45,6 +48,9 @@
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Windows 10, Windows 11",
     "softwareVersion": "0.8.115",
+    "dateModified": "2026-12-20",
+    "softwareRequirements": "Windows 10 ou 11 e o PrintExp da impressora",
+    "featureList": ["Hot folder automática", "Google Drive como entrada", "Envio de artes pelo celular", "Modo DTF UV com verniz", "Base branca com recuo e densidade ajustáveis", "Perfil ICC", "Estimativa de tinta e filme", "PrintExp dentro do AutoRIP", "Fila com pausa e prioridade", "Histórico e reimpressão", "Planejar folha", "Funciona sem internet", "Contas de operador"],
     "description": "RIP automático para DTF e DTF UV que gera arquivos PRT para o PrintExp.",
     "inLanguage": "pt-BR"
   }
@@ -251,7 +257,7 @@
           <li class="step step-m" data-stage="2"><span class="step-n" aria-hidden="true">2</span><h3>Converte a cor</h3><p>Aplica o perfil <abbr title="International Color Consortium, o padrão dos perfis de cor">ICC</abbr> da sua impressora. Perfil inválido para o RIP em vez de imprimir errado.</p></li>
           <li class="step step-y" data-stage="3"><span class="step-n" aria-hidden="true">3</span><h3>Faz o meio-tom</h3><p>Retícula de 2 bits com curva de tinta igual à do FlexiPrint e menos granulação em peles e cinzas.</p></li>
           <li class="step step-w" data-stage="4"><span class="step-n" aria-hidden="true">4</span><h3>Monta o branco</h3><p>Base branca pela transparência, com recuo de 0,3 mm, furos fechados e densidade ajustável.</p></li>
-          <li class="step step-k" data-stage="5"><span class="step-n" aria-hidden="true">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade.</p></li>
+          <li class="step step-k" data-stage="5"><span class="step-n" aria-hidden="true">5</span><h3>Grava o PRT</h3><p>12 canais, 720 × 2400 dpi por padrão. O PrintExp nunca vê um arquivo pela metade. <a href="#duvida-printexp">O AutoRIP substitui o PrintExp?</a></p></li>
         </ol>
       </div>
     </section>
@@ -356,12 +362,12 @@
       </div>
       <ol class="releases" role="list" id="lista-novidades" data-program="changes">
 <!-- @program:changes -->
-<li class="release"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
-<li class="release"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
-<li class="release"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
-<li class="release"><p class="release-version">v0.8.112</p><p class="release-text">Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.112</a></li>
-<li class="release"><p class="release-version">v0.8.111</p><p class="release-text">Robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.111</a></li>
-<li class="release"><p class="release-version">v0.8.110</p><p class="release-text">Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.110</a></li>
+<li class="release" id="v0-8-115"><p class="release-version">v0.8.115</p><p class="release-text">Painel mais claro no balcão e no celular: observação do pedido em etiqueta amarela legível, seções recolhíveis com cara de botão, contadores que dizem o que contam (&quot;4 a imprimir&quot;, &quot;0 / 100 na fila&quot;), selo &quot;Modo offline&quot; que não parece queda do servidor, miniatura carregando em retícula CMYK, apagar PRT afastado do ✔ Impresso e avisando que é definitivo, aviso que dura conforme o texto (pausa e fecha com um toque), busca do histórico sem acento, registro rolável pelo teclado, arquivo solto fora da área não abre por cima do painel, Configurações perguntam antes de descartar alterações e caixas de seleção com alvo de toque.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.115</a></li>
+<li class="release" id="v0-8-114"><p class="release-version">v0.8.114</p><p class="release-text">Erros que o operador entende: arte corrompida ou cortada mostra o que fazer em português (sem mensagem técnica nem caminho interno), o envio pelo painel aceita WebP como anuncia, o primeiro acesso diz &quot;Criar conta&quot; e marcar como impresso avisa que o arquivo foi para o histórico.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.114</a></li>
+<li class="release" id="v0-8-113"><p class="release-version">v0.8.113</p><p class="release-text">Envio ao PrintExp por TCP sem impressão duplicada por engano: o próprio servidor recusa reenviar um trabalho já enviado (ou cujo envio parou depois de passar dados) sem a confirmação do operador, valendo para qualquer aparelho, mesmo com a tela desatualizada.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.113</a></li>
+<li class="release" id="v0-8-112"><p class="release-version">v0.8.112</p><p class="release-text">Painel mais legível e fácil de tocar no celular: nenhum texto abaixo de 12 px, botões, campos e chaves com pelo menos 44 px em telas de toque (no mouse continua compacto) e o botão 🗑 da fila diz o nome do arquivo para leitores de tela.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip#hist%C3%B3rico-recente" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.112</a></li>
+<li class="release" id="v0-8-111"><p class="release-version">v0.8.111</p><p class="release-text">Robustez do servidor HTTP, PRT gravado e lido com validação, hot-folder que se recupera sozinha, relatórios CSV tolerantes a arquivo danificado, envio TCP ao PrintExp com prazo e detecção de troca do arquivo, atualizador com conferência dupla do instalador e diagnóstico com dados pessoais mascarados.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.111.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.111</a></li>
+<li class="release" id="v0-8-110"><p class="release-version">v0.8.110</p><p class="release-text">Aviso de atualização: o AutoRIP procura versão nova ao abrir e a cada 6 horas, baixa e confere o instalador e pede no painel para atualizar.</p><a class="release-notes" href="https://github.com/Giblxv/Autorip/blob/main/docs/releases/v0.8.110.md" target="_blank" rel="noopener noreferrer">Detalhes da v0.8.110</a></li>
 <!-- @end -->
       </ol>
       <button class="more-news" type="button" aria-controls="lista-novidades" aria-expanded="false" hidden>Ver mais novidades</button>

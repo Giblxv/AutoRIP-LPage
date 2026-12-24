@@ -81,7 +81,7 @@
 
   function renderChanges(changes, count = 6) {
     return changes.slice(0, count).map((change) => [
-      `<li class="release">`,
+      `<li class="release" id="v${escapeHtml(String(change.version).replace(/\./g, '-'))}">`,
       `<p class="release-version">v${escapeHtml(change.version)}</p>`,
       `<p class="release-text">${change.html}</p>`,
       change.notesUrl ? `<a class="release-notes" href="${escapeHtml(change.notesUrl)}" target="_blank" rel="noopener noreferrer">Detalhes da v${escapeHtml(change.version)}</a>` : '',

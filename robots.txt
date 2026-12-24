@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+# Pastas do repositório que não fazem parte do site.
+Disallow: /tools/
+Disallow: /tests/
+Disallow: /docs/
 Sitemap: https://giblxv.github.io/AutoRIP-LPage/sitemap.xml

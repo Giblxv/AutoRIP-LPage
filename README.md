@@ -82,6 +82,21 @@ Os testes desse leitor (`npm test`) rodam antes de cada publicação.
 - As fontes já vêm recortadas: Bricolage só no peso 800 e Inter de 400 a 800,
   ambas com Latin-1. Se for usar outro peso, gere a fonte de novo.
 
+## Testes da página
+
+`npm run test:site` roda `tools/e2e/site-test.cjs` 5 vezes. Cada rodada confere os arquivos
+(HTML, SEO, dados estruturados, links, build, peso) e abre a página num Chromium em 6 larguras
+de tela, com e sem "reduzir movimento": rolagem lateral, animações, teclado, contraste, área de
+toque, imagens e erros no console. Precisa do Playwright (`npm i --no-save playwright@1` e
+`npx playwright install chromium`); `CHROMIUM_PATH` aponta outro Chromium. O histórico das
+rodadas de melhoria está em `docs/melhorias.md`.
+
+## Busca e compartilhamento
+
+- `index.html` tem dados estruturados do programa (versão, data, requisitos e recursos) e das
+  dúvidas. A sincronização atualiza a versão, a data e as dúvidas sozinha.
+- `sitemap.xml` lista as duas páginas e as capturas do painel.
+
 ## Comandos
 
 ```bash

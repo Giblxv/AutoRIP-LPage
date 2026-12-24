@@ -175,3 +175,23 @@ Testes: 5 de 5 passaram, 67 testes cada, sem falhas.
 15. "Voltar ao topo" também leva o foco de teclado para o topo.
 
 Testes: 5 de 5 passaram, 68 testes cada, sem falhas.
+
+## Rodada 9: busca, compartilhamento e documentação
+
+1. Dados estruturados com a lista de recursos do programa.
+2. Dados estruturados com os requisitos (Windows 10 ou 11 e o PrintExp).
+3. Prévia de compartilhamento informa o tipo da imagem.
+4. Card do X/Twitter com descrição da imagem.
+5. Página marcada como versão em português do Brasil (`hreflang`).
+6. `robots.txt` pede aos buscadores para ignorar pastas que não são do site.
+7. Cada versão nas Novidades tem endereço próprio (#v0-8-115, por exemplo).
+8. Teste de unidade cobre esse endereço.
+9. Sitemap lista as capturas do painel, do Planejar folha e do celular.
+10. Dados estruturados com a data da versão.
+11. A sincronização com o programa atualiza essa data sozinha.
+12. Etapa "Grava o PRT" leva direto para a dúvida "O AutoRIP substitui o PrintExp?".
+13. Ícone do site declara o tamanho, para os buscadores escolherem melhor.
+14. Teste de SEO confere recursos, requisitos, data e as prévias de compartilhamento.
+15. README explica os testes da página e o que a página entrega para busca.
+
+Testes: 5 de 5 passaram, 68 testes cada (o de SEO ficou mais rigoroso), sem falhas.

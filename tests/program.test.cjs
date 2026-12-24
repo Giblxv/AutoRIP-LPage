@@ -50,6 +50,7 @@ test('compara versões número a número', () => {
 
 test('a lista renderizada respeita o limite e escapa a versão', () => {
   const html = program.renderChanges(program.parseReadme(README).changes, 2);
-  assert.equal((html.match(/<li class="release">/g) || []).length, 2);
+  assert.equal((html.match(/<li class="release"/g) || []).length, 2);
+  assert.match(html, /<li class="release" id="v0-9-10">/);
   assert.match(html, /Detalhes da v0\.9\.10/);
 });

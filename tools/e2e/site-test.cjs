@@ -113,6 +113,10 @@ const staticTests = {
     const app = blocks.find((b) => b['@type'] === 'SoftwareApplication');
     const version = (html.match(/data-program="version"><!-- @program:version -->([^<]+)</) || [])[1];
     if (!app || app.softwareVersion !== version) throw new Error(`versão no JSON-LD (${app && app.softwareVersion}) diferente da página (${version})`);
+    for (const k of ['url', 'image', 'featureList', 'softwareRequirements', 'dateModified']) if (!app[k]) throw new Error(`JSON-LD do programa sem ${k}`);
+    const dt = (html.match(/<time data-program="date" datetime="([^"]+)"/) || [])[1];
+    if (dt !== app.dateModified) throw new Error(`data da versão na página (${dt}) diferente do JSON-LD (${app.dateModified})`);
+    for (const p of ['og:title', 'og:description', 'og:image', 'og:image:alt', 'og:site_name']) if (!html.includes(`property="${p}"`)) throw new Error(`sem ${p}`);
   },
   'arquivos: tudo o que as páginas e o CSS usam existe'() {
     const refs = new Set();
