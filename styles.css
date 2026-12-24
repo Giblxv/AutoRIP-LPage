@@ -730,8 +730,8 @@ h1, h2, h3, .wordmark { font-synthesis: none; }
 .replay-icon { position: relative; width: 12px; height: 14px; }
 .replay-icon::before, .replay-icon::after { content: ""; position: absolute; top: 0; width: 4px; height: 14px; border-radius: 1px; background: currentColor; }
 .replay-icon::before { left: 0; } .replay-icon::after { right: 0; }
-.replay[aria-pressed="true"] .replay-icon::before { left: 1px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
-.replay[aria-pressed="true"] .replay-icon::after { display: none; }
+.replay[data-state="pausado"] .replay-icon::before { left: 1px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+.replay[data-state="pausado"] .replay-icon::after { display: none; }
 /* Estação de limpeza no fim do trilho, onde o cabeçote descansa nas impressoras de verdade. */
 .cap-station { --w: 4em; --d: 4.4em; --h: 2.4em; left: 31.2em; top: calc(var(--gy, 5em) - 3.2em); }
 .cap-station > .t { border: .18em solid var(--k); border-radius: .3em; background: repeating-linear-gradient(90deg, #3a2a5c 0 .5em, #2b1c47 .5em 1em); }
@@ -818,4 +818,24 @@ html.lightbox-open { overflow: hidden; }
   .hero::before { animation: none; }
   .aurora i:nth-child(3) { display: none; }
   .topbar { backdrop-filter: none; background: rgba(13, 7, 26, .94); }
+}
+
+/* ---------- Rodada 8: acessibilidade ---------- */
+/* Foco dentro das capturas: o contorno fica por dentro, senão a moldura corta. */
+.zoom:focus-visible { outline-offset: -5px; border-radius: 12px; }
+main:focus, .hero:focus { outline: none; }
+abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+/* Quem pede mais contraste no sistema: texto secundário mais claro e bordas mais fortes. */
+@media (prefers-contrast: more) {
+  :root { --muted: #ece4fb; --line: #a58fc4; }
+  .faq details, .flow .step, .more-news, .menu-toggle { border-color: var(--text); }
+}
+/* Quem pede menos transparência: cabeçalho e fundos sólidos. */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar { backdrop-filter: none; background: var(--paper); }
+  .press figcaption span, .site-nav { background: var(--paper); }
+}
+@media (max-width: 900px) {
+  .footer-nav a { padding-block: 12px; }
+  .release-notes, .text-link { padding-block: 12px; }
 }

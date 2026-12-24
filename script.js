@@ -71,7 +71,12 @@
     else setDock(dockMenu.hidden);
   });
   const singleContact = dockMenu && dockMenu.querySelectorAll('a:not([hidden])').length === 1;
-  if (singleContact) { dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls'); }
+  if (singleContact) {
+    dockToggle.removeAttribute('aria-expanded'); dockToggle.removeAttribute('aria-controls');
+    // Com um contato só, o botão já abre o WhatsApp: o nome diz isso.
+    const only = dockMenu.querySelector('a:not([hidden])');
+    dockToggle.setAttribute('aria-label', `Falar com a gente no ${only.textContent.trim()} (abre em outra aba)`);
+  }
 
   /* Esconde o botão flutuante quando o topo (com os botões de compra), o contato ou o rodapé estão visíveis. */
   const dock = document.querySelector('.contact-dock');

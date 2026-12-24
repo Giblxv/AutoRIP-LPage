@@ -211,13 +211,13 @@ async function browserTests(browser, base) {
       const x2 = await page.evaluate(() => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x'));
       if (!x1 || x1 === x2) throw new Error('a animação não está andando');
       await page.click('.replay');
-      if ((await page.getAttribute('.replay', 'aria-pressed')) !== 'true') throw new Error('botão não marca pausado');
+      if (!/Continuar/.test(await page.textContent('.replay'))) throw new Error('botão não diz Continuar quando pausado');
       const p1 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
       await page.waitForTimeout(600);
       const p2 = await page.evaluate(() => document.querySelector('.press-world').style.cssText);
       if (p1 !== p2) throw new Error('continua andando depois de pausar');
       await page.click('.replay');
-      if ((await page.getAttribute('.replay', 'aria-pressed')) !== 'false') throw new Error('botão não volta para continuar');
+      if (!/Pausar/.test(await page.textContent('.replay'))) throw new Error('botão não volta a dizer Pausar');
     });
     await check(`${w}px: camadas seguem a etapa da vez`, async () => {
       for (let i = 1; i <= 5; i++) {
@@ -235,7 +235,7 @@ async function browserTests(browser, base) {
     });
     await check(`${w}px: botões e links com área de toque`, async () => {
       if (!touch) return;
-      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary')]
+      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary, .footer-nav a, .release-notes, .text-link')]
         .filter((e) => e.offsetParent !== null)
         .map((e) => [e.textContent.trim().slice(0, 30), e.offsetWidth, e.offsetHeight]) // tamanho sem o 3D da rolagem
         .filter(([, w, h]) => w < 44 || h < 44));
@@ -317,15 +317,28 @@ async function browserTests(browser, base) {
       for (let k = 0; k < 12; k++) {
         f = await page.evaluate(() => {
           const e = document.activeElement; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
-          return { tag: e.tagName, t: (e.textContent || '').trim().slice(0, 25), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, inView: r.bottom > 0 && r.top < innerHeight && r.width > 0 };
+          return { tag: e.tagName, t: (e.textContent || '').trim().slice(0, 25), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, color: (cs.outlineColor.match(/[\d.]+/g) || []).map(Number), inView: r.bottom > 0 && r.top < innerHeight && r.width > 0 };
         });
         if (f.inView) break;
         await page.waitForTimeout(100);
       }
       if (f.tag === 'BODY') continue;
       if (!f.outline) throw new Error(`foco sem contorno em ${f.tag} "${f.t}"`);
+      if (contrast(f.color, [13, 7, 26]) < 3) throw new Error(`contorno de foco com pouco contraste em ${f.tag} "${f.t}"`);
       if (!f.inView) throw new Error(`foco fora da tela em ${f.tag} "${f.t}"`);
     }
+    await ctx.close();
+  });
+  await check('espaçamento de texto maior (WCAG 1.4.12) sem cortar nada', async () => {
+    const { page, ctx } = await open('/', { w: 390, h: 844, touch: true });
+    await page.addStyleTag({ content: '*{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important}p{margin-bottom:2em!important}' });
+    await page.waitForTimeout(300);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 0) throw new Error(`a página passa ${over}px da tela com o texto espaçado`);
+    const clipped = await page.evaluate(() => [...document.querySelectorAll('h1, h2, h3, p, li, summary, .btn')].filter((e) => {
+      const cs = getComputedStyle(e); return e.offsetParent !== null && /hidden|clip/.test(cs.overflow + cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
+    }).map((e) => e.textContent.trim().slice(0, 25)));
+    if (clipped.length) throw new Error('texto cortado: ' + clipped.slice(0, 3).join(' | '));
     await ctx.close();
   });
   await check('ampliar captura abre e fecha com Esc', async () => {

@@ -155,3 +155,23 @@ Testes: 5 de 5 passaram, 66 testes cada, sem falhas.
 15. Imagens do meio e do fim da página baixam com prioridade baixa.
 
 Testes: 5 de 5 passaram, 67 testes cada, sem falhas.
+
+## Rodada 8: acessibilidade a fundo
+
+1. Novo teste: com o espaçamento de texto aumentado (critério 1.4.12 da WCAG), nada é cortado nem passa da tela.
+2. Quem pede mais contraste no sistema vê texto secundário mais claro e bordas mais fortes.
+3. Quem pede menos transparência vê cabeçalho e fundos sólidos.
+4. O contorno de foco dos botões "Ampliar" fica por dentro da moldura (antes a moldura cortava).
+5. "Ir para o conteúdo" leva o foco de verdade para o conteúdo (Safari incluso).
+6. O topo vira uma região com nome (o próprio título) para leitores de tela.
+7. Links do rodapé com 44 px de altura no celular.
+8. "Detalhes da v..." e "Ver o histórico completo" com 44 px de altura no celular.
+9. Botão de pausa diz o estado só pelo texto (antes dizia duas vezes para leitores de tela).
+10. Botão da captura ampliada diz "Fechar captura".
+11. O teste de área de toque passa a cobrir rodapé e novidades.
+12. DTF e ICC com a explicação da sigla na primeira vez que aparecem.
+13. Com um contato só, o botão flutuante diz que abre o WhatsApp em outra aba.
+14. Novo teste: o contorno de foco tem contraste de pelo menos 3:1 com o fundo.
+15. "Voltar ao topo" também leva o foco de teclado para o topo.
+
+Testes: 5 de 5 passaram, 68 testes cada, sem falhas.

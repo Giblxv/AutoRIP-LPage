@@ -76,7 +76,8 @@
   function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; if (press) press.classList.remove('is-printing'); }
   function setPaused(p) {
     paused = p;
-    toggle.setAttribute('aria-pressed', String(p));
+    // O texto do botão diz o que ele faz agora (sem aria-pressed, para não dizer duas vezes).
+    toggle.dataset.state = p ? 'pausado' : 'rodando';
     toggle.querySelector('.replay-label').textContent = p ? 'Continuar animação' : 'Pausar animação';
     if (p) stop(); else resume();
   }
