@@ -532,9 +532,15 @@ main { overflow-x: clip; }
   background: radial-gradient(circle, #35225a 0 .14em, transparent .2em) 0 0 / 1.2em 1.2em, #1a0f30;
   box-shadow: 0 0 0 .5em #120a22, 1.6em 1.6em 0 .5em rgba(5, 2, 10, .7);
 }
-/* Filme PET: translúcido, com marcas de corte. Avança (--feed) a cada passada. */
+/* Filme PET em rolo, como numa DTF têxtil: sai do rolo no fundo da mesa, passa sob o trilho
+   e avança para a frente (--feed) a cada passada do cabeçote. A janela corta o filme no rolo. */
+.roll { --w: 26em; --d: 2.6em; --h: 2.6em; left: 2em; top: -4.2em; }
+.roll > .t { border-radius: 1.3em; background: linear-gradient(180deg, #f4f8fb, #b9c9d6 70%, #8ea3b3); }
+.roll > .f, .roll > .k { background: #9fb1bf; }
+.roll > .l, .roll > .r { border-radius: 50%; background: radial-gradient(circle, #241545 0 30%, #c9d6e0 32%); }
+.feed-window { position: absolute; left: 3em; width: 24em; top: -2em; height: 38em; overflow: hidden; transform: translateZ(.12em); }
 .film {
-  position: absolute; left: 3em; right: 3em; top: -1em; height: 31em; transform: translate3d(0, var(--feed, 0em), .12em);
+  position: absolute; left: 0; right: 0; top: calc(var(--feed, 5em) + 1em); height: 31em;
   border-radius: .3em; background:
     linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .35) 42%, transparent 54%),
     rgba(226, 238, 247, .9);
@@ -550,13 +556,13 @@ main { overflow-x: clip; }
 .print-b { right: 1.5em; top: 7.5em; width: 10em; height: 10em; transform: rotate(180deg); }
 .print-c { left: 4.5em; top: 16em; width: 13em; height: 13em; }
 /* Trilho do cabeçote, atravessando a mesa. */
-.rail { --w: 38em; --d: 2.4em; --h: 3.2em; left: -4em; top: calc(var(--gy, 32em) - 2.2em); }
+.rail { --w: 38em; --d: 2.4em; --h: 3.2em; left: -4em; top: calc(var(--gy, 5em) - 2.2em); }
 .rail > .t { background: linear-gradient(90deg, var(--c), var(--m), var(--y)) 0 100% / 100% .35em no-repeat, #2b1c47; }
 .rail > .f { background: #1e1335; }
 .rail > .k { background: #1e1335; }
 .rail > .l, .rail > .r { background: #160d28; }
 /* Carro com os cabeçotes: anda no trilho (--x de 0 a 1). */
-.carriage { position: absolute; left: 0; top: calc(var(--gy, 32em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1) * 23em), 0, 0); }
+.carriage { position: absolute; left: 0; top: calc(var(--gy, 5em) - 3.8em); width: 30em; height: 0; transform-style: preserve-3d; transform: translate3d(calc(var(--x, 1) * 23em), 0, 0); }
 .head { --w: 7em; --d: 5.6em; --h: 5em; left: 0; top: 0; }
 .head > .t { border: .2em solid var(--k); border-radius: .4em; background: var(--y); }
 .head > .t b { position: absolute; inset: 1.4em 1.1em; border: .18em solid var(--k); border-radius: .3em; background: linear-gradient(90deg, var(--c) 0 20%, var(--m) 20% 40%, var(--y) 40% 60%, var(--k) 60% 80%, #fffdf7 80%); }

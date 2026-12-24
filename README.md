@@ -13,8 +13,8 @@ pelo próprio site, sem Google Fonts).
 
 `js/scene3d.js` e o fim de `styles.css` desenham duas cenas em CSS 3D, sem biblioteca:
 
-- **Topo:** o cabeçote anda no trilho e imprime a folha no filme DTF, faixa por faixa.
-  Roda uma vez ao abrir; o botão "Imprimir de novo" repete.
+- **Topo:** como numa DTF têxtil, o trilho fica parado e o filme sai do rolo e avança a
+  cada passada do cabeçote, que imprime a folha faixa por faixa. Roda uma vez ao abrir; o botão "Imprimir de novo" repete.
 - **O que acontece com cada arte:** uma arte de exemplo em camadas fica presa ao lado
   das etapas e muda conforme a etapa lida (arte, perfil ICC, retícula, branco e os
   canais do PRT).
