@@ -102,6 +102,17 @@ const staticTests = {
       if (!/name="viewport"/.test(html)) throw new Error(`${p}: sem viewport`);
     }
   },
+  'textos: canais de contato citados existem na configuração'() {
+    // Não prometer Instagram ou Facebook enquanto eles não estiverem configurados.
+    const html = read('index.html');
+    const cfg = read('js/config.js');
+    const set = (k) => new RegExp(`${k}:\\s*'https?:`).test(cfg);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<a[^>]*data-contact="(instagram|facebook)"[\s\S]*?<\/a>/g, '').replace(/<[^>]+>/g, ' ');
+    for (const k of ['instagram', 'facebook']) {
+      const name = k === 'instagram' ? 'Instagram' : 'Facebook';
+      if (!set(k) && text.includes(name)) throw new Error(`o texto cita ${name}, mas ele não está configurado`);
+    }
+  },
   'seo: dados estruturados válidos e iguais à página'() {
     const html = read('index.html');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -110,6 +121,10 @@ const staticTests = {
     const summaries = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1].trim());
     const asked = faq.mainEntity.map((q) => q.name);
     if (JSON.stringify(summaries) !== JSON.stringify(asked)) throw new Error('perguntas do FAQ diferentes entre a página e o JSON-LD');
+    // As respostas também têm de ser as mesmas (texto sem as tags).
+    const plain = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    const answers = [...html.matchAll(/<summary>[^<]+<\/summary>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]));
+    faq.mainEntity.forEach((q, i) => { if (plain(q.acceptedAnswer.text) !== answers[i]) throw new Error(`resposta do FAQ diferente do JSON-LD: ${q.name}`); });
     const app = blocks.find((b) => b['@type'] === 'SoftwareApplication');
     const version = (html.match(/data-program="version"><!-- @program:version -->([^<]+)</) || [])[1];
     if (!app || app.softwareVersion !== version) throw new Error(`versão no JSON-LD (${app && app.softwareVersion}) diferente da página (${version})`);

@@ -255,3 +255,23 @@ Testes: 5 de 5 passaram, sem falhas.
 15. Scripts `npm run check` (tudo) e `npm run test:site:1` (uma rodada rápida).
 
 Testes: 5 de 5 passaram, sem falhas; lint e testes de unidade também.
+
+## Rodada 13: textos e clareza para quem compra
+
+1. Topo: "com a fila na palma da mão" virou "e você acompanha a fila pelo celular".
+2. Resumo do topo: "Offline por padrão" virou "Funciona sem internet".
+3. Etapa "Converte a cor": "Se o perfil for inválido, o RIP para em vez de imprimir com a cor errada."
+4. Painel: "segurados" virou "em espera".
+5. Hot folder: "Se o arquivo ainda está sendo copiado, ele espera terminar."
+6. Sem internet: "Integrações só funcionam se você ligar."
+7. Lista do celular com pontuação completa.
+8. Aviso antes da primeira produção com a lista do que conferir escrita por inteiro.
+9. Correção: "Como faço para comprar?" citava Instagram e Facebook, que ainda não estão configurados. Agora cita só o WhatsApp.
+10. Mesma correção nos dados estruturados das dúvidas.
+11. Introdução das etapas não diz mais "ao lado" (no celular a arte fica em cima).
+12. Introdução das dúvidas não repete a frase do topo.
+13. Página 404 explica melhor o que aconteceu.
+14. Teste novo: as respostas das dúvidas na página e nos dados estruturados são iguais.
+15. Teste novo: o texto não cita Instagram ou Facebook enquanto eles não estiverem configurados.
+
+Testes: 5 de 5 passaram, sem falhas.
