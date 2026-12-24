@@ -344,3 +344,32 @@ Testes: 5 de 5 passaram, sem falhas. Durante a rodada, o teste sem JavaScript fa
 15. Última bateria completa: 5 rodadas seguidas.
 
 Testes: 5 de 5 passaram, sem falhas (84 testes em cada rodada, contra 54 na rodada 1).
+
+## Passada com as skills novas (unslop, copywriting e motion-design), 24 dez
+
+Diagnóstico: a página já tinha direção própria (adesivos, CMYK, a impressora 3D). O excesso estava no fundo e no movimento genérico, então foi um ajuste fino, sem mudar seções, textos principais nem a ordem.
+
+Direção:
+- Produto: RIP que pega as artes da pasta e entrega o PRT pronto para o PrintExp, para oficinas de DTF e DTF UV.
+- Caráter: direto, de oficina, colorido só onde tem tinta.
+- Mundo: filme PET, tinta CMYK e branco, bancada de impressão.
+- Momentos: a impressora do topo e as camadas de tinta. Só ali a cor é forte.
+- Assinatura: a faixa de controle de cor das folhas impressas (um bloco por tinta).
+
+O que mudou:
+1. Fundo em tons de tinta preta (neutros levemente frios) no lugar do roxo. A cor ficou só nas tintas, na imagem do topo e nas cenas 3D.
+2. Saíram as três luzes coloridas que flutuavam atrás da página e seguiam o mouse.
+3. Saiu o brilho roxo no canto da página.
+4. A imagem de fundo do topo parou de girar e crescer sozinha.
+5. Os cartões não giram mais em 3D ao rolar: o 3D ficou concentrado na impressora e nas camadas.
+6. A captura do painel não inclina mais com o mouse.
+7. A borda dos grupos de recursos não acende mais com o mouse.
+8. Saiu o anel que abria ao clicar nos botões.
+9. A linha do topo virou uma faixa de controle de cor (C, M, Y, K e branco em blocos), sem degradê.
+10. O "K" das etapas e dos recursos é cinza-tinta, não violeta.
+11. Negrito do texto corrido mais leve (600).
+12. Legendas curtas sem ponto final.
+13. `js/motion.js` ficou só com o giro leve da impressora seguindo o mouse.
+14. Cor do tema do navegador e do app atualizada para o fundo novo.
+
+Testes: 5 de 5 passaram, sem falhas.
