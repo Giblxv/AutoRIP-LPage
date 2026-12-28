@@ -57,6 +57,19 @@
     "author": { "@type": "Person", "name": "Gabriel Araújo Da Silva" }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "Três artes virando PRT no AutoRIP",
+    "description": "Gravação do painel: três artes caem na pasta de entrada, passam pelo RIP e aparecem na fila de impressão.",
+    "thumbnailUrl": "https://giblxv.github.io/AutoRIP-LPage/images/painel-desktop.webp",
+    "contentUrl": "https://giblxv.github.io/AutoRIP-LPage/images/demonstracao.mp4",
+    "uploadDate": "2026-12-28T12:00:00-03:00",
+    "duration": "PT20S",
+    "inLanguage": "pt-BR"
+  }
+  </script>
   <script type="application/ld+json" id="faq-dados">
   {
     "@context": "https://schema.org",
@@ -67,7 +80,7 @@
         "name": "Funciona com a minha impressora?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
+          "text": "O AutoRIP gera PRT para impressoras que usam o PrintExp. O padrão é 12 canais a 720 × 2400 dpi, e canais, resolução e perfil ICC são configuráveis. Conte qual é o seu equipamento pelo WhatsApp e fazemos a prova juntos."
         }
       },
       {
@@ -136,6 +149,14 @@
       },
       {
         "@type": "Question",
+        "name": "É difícil começar a usar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "São seis passos: instalar, criar a conta, dizer se é DTF ou DTF UV, mandar uma arte, fazer uma prova e ligar o celular. Estão todos nos primeiros passos, com o que fazer se algo sair diferente. A instalação e o perfil da impressora são combinados na compra."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Preciso de internet para usar?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -147,7 +168,7 @@
         "name": "O RIP roda no celular?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular abre o painel no navegador, pela rede da oficina, para acompanhar e controlar a fila. Também existe um app Android em fase de teste."
+          "text": "Não. O processamento acontece no computador com Windows 10 ou 11. O celular abre o painel no navegador, pela rede da oficina, para acompanhar e controlar a fila. Também existe um app Android em fase de teste."
         }
       },
       {
@@ -223,7 +244,7 @@
           <a class="btn btn-y" data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229?text=Ol%C3%A1!%20Quero%20comprar%20o%20AutoRIP.%20Minha%20impressora%20%C3%A9%3A%20" target="_blank" rel="noopener noreferrer"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Comprar pelo WhatsApp</a>
           <a class="btn btn-ghost" data-contact="whatsapp" data-message="demo" href="https://wa.me/5511953336229?text=Ol%C3%A1!%20Quero%20ver%20uma%20demonstra%C3%A7%C3%A3o%20do%20AutoRIP%20na%20minha%20opera%C3%A7%C3%A3o%20DTF%2FDTF%20UV." target="_blank" rel="noopener noreferrer">Pedir uma demonstração</a>
         </div>
-        <p class="hero-note">Quem responde no WhatsApp é quem faz o AutoRIP. <a href="#requisitos">Veja se serve para a sua oficina</a></p>
+        <p class="hero-note"><a href="#demonstracao">Veja funcionando em 20 segundos</a> ou <a href="#requisitos">confira se serve para a sua oficina</a>. Quem responde no WhatsApp é quem faz o AutoRIP.</p>
         <ul class="hero-facts" role="list" aria-label="Em resumo">
           <li><strong>DTF e DTF UV</strong> <span>com verniz</span></li>
           <li><strong>Funciona</strong> <span>sem internet</span></li>
@@ -302,11 +323,12 @@
         <h2 id="painel-titulo">Tudo isso numa tela só</h2>
         <p>O painel mostra a pasta que está sendo vigiada, a fila com o andamento de cada arte e quem enviou. É dele que você pausa, passa um trabalho na frente e libera os que estavam em espera.</p>
       </div>
-      <figure class="panel-shot">
+      <figure class="panel-shot" id="demonstracao">
         <div class="sticker sticker-tilt">
           <a class="zoom" href="images/painel-desktop.webp" aria-label="Ampliar a captura do painel no computador"><img src="images/painel-desktop.webp" srcset="images/painel-desktop-720.webp 720w, images/painel-desktop.webp 1440w" sizes="(max-width: 900px) 92vw, 680px" width="1440" height="900" loading="lazy" fetchpriority="low" decoding="async" alt="Painel do AutoRIP no Windows: modo automático ligado e a fila de RIP com uma camiseta em processamento a 64%" /><span class="zoom-hint" aria-hidden="true">Ampliar</span></a>
         </div>
         <figcaption>Painel real do AutoRIP, com artes de exemplo</figcaption>
+        <a class="btn btn-c demo-open" href="images/demonstracao.mp4" data-demo>▶ Ver três artes virando PRT (20 s)</a>
       </figure>
     </section>
 
@@ -413,7 +435,7 @@
     <section class="news" id="novidades" aria-labelledby="novidades-titulo">
       <div class="section-head">
         <h2 id="novidades-titulo">Novidades do programa</h2>
-        <p>O que mudou em cada versão já lançada. Quando sai uma nova, ela aparece aqui sozinha.</p>
+        <p>O que mudou de uma versão para outra. Quando sai uma nova, ela aparece aqui sozinha.</p>
         <p class="news-status" data-program="status" aria-live="polite"></p>
       </div>
       <ol class="releases" role="list" id="lista-novidades" data-program="changes">
@@ -466,8 +488,8 @@
       <h2 id="compra-titulo">Como é a compra</h2>
       <ol class="buy-list">
         <li><h3>Conte qual é a sua impressora</h3><p>Mande marca e modelo no WhatsApp. O AutoRIP serve para impressoras que usam o PrintExp.</p></li>
-        <li><h3>Veja funcionando</h3><p>Peça uma demonstração e tire as dúvidas com quem faz o programa.</p></li>
-        <li><h3>Instalamos com você</h3><p>A instalação e a configuração do perfil da impressora são combinadas na compra.</p></li>
+        <li><h3>Veja funcionando</h3><p>Comece pela <a href="#demonstracao">gravação de 20 segundos</a>. Depois peça uma demonstração e tire as dúvidas com quem faz o programa.</p></li>
+        <li><h3>Instalamos com você</h3><p>A instalação e a configuração do perfil da impressora são combinadas na compra. Veja os <a href="guia.html">primeiros passos</a>.</p></li>
         <li><h3>Faça uma prova barata</h3><p>Imprima em material barato e confira tamanho, cor, branco e espelho. A gente ajuda.</p></li>
         <li><h3>Mudou de ideia?</h3><p>Você tem 7 dias para desistir, e o dinheiro volta em até 7 dias úteis. <a href="reembolso.html">Ver como pedir</a>.</p></li>
       </ol>
@@ -519,6 +541,10 @@
           <p>Você tem 7 dias para desistir, sem explicar o motivo, e o dinheiro volta em até 7 dias úteis. Veja <a href="reembolso.html">como pedir</a>.</p>
         </details>
         <h3 class="faq-group">No dia a dia</h3>
+        <details id="duvida-comecar">
+          <summary>É difícil começar a usar?</summary>
+          <p>São seis passos: instalar, criar a conta, dizer se é DTF ou DTF UV, mandar uma arte, fazer uma prova e ligar o celular. Estão todos nos <a href="guia.html">primeiros passos</a>, com o que fazer se algo sair diferente. A instalação e o perfil da impressora são combinados na compra.</p>
+        </details>
         <details id="duvida-internet">
           <summary>Preciso de internet para usar?</summary>
           <p>Não. O modo offline vem ligado: RIP, geração do PRT e fila funcionam sem rede. Ela só é usada se você desligar o modo offline, para integrações como Trello, Notion e Jira, para o assistente de IA e para procurar atualizações.</p>
@@ -577,6 +603,7 @@
       <a href="#requisitos">Requisitos</a>
       <a href="#compra">Como comprar</a>
       <a href="#duvidas">Dúvidas</a>
+      <a href="guia.html">Primeiros passos</a>
       <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229?text=Ol%C3%A1!%20Quero%20comprar%20o%20AutoRIP.%20Minha%20impressora%20%C3%A9%3A%20" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="privacidade.html">Privacidade</a>
       <a href="termos.html">Termos de uso</a>

@@ -34,6 +34,10 @@ async function github(url, kind) {
 
 async function latestRelease() {
   const source = releaseArg ? JSON.parse(fs.readFileSync(path.resolve(releaseArg), 'utf8')) : await github(program.RELEASE_URL, 'json');
+  if (program.WITHDRAWN.has(String(source?.tag_name || '').replace(/^v/, ''))) {
+    console.log(`O último lançamento no GitHub (${source.tag_name}) foi retirado: a página continua com a versão que já mostra.`);
+    process.exit(0);
+  }
   const release = program.parseRelease(source);
   if (!release) throw new Error('O último lançamento do AutoRIP no GitHub não tem versão e data válidas.');
   return release;

@@ -33,7 +33,7 @@ function loadPlaywright() {
 
 /* ---------------- utilidades ---------------- */
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const pages = ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html'];
+const pages = ['index.html', 'guia.html', 'privacidade.html', 'termos.html', 'reembolso.html'];
 function lum(rgb) {
   const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
@@ -146,7 +146,7 @@ const staticTests = {
   },
   'build: dist/ sai completo'() {
     execFileSync(process.execPath, [path.join(root, 'build.js')], { stdio: 'pipe' });
-    for (const f of ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html', 'styles.css', 'script.js', 'js/scene3d.js', 'data/program.json', 'robots.txt', 'sitemap.xml']) {
+    for (const f of ['index.html', 'guia.html', 'images/demonstracao.mp4', 'privacidade.html', 'termos.html', 'reembolso.html', 'styles.css', 'script.js', 'js/scene3d.js', 'data/program.json', 'robots.txt', 'sitemap.xml']) {
       if (!fs.existsSync(path.join(root, 'dist', f))) throw new Error(`dist sem ${f}`);
     }
     fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
@@ -201,7 +201,7 @@ const staticTests = {
   },
   'html: as três páginas com o mesmo cabeçalho básico'() {
     const base = ['<meta charset="UTF-8"', 'viewport-fit=cover', 'name="theme-color"', 'name="color-scheme"', 'name="format-detection"', 'rel="icon"', '<html lang="pt-BR"'];
-    for (const f of ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html', '404.html']) {
+    for (const f of ['index.html', 'guia.html', 'privacidade.html', 'termos.html', 'reembolso.html', '404.html']) {
       const h = read(f);
       for (const b of base) if (!h.includes(b)) throw new Error(`${f} sem ${b}`);
     }
@@ -555,7 +555,22 @@ async function browserTests(browser, base) {
     if (!/Pausar/.test(await page.textContent('.replay'))) throw new Error('continuou pausada depois de pedir para continuar');
     await ctx.close();
   });
-  for (const legal of ['/termos.html', '/reembolso.html']) await check(`${legal}: abre sem erros`, async () => {
+  await check('demonstração: o vídeo só baixa no clique e a captura volta se ele falhar', async () => {
+    const { page, ctx, errors } = await open('/', { w: 390, h: 844, touch: true });
+    let asked = 0;
+    await page.route('**/demonstracao.mp4', (route) => { asked += 1; return route.abort(); });
+    const button = page.locator('[data-demo]');
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    if (asked) throw new Error('baixou o vídeo sem ninguém pedir');
+    if (!(await page.evaluate(() => document.createElement('video').canPlayType('video/mp4')))) { await ctx.close(); return; }
+    await button.click();
+    await page.waitForFunction(() => /não abriu/.test(document.querySelector('[data-demo]').textContent) && document.querySelector('.panel-shot .zoom'));
+    if (!asked) throw new Error('não tentou baixar o vídeo');
+    if (errors.filter((text) => !/ERR_FAILED/.test(text)).length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  for (const legal of ['/guia.html', '/termos.html', '/reembolso.html']) await check(`${legal}: abre sem erros`, async () => {
     const { page, ctx, errors } = await open(legal, { w: 390, h: 844, touch: true });
     if (!(await page.isVisible('h1'))) throw new Error('sem título');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

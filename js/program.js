@@ -11,11 +11,15 @@
   const RELEASE_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
   const readmeUrl = (tag) => `https://raw.githubusercontent.com/${REPO}/${tag}/README.md`;
 
+  /* Versões lançadas com defeito e retiradas: a página nunca oferece nem conta como novidade. */
+  const WITHDRAWN = new Set(['0.8.116']);
+
   /* Resposta do GitHub → { version, tag, date } ou null se não for uma versão publicada do programa. */
   function parseRelease(release) {
     const tag = release && typeof release.tag_name === 'string' ? release.tag_name : '';
     const date = release && typeof release.published_at === 'string' ? release.published_at : '';
     if (!/^v\d+\.\d+\.\d+$/.test(tag) || release.draft || release.prerelease || Number.isNaN(Date.parse(date))) return null;
+    if (WITHDRAWN.has(tag.slice(1))) return null;
     return { version: tag.slice(1), tag, date };
   }
 
@@ -48,6 +52,7 @@
   /* O que cada versão muda para quem usa, em uma frase. O README é escrito para quem desenvolve;
      versão sem frase aqui mostra o título da nota dela (o trecho antes dos dois-pontos). */
   const FOR_BUYERS = {
+    '0.8.117': 'Contas mais seguras, com senha opcional no próprio computador, e o campo de senha não se apaga mais sozinho.',
     '0.8.115': 'Painel mais claro, com a observação do pedido em destaque e busca que ignora acentos.',
     '0.8.114': 'Arte corrompida ou cortada agora mostra o que fazer, em português.',
     '0.8.113': 'O programa não reenvia ao PrintExp um trabalho que já foi, sem você confirmar.',
@@ -114,6 +119,7 @@
         const notes = body.match(/\[Notas[^\]]*\]\(([^)]+)\)\.?\s*$/);
         const notesUrl = notes ? absoluteUrl(notes[1]) : null;
         if (notes) body = body.slice(0, notes.index).trim();
+        if (WITHDRAWN.has(match[1])) continue;
         const lead = firstSentence(body);
         changes.push({ version: match[1], short: FOR_BUYERS[match[1]] || headline(lead), html: inline(lead), text: plain(body), notesUrl: notesUrl || HISTORY_URL });
       }
@@ -133,5 +139,5 @@
     ].join('')).join('\n');
   }
 
-  return { REPO, RELEASE_URL, readmeUrl, parseRelease, parseReadme, renderChanges, compareVersions, escapeHtml, longDate, isoDay };
+  return { REPO, RELEASE_URL, WITHDRAWN, readmeUrl, parseRelease, parseReadme, renderChanges, compareVersions, escapeHtml, longDate, isoDay };
 }));

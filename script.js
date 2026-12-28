@@ -247,6 +247,30 @@
   matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches && nav?.classList.contains('open')) setMenu(false); });
 
   /* Capturas: abrem em tamanho real numa janela por cima da página. */
+  /* Demonstração: o vídeo só baixa quando a pessoa pede e entra no lugar da captura do painel. */
+  const demo = document.querySelector('[data-demo]');
+  if (demo && document.createElement('video').canPlayType('video/mp4')) {
+    demo.setAttribute('role', 'button');
+    demo.addEventListener('keydown', (event) => { if (event.key === ' ') { event.preventDefault(); demo.click(); } });
+    demo.addEventListener('click', (event) => {
+      event.preventDefault();
+      const still = demo.closest('figure').querySelector('.zoom');
+      const video = document.createElement('video');
+      Object.assign(video, { controls: true, muted: true, playsInline: true, src: demo.href, poster: still.querySelector('img').currentSrc });
+      video.width = 1280; video.height = 800;
+      video.setAttribute('aria-label', 'Gravação do painel do AutoRIP, sem som: três artes caem na pasta de entrada, passam pelo RIP uma a uma e aparecem prontas na fila de impressão.');
+      // Sem o vídeo (rede caiu, arquivo sumiu), a captura volta e o link abre o arquivo direto.
+      video.addEventListener('error', () => { video.replaceWith(still); demo.hidden = false; demo.textContent = 'O vídeo não abriu. Tentar de novo'; });
+      still.parentElement.classList.remove('sticker-tilt');
+      still.replaceWith(video);
+      demo.hidden = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(() => {});
+    });
+    // O atalho do topo já chega com a gravação tocando.
+    document.querySelectorAll('a[href="#demonstracao"]').forEach((link) => link.addEventListener('click', () => { if (!demo.hidden) demo.click(); }));
+  }
+
   const lightbox = document.querySelector('.lightbox');
   if (lightbox && typeof lightbox.showModal === 'function') {
     const big = lightbox.querySelector('img');

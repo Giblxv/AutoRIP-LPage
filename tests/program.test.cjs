@@ -74,8 +74,14 @@ test('cada versão vira uma frase curta, sem a lista técnica depois dos dois-po
 });
 
 test('só aceita lançamento publicado do programa', () => {
-  const good = { tag_name: 'v0.8.116', published_at: '2026-12-29T02:30:00Z', draft: false, prerelease: false };
-  assert.deepEqual(program.parseRelease(good), { version: '0.8.116', tag: 'v0.8.116', date: good.published_at });
+  const good = { tag_name: 'v0.8.117', published_at: '2026-12-29T02:30:00Z', draft: false, prerelease: false };
+  assert.deepEqual(program.parseRelease(good), { version: '0.8.117', tag: 'v0.8.117', date: good.published_at });
+
+test('versão retirada não vira a versão da página nem novidade', () => {
+  assert.equal(program.parseRelease({ tag_name: 'v0.8.116', published_at: '2026-12-28T14:19:25Z', draft: false, prerelease: false }), null);
+  const readme = '# AutoRIP 0.8.117\n\n## Histórico recente\n\n- **0.8.117:** Corrige a anterior.\n- **0.8.116:** Contas.\n- **0.8.112:** Painel.\n';
+  assert.deepEqual(program.parseReadme(readme).changes.map((change) => change.version), ['0.8.117', '0.8.112']);
+});
   assert.equal(program.isoDay(good.published_at), '2026-12-28'); // dia em São Paulo, não em Londres
   assert.equal(program.longDate(good.published_at), '28 de dezembro de 2026');
   for (const bad of [null, 'x', {}, { ...good, draft: true }, { ...good, prerelease: true }, { ...good, tag_name: 'mobile-v0.2.2' },
