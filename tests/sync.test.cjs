@@ -46,3 +46,10 @@ test('resposta inválida do GitHub não muda a página', () => {
   assert.equal(status, 1);
   assert.equal(after, before);
 });
+
+test('as capturas são de uma versão que já foi lançada', () => {
+  const read = (file) => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', file), 'utf8'));
+  const { compareVersions } = require('../js/program.js');
+  const shot = read('images/capturas.json').version, released = read('data/program.json').version;
+  assert.ok(compareVersions(shot, released) <= 0, `capturas da ${shot}, mas a página anuncia a ${released}`);
+});

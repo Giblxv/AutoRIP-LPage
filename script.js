@@ -58,6 +58,99 @@
     });
   }
 
+  /* Mandar a página: abre o menu do aparelho; no computador, copia o endereço. */
+  const share = document.querySelector('[data-share]');
+  if (share && (navigator.share || navigator.clipboard)) {
+    const label = share.textContent;
+    const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      try {
+        if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+        await navigator.clipboard.writeText(url);
+        share.textContent = 'Endereço copiado';
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        share.textContent = url;
+      }
+      setTimeout(() => { share.textContent = label; }, 4000);
+    });
+  }
+
+  /* Conta de filme: refaz a cada tecla, sem enviar nada. */
+  const filmForm = document.querySelector('.film-form');
+  const filmTools = window.AutoRIPFilm;
+  if (filmForm && filmTools) {
+    const answer = document.querySelector('.film-answer');
+    const strip = document.querySelector('.film-strip');
+    const send = document.querySelector('.film-send');
+    const text = (value, digits) => value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const money = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const measure = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    const names = { film: 'a largura do filme', width: 'a largura da arte', height: 'a altura da arte', copies: 'a quantidade' };
+    const drawStrip = (plan, film) => {
+      // Mostra no máximo 6 fileiras: o desenho explica o encaixe, não o rolo inteiro.
+      const rows = Math.min(plan.rows, 6);
+      const gap = filmTools.GAP;
+      const tall = 2 * gap + rows * plan.height + (rows - 1) * gap;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      // O filme corre na horizontal, como sai do rolo.
+      svg.setAttribute('viewBox', `0 0 ${tall} ${film}`);
+      const add = (y, x, h, w, name) => {
+        const rect = document.createElementNS(svg.namespaceURI, 'rect');
+        Object.entries({ x, y, width: w, height: h, class: name }).forEach(([key, value]) => rect.setAttribute(key, value));
+        svg.append(rect);
+      };
+      add(0, 0, film, tall, 'film-base');
+      for (let i = 0; i < Math.min(plan.copies, rows * plan.across); i += 1) {
+        add(gap + (i % plan.across) * (plan.width + gap), gap + Math.floor(i / plan.across) * (plan.height + gap), plan.width, plan.height, 'film-art');
+      }
+      strip.replaceChildren(svg);
+      if (plan.rows > rows) {
+        const more = document.createElement('p');
+        more.textContent = `Desenho com as primeiras ${rows} de ${plan.rows} fileiras.`;
+        strip.append(more);
+      }
+    };
+    const update = () => {
+      const value = Object.fromEntries(['film', 'width', 'height', 'copies', 'price'].map((key) => [key, filmTools.number(filmForm.elements[key].value)]));
+      const priceText = filmForm.elements.price.value.trim();
+      const bad = Object.keys(names).find((key) => !(value[key] > 0) || (key === 'copies' && value[key] !== Math.floor(value[key])));
+      Object.keys(names).forEach((key) => filmForm.elements[key].toggleAttribute('aria-invalid', key === bad));
+      filmForm.elements.price.toggleAttribute('aria-invalid', Boolean(priceText) && !(value.price > 0));
+      const plan = bad ? null : filmTools.plan({ ...value, price: value.price || 0 });
+      send.hidden = !plan;
+      if (!plan) {
+        strip.replaceChildren();
+        answer.textContent = bad ? `Confira ${names[bad]}: use só números, como 12,5.` : 'Essa arte é mais larga do que o filme, mesmo girada.';
+        return;
+      }
+      drawStrip(plan, value.film);
+      const side = `${plan.across} ${plan.across === 1 ? 'por fileira' : 'lado a lado'}${plan.rotated ? ', com a arte girada' : ''}`;
+      const total = plan.cm >= 100 ? `${text(plan.cm / 100, 2)} m` : `${text(plan.cm, 1)} cm`;
+      const parts = [`${plan.copies} ${plan.copies === 1 ? 'cópia gasta' : 'cópias gastam'} ${total} de filme: ${side}.`];
+      if (plan.perMeter > 0) parts.push(`Em cada metro ${plan.perMeter === 1 ? 'cabe 1' : `cabem ${plan.perMeter}`}.`);
+      if (plan.cost > 0) parts.push(`Só de filme são ${money(plan.cost)}, ou ${money(plan.each)} por cópia.`);
+      answer.textContent = parts.join(' ');
+      const message = `Olá! Quero saber mais sobre o AutoRIP. Tenho uma arte de ${measure(value.width)} × ${measure(value.height)} cm e preciso de ${plan.copies} ${plan.copies === 1 ? 'cópia' : 'cópias'} num filme de ${measure(value.film)} cm. A conta da página deu ${total}.`;
+      const number = String(site.whatsapp || '').replace(/\D/g, '');
+      send.hidden = !number;
+      send.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+    };
+    document.getElementById('filme').hidden = false;
+    filmForm.addEventListener('input', update);
+    filmForm.addEventListener('submit', (event) => event.preventDefault());
+    // A primeira conta espera a seção chegar perto da tela, para não pesar na abertura da página.
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near.disconnect();
+        update();
+      }, { rootMargin: '800px' });
+      near.observe(filmForm);
+    } else update();
+  }
+
   /* Menu do topo no celular. */
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.getElementById('site-nav');

@@ -11,6 +11,9 @@ window.AUTORIP_SITE = {
   messages: {
     buy: 'Olá! Quero comprar o AutoRIP. Minha impressora é: ',
     demo: 'Olá! Quero ver uma demonstração do AutoRIP na minha operação DTF/DTF UV.',
+    question: 'Olá! Tenho uma dúvida sobre o AutoRIP: ',
+    price: 'Olá! Quero saber o preço do AutoRIP. Minha impressora é: ',
+    proof: 'Olá! Quero fazer uma prova do AutoRIP na minha impressora. Ela é: ',
   },
   // De onde a página lê versão e novidades do programa ao abrir.
   liveUpdates: true,

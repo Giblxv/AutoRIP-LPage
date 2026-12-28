@@ -414,3 +414,34 @@ Testes: 5 de 5 passaram, sem falhas.
 
 Testes: lint e 13 testes de unidade; bateria no navegador; 20 promessas da página conferidas no código da
 versão lançada; ensaio da publicação com a v0.8.112; e axe-core sem problemas em 5 páginas e 2 larguras.
+
+## Ciclo 2 (28/12/2026)
+
+17 melhorias que valem a pena, na branch `claude/melhorias-continuas`. Não completei 25 só para fechar o número.
+
+1. Conta "Quanto filme esse pedido gasta?": tamanho da arte, quantidade e largura do filme.
+2. A conta escolhe a posição que gasta menos e diz quando compensa girar a arte.
+3. Desenho do filme com as cópias encaixadas.
+4. Custo do filme, total e por cópia, quando a pessoa informa o preço do metro.
+5. Botão para mandar a conta pronta no WhatsApp: o Gabriel já recebe o tamanho e a quantidade.
+6. Seção "Como é a compra", em 5 passos, só com o que já está nos termos e no reembolso.
+7. Botão "Perguntar o preço", com a mensagem pronta.
+8. Dúvida nova: "Quanto custa?".
+9. O botão das dúvidas mandava "quero ver uma demonstração"; agora manda "tenho uma dúvida".
+10. O link do teste de impressão manda "quero fazer uma prova", com espaço para a impressora.
+11. Dúvidas em dois grupos: antes de comprar e no dia a dia. Saiu a que repetia os requisitos.
+12. Link no topo para "Veja se serve para a sua oficina".
+13. Botão para mandar a página para alguém (menu do celular, ou copia o endereço).
+14. Capturas refeitas na 0.8.112: as antigas mostravam a 0.8.115, que não foi lançada.
+15. Teste que impede publicar captura de versão ainda não lançada.
+16. "Como comprar" no rodapé.
+17. A bateria no navegador testa três larguras ao mesmo tempo, com a mesma cobertura.
+
+### Os 5 testes
+1. 250 pedidos sorteados: a conta da página contra o Planejar folha do programa.
+2. As mensagens do WhatsApp, com e sem JavaScript, e nada saindo da página antes do clique.
+3. Acessibilidade em 5 páginas e 2 larguras: nenhum problema.
+4. Velocidade no celular com 4G lento: continua em cerca de 1,1 s, 254 KB.
+5. Ensaio completo da publicação com a versão lançada.
+
+Os testes acharam três coisas, já corrigidas: o botão da conta aparecia quando a conta não fechava, a conta pesava na abertura da página, e o próprio Planejar folha do programa perdia um encaixe óbvio (virou a primeira melhoria do ciclo 3 do Autorip).

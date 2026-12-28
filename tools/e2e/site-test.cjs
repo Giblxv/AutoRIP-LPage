@@ -189,7 +189,7 @@ const staticTests = {
   },
   'peso: página leve para celular'() {
     const size = (f) => fs.statSync(path.join(root, f)).size;
-    const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
+    const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/film.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
     if (code > 200 * 1024) throw new Error(`HTML, CSS e JS somam ${Math.round(code / 1024)} KB (limite 200 KB)`);
     const imgs = fs.readdirSync(path.join(root, 'images')).filter((f) => /\.(webp|avif|png|jpg)$/.test(f)).reduce((s, f) => s + size('images/' + f), 0);
     if (imgs > 1.5 * 1024 * 1024) throw new Error(`imagens somam ${Math.round(imgs / 1024)} KB (limite 1,5 MB)`);
@@ -237,7 +237,9 @@ async function browserTests(browser, base) {
     return { page, ctx, errors };
   };
 
-  for (const [w, h] of VIEWPORTS) {
+  /* As larguras rodam lado a lado, três por vez: mesma cobertura em bem menos tempo. */
+  const widths = [...VIEWPORTS];
+  const eachWidth = async (w, h) => {
     const touch = w < 800;
     const { page, ctx, errors } = await open('/', { w, h, touch });
     await check(`${w}px: sem rolagem lateral`, async () => {
@@ -354,7 +356,8 @@ async function browserTests(browser, base) {
     }
     await check(`${w}px: sem erros na página`, async () => { if (errors.length) throw new Error(errors.slice(0, 3).join(' | ')); });
     await ctx.close();
-  }
+  };
+  await Promise.all(Array.from({ length: 3 }, async () => { while (widths.length) await eachWidth(...widths.shift()); }));
 
   // Reduzir movimento: folha já impressa, sem botão de pausa e sem animação.
   await check('reduzir movimento: cena parada e impressa', async () => {
@@ -463,6 +466,28 @@ async function browserTests(browser, base) {
     const before = await page.textContent('[data-program="version"]');
     await page.waitForTimeout(1800);
     if (await page.textContent('[data-program="version"]') !== before) throw new Error('anunciou versão que não foi lançada');
+    await ctx.close();
+  });
+  for (const w of [390, 1440]) await check(`${w}px: conta de filme responde a cada mudança`, async () => {
+    const { page, ctx, errors } = await open('/', { w, h: 844, touch: w < 800 });
+    const answer = () => page.textContent('.film-answer');
+    const expect = async (part) => { const text = (await answer()).replace(/\u00a0/g, ' '); if (!text.includes(part)) throw new Error(`esperava "${part}" em "${text}"`); };
+    await page.locator('#filme').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.film-answer').textContent);
+    await expect('10 cópias gastam 1,76 m de filme: 2 lado a lado.');
+    await page.fill('#film-price', '12,50');
+    await expect('Só de filme são R$ 22,03, ou R$ 2,20 por cópia.');
+    await page.fill('#film-width', '40'); await page.fill('#film-height', '10,5'); await page.fill('#film-copies', '5');
+    await expect('5 cópias gastam 40,4 cm de filme: 5 lado a lado, com a arte girada.');
+    if (await page.locator('.film-art').count() !== 5) throw new Error('desenho com outra quantidade');
+    const text = new URL(await page.getAttribute('.film-send', 'href')).searchParams.get('text');
+    if (!text.includes('40 × 10,5 cm e preciso de 5 cópias')) throw new Error('mensagem: ' + text);
+    await page.fill('#film-width', '70'); await page.fill('#film-height', '90');
+    await expect('mais larga do que o filme');
+    if (await page.isVisible('.film-send')) throw new Error('oferece mandar uma conta que não fecha');
+    for (const bad of ['', 'abc', '-3', '0']) { await page.fill('#film-width', bad); await expect('Confira a largura da arte'); }
+    await page.fill('#film-width', '5'); await page.fill('#film-copies', '2,5'); await expect('Confira a quantidade');
+    if (errors.length) throw new Error(errors[0]);
     await ctx.close();
   });
   for (const w of [390, 1440]) await check(`${w}px: pedido monta a mensagem do WhatsApp e o número é copiado`, async () => {
