@@ -29,6 +29,35 @@
     if (handle && label.dataset.contactLabel === 'instagram') label.textContent = `@${handle}`;
   });
 
+  /* Pedido: monta a mensagem do WhatsApp no próprio aparelho, sem enviar nada pela página. */
+  const ask = document.querySelector('.ask');
+  if (ask && contactUrl('whatsapp')) {
+    ask.hidden = false;
+    ask.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = (name) => String(ask.elements[name].value || '').trim();
+      const lines = [
+        'Olá! Quero saber mais sobre o AutoRIP.',
+        value('printer') && `Impressora: ${value('printer')}`,
+        `Imprimo: ${value('kind')}`,
+        value('volume') && `Volume: ${value('volume')} por dia`,
+      ].filter(Boolean);
+      window.open(`${contactUrl('whatsapp').split('?')[0]}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+  }
+
+  /* Copiar o número: para quem está no computador e vai chamar pelo celular. */
+  const copyNumber = document.querySelector('[data-copy-number]');
+  if (copyNumber && navigator.clipboard && site.whatsapp) {
+    copyNumber.hidden = false;
+    copyNumber.addEventListener('click', async () => {
+      const number = `+${site.whatsapp}`;
+      try { await navigator.clipboard.writeText(number); copyNumber.textContent = 'Número copiado'; }
+      catch { copyNumber.textContent = number; }
+      setTimeout(() => { copyNumber.textContent = 'Copiar o número'; }, 4000);
+    });
+  }
+
   /* Menu do topo no celular. */
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.getElementById('site-nav');
@@ -189,15 +218,16 @@
   narrow.addEventListener?.('change', setupNews);
   setupNews();
 
-  /* Novidades: a página já sai com a versão do último build; aqui conferimos o
-     repositório do programa e trocamos o conteúdo se houver versão mais nova. */
+  /* Novidades: a página já sai com a versão do último build; aqui conferimos se foi
+     lançada uma mais nova e, só nesse caso, lemos as notas dela e trocamos o conteúdo. */
   const program = window.AutoRIPProgram;
   const list = document.querySelector('[data-program="changes"]');
   const status = document.querySelector('[data-program="status"]');
   const currentVersion = () => document.querySelector('[data-program="version"]')?.textContent.trim() || '0';
 
-  function applyVersion(version, changes) {
-    document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = version; });
+  function applyVersion(release, changes) {
+    document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = release.version; });
+    document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = program.longDate(release.date); el.setAttribute('datetime', program.isoDay(release.date)); });
     if (list && changes.length) list.innerHTML = program.renderChanges(changes, 6);
     setupNews();
   }
@@ -207,7 +237,7 @@
     // Roda uma vez só, mesmo que dois avisos de "página pronta" cheguem.
     if (refreshed) return;
     refreshed = true;
-    // Economia de dados ligada: fica a lista do último build, sem baixar o README.
+    // Economia de dados ligada: fica a lista do último build, sem consultar o GitHub.
     if (navigator.connection?.saveData) return;
     // Navegador muito antigo, sem fetch: fica o conteúdo do build.
     if (!('fetch' in window)) return;
@@ -216,19 +246,22 @@
       // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.
       const controller = 'AbortController' in window ? new AbortController() : null;
       const timer = controller && setTimeout(() => controller.abort(), 8000);
-      const response = await fetch(program.README_URL, { cache: 'no-cache', signal: controller?.signal });
+      const read = async (url, kind) => {
+        const response = await fetch(url, { cache: 'no-cache', signal: controller?.signal });
+        return response.ok ? response[kind]() : null;
+      };
+      const release = program.parseRelease(await read(program.RELEASE_URL, 'json'));
+      if (!release || program.compareVersions(release.version, currentVersion()) <= 0) { clearTimeout(timer); return; }
+      const text = await read(program.readmeUrl(release.tag), 'text');
       clearTimeout(timer);
-      if (!response.ok) return;
-      const text = await response.text();
+      if (!text) return;
       // Resposta estranha (página de erro, arquivo gigante): ignora e fica o conteúdo do build.
       if (text.length > 1_000_000 || /^\s*</.test(text)) return;
       const parsed = program.parseReadme(text);
-      if (!/^\d+\.\d+\.\d+$/.test(parsed.version || '') || !parsed.changes.length) return;
-      if (program.compareVersions(parsed.version, currentVersion()) > 0) {
-        applyVersion(parsed.version, parsed.changes);
-        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; el.removeAttribute('datetime'); });
-        if (status) status.textContent = `Versão ${parsed.version} acabou de sair e já está na lista.`;
-      }
+      const changes = parsed.changes.filter((change) => program.compareVersions(change.version, release.version) <= 0);
+      if (parsed.version !== release.version || !changes.length) return;
+      applyVersion(release, changes);
+      if (status) status.textContent = `A versão ${release.version} acabou de sair e já está na lista.`;
     } catch {
       /* Sem rede: fica valendo o conteúdo do último build. */
     }

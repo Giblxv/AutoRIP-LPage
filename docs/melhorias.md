@@ -385,3 +385,32 @@ Testes: 5 de 5 passaram, sem falhas.
 6. Testes novos: as duas páginas abrem sem erro e sem rolagem lateral no celular.
 
 Testes: 5 de 5 passaram, sem falhas.
+
+## Ciclo de 28 dez: só o que já foi lançado, e o que confere antes de comprar
+
+1. A versão mostrada é a última lançada, não a que ainda está em preparo no repositório.
+2. A lista de novidades não cita versão que ninguém consegue instalar.
+3. A data é a do lançamento, no fuso de São Paulo.
+4. Quem abre a página depois de um lançamento vê a versão nova com a data certa (antes dizia "hoje").
+5. Uma frase simples por versão, no lugar das notas técnicas.
+6. As capturas da publicação automática saem da versão lançada.
+7. App Android descrito como versão de teste; o navegador é o caminho principal no celular.
+8. Corrigido: os aparelhos entram na conta que está em uso no computador, não cada um com a sua.
+9. As atualizações automáticas pedem o modo offline desligado, e agora a página diz isso.
+10. Dúvida sobre internet sem prometer o que o modo offline desliga.
+11. Seção "Serve para a sua oficina?": o que é preciso ter e o que o programa não faz.
+12. Dúvida nova: ele não tira o fundo da arte.
+13. Dúvida nova: PDF, PSD e CorelDRAW.
+14. Dúvida nova: em quantos computadores a licença vale.
+15. Dúvida nova: desistência da compra, com o caminho.
+16. Pedido pronto: impressora, tipo e volume viram a mensagem do WhatsApp, sem enviar nada pela página.
+17. Botão para copiar o número, para quem está no computador e chama pelo celular.
+18. Links do WhatsApp com a mensagem pronta mesmo sem JavaScript.
+19. Pedido de reembolso com a mensagem pronta.
+20. Página 404 com a mensagem pronta.
+21. Privacidade corrigida: diz o que fica guardado na aba e quais endereços do GitHub são consultados.
+22. Dados estruturados com o autor do programa.
+23. Se o GitHub falhar ou a cópia do programa não for a lançada, a sincronização não mexe na página.
+
+Testes: lint e 13 testes de unidade; bateria no navegador; 20 promessas da página conferidas no código da
+versão lançada; ensaio da publicação com a v0.8.112; e axe-core sem problemas em 5 páginas e 2 larguras.

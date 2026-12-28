@@ -170,6 +170,23 @@ const staticTests = {
       if (!fs.existsSync(path.join(root, f))) throw new Error(`404 usa ${f}, que não existe`);
     }
   },
+  'textos: a página não promete versão ou recurso que não existe'() {
+    const html = read('index.html');
+    const data = JSON.parse(read('data/program.json'));
+    const shown = [...html.matchAll(/<li class="release" id="v([\d-]+)">/g)].map((m) => m[1].replace(/-/g, '.'));
+    const newer = shown.filter((v) => require(path.join(root, 'js/program.js')).compareVersions(v, data.version) > 0);
+    if (newer.length) throw new Error(`novidade de versão não lançada: ${newer.join(', ')}`);
+    for (const m of html.matchAll(/<p class="release-text">([\s\S]*?)<\/p>/g)) if (m[1].length > 150) throw new Error(`novidade longa: ${m[1].slice(0, 60)}`);
+    if (/App para Android\./.test(html)) throw new Error('o app Android ainda é versão de teste');
+  },
+  'textos: WhatsApp com mensagem pronta também sem JavaScript'() {
+    const cfg = {};
+    vm.runInNewContext(read('js/config.js'), { window: cfg });
+    for (const m of read('index.html').matchAll(/data-contact="whatsapp" data-message="(\w+)" href="([^"]+)"/g)) {
+      const text = new URL(m[2]).searchParams.get('text');
+      if (text !== cfg.AUTORIP_SITE.messages[m[1]]) throw new Error(`link "${m[1]}" com a mensagem "${text}"`);
+    }
+  },
   'peso: página leve para celular'() {
     const size = (f) => fs.statSync(path.join(root, f)).size;
     const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
@@ -207,7 +224,8 @@ async function browserTests(browser, base) {
   };
   const open = async (url, opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: opts.w || 1440, height: opts.h || 900 }, reducedMotion: opts.calm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch, javaScriptEnabled: opts.js !== false });
-    // A página lê o README no GitHub: aqui responde um README local, para o teste não depender da rede.
+    // A página consulta os lançamentos no GitHub: aqui responde o teste, para não depender da rede.
+    await ctx.route('https://api.github.com/**', opts.release || ((r) => r.fulfill({ json: { tag_name: 'v0.0.1', published_at: '2026-01-02T12:00:00Z' }, headers: { 'access-control-allow-origin': '*' } })));
     await ctx.route('https://raw.githubusercontent.com/**', opts.readme || ((r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP 0.0.1\n\n## Histórico recente\n\n- **0.0.1:** Teste.\n' })));
     if (opts.block) await ctx.route(opts.block, (r) => r.abort());
     const page = await ctx.newPage();
@@ -276,7 +294,7 @@ async function browserTests(browser, base) {
     });
     await check(`${w}px: botões e links com área de toque`, async () => {
       if (!touch) return;
-      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary, .footer-nav a, .release-notes, .text-link')]
+      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .copy-number, .ask input, .ask select, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary, .footer-nav a, .release-notes, .text-link')]
         .filter((e) => e.offsetParent !== null)
         .map((e) => [e.textContent.trim().slice(0, 30), e.offsetWidth, e.offsetHeight]) // tamanho sem o 3D da rolagem
         .filter(([, w, h]) => w < 44 || h < 44));
@@ -427,14 +445,61 @@ async function browserTests(browser, base) {
     if (!(await page.evaluate(() => document.getElementById('duvida-internet').open))) throw new Error('dúvida não abre');
     await ctx.close();
   });
-  await check('rede: README fora do ar ou estranho não muda a página nem dá erro', async () => {
+  const github = (body, type = 'application/json') => (r) => r.fulfill({ status: 200, contentType: type, headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const launch = (tag) => github({ tag_name: tag, published_at: '2027-01-05T12:00:00Z' });
+  const notes = (version) => github(`# AutoRIP ${version}\n\n## Histórico recente\n\n- **99.0.1:** Ainda não saiu: segredo.\n- **${version}:** Fila mais rápida: detalhe.\n`, 'text/plain');
+  await check('novidades: versão lançada depois do build aparece sozinha, com a data certa', async () => {
+    const { page, ctx, errors } = await open('/', { release: launch('v99.0.0'), readme: notes('99.0.0') });
+    await page.waitForFunction(() => document.querySelector('[data-program="version"]').textContent === '99.0.0', null, { timeout: 8000 });
+    const r = await page.evaluate(() => ({ date: document.querySelector('[data-program="date"]').textContent, list: document.getElementById('lista-novidades').textContent, status: document.querySelector('[data-program="status"]').textContent }));
+    if (r.date !== '5 de janeiro de 2027') throw new Error(`data ${r.date}`);
+    if (!/Fila mais rápida\./.test(r.list) || /segredo|99\.0\.1/.test(r.list)) throw new Error('lista: ' + r.list.slice(0, 80));
+    if (!/99\.0\.0/.test(r.status)) throw new Error('sem aviso da versão nova');
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('novidades: README à frente do lançamento não anuncia nada', async () => {
+    const { page, ctx } = await open('/', { readme: notes('99.0.0') });
+    const before = await page.textContent('[data-program="version"]');
+    await page.waitForTimeout(1800);
+    if (await page.textContent('[data-program="version"]') !== before) throw new Error('anunciou versão que não foi lançada');
+    await ctx.close();
+  });
+  for (const w of [390, 1440]) await check(`${w}px: pedido monta a mensagem do WhatsApp e o número é copiado`, async () => {
+    const { page, ctx, errors } = await open('/', { w, h: 844, touch: w < 800 });
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+    await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+    await page.fill('#ask-printer', 'Epson L1800 & cia #2');
+    await page.selectOption('#ask-kind', { index: 2 });
+    await page.selectOption('#ask-volume', 'de 5 a 20 metros');
+    const [popup] = await Promise.all([ctx.waitForEvent('page'), page.click('.ask .btn')]);
+    await popup.waitForURL(/wa\.me/);
+    const url = new URL(popup.url());
+    const text = url.searchParams.get('text');
+    if (!/^\/\d{12,13}$/.test(url.pathname)) throw new Error('número: ' + url.pathname);
+    for (const part of ['Impressora: Epson L1800 & cia #2', 'Imprimo: DTF e DTF UV', 'Volume: de 5 a 20 metros por dia']) if (!text.includes(part)) throw new Error('mensagem: ' + text);
+    await popup.close();
+    await page.click('[data-copy-number]');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    if (!/^\+55\d{10,11}$/.test(copied)) throw new Error('copiou: ' + copied);
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('rede: GitHub fora do ar ou estranho não muda a página nem dá erro', async () => {
+    for (const release of [(r) => r.abort(), (r) => r.fulfill({ status: 403, body: '{}' }), github('<!doctype html>', 'text/html'), github({ tag_name: 'mobile-v99.0.0', published_at: '2027-01-05T12:00:00Z' })]) {
+      const { page, ctx } = await open('/', { release });
+      await page.waitForTimeout(1200);
+      const v = await page.textContent('[data-program="version"]');
+      if (!/^0\.\d+\.\d+$/.test(v.trim())) throw new Error(`versão ${v}`);
+      await ctx.close();
+    }
     for (const readme of [(r) => r.abort(), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>erro</p>' }), (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP v9\n\n## Histórico recente\n\n- **9:** x' })]) {
-      const { page, ctx, errors } = await open('/', { readme });
+      const { page, ctx, errors } = await open('/', { readme, release: launch('v9.9.9') });
       await page.waitForTimeout(1800);
       const n = await page.evaluate(() => document.querySelectorAll('.releases .release').length);
       const v = await page.textContent('[data-program="version"]');
       if (n !== 6 || !/^\d+\.\d+\.\d+$/.test(v.trim())) throw new Error(`novidades mudaram (${n} itens, versão ${v})`);
-      if (errors.filter((e) => !/raw\.githubusercontent|Failed to load resource/.test(e)).length) throw new Error(errors[0]);
+      if (errors.filter((e) => !/githubusercontent|api\.github|Failed to load resource/.test(e)).length) throw new Error(errors[0]);
       await ctx.close();
     }
   });

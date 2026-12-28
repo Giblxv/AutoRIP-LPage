@@ -837,3 +837,24 @@ img { color: var(--muted); font-size: .85rem; }
 .lightbox.failed img { display: none; }
 .lightbox-error { margin: 24px; color: var(--text); }
 .lightbox-error a { color: var(--c); }
+
+/* ---------- Serve para a sua oficina, pedido pronto e número copiado (ciclo de dezembro de 2026) ---------- */
+.fit { width: min(calc(var(--max)), 100%); margin: 0 auto; padding: 72px var(--gutter); }
+.fit-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.fit-card { padding: 28px clamp(22px, 3vw, 36px) 32px; border: 2px solid var(--k); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.fit-card .checks { margin-top: 20px; }
+.fit-no .checks li::before { content: "×" / ""; background: var(--raised); border-color: var(--line); color: var(--text); }
+@supports not (content: "x" / "") { .fit-no .checks li::before { content: "×"; } }
+.ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: min(40rem, 100%); margin: 36px auto 0; padding: 26px; border: 2px solid var(--k); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); text-align: left; }
+.ask[hidden] { display: none; }
+.ask-field { display: grid; gap: 6px; }
+.ask-field:first-child, .ask .btn, .ask-note { grid-column: 1 / -1; }
+.ask label { font-weight: 600; }
+.ask input, .ask select { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--v); border-radius: 12px; background: var(--paper); color: var(--text); font: inherit; }
+.ask input::placeholder { color: var(--muted); opacity: 1; }
+.ask-note { color: var(--muted); font-size: .92rem; text-align: center; }
+.copy-number { min-height: 48px; align-self: center; padding: 10px 20px; border: 2px solid var(--v); border-radius: 14px; background: transparent; color: var(--text); font: 600 1rem/1.2 var(--body); cursor: pointer; }
+.copy-number[hidden] { display: none; }
+.copy-number:hover { border-color: var(--y); color: var(--y); }
+@media (max-width: 700px) { .fit-lists, .ask { grid-template-columns: minmax(0, 1fr); } .fit { padding-block: 44px; } .copy-number { width: 100%; } }
+@media print { .ask, .copy-number { display: none !important; } .fit-card { box-shadow: none; border-color: #999; background: #fff; } }
