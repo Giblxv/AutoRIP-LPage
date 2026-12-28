@@ -1,8 +1,8 @@
 name: Publicar landing no GitHub Pages
 
 # A página acompanha o programa: a cada 6 horas (ou quando o repositório do
-# AutoRIP avisar por repository_dispatch) ela lê o README do Giblxv/Autorip,
-# atualiza versão e novidades, tira capturas novas do painel real e publica.
+# AutoRIP avisar por repository_dispatch) ela lê a última versão lançada do
+# Giblxv/Autorip, atualiza versão e novidades, tira capturas novas do painel real e publica.
 on:
   push:
     branches: [main]
@@ -28,10 +28,18 @@ jobs:
       - name: Baixar a landing
         uses: actions/checkout@v4
 
+      # Só a última versão lançada: o main do programa pode estar numa versão que ninguém instala ainda.
+      - name: Descobrir a versão lançada
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh api repos/Giblxv/Autorip/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+
       - name: Baixar o programa AutoRIP
         uses: actions/checkout@v4
         with:
           repository: Giblxv/Autorip
+          ref: ${{ steps.release.outputs.tag }}
           path: _autorip
           fetch-depth: 1
           lfs: false
@@ -50,6 +58,8 @@ jobs:
         run: npm test
 
       - name: Atualizar versão e novidades
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node tools/sync-program.cjs --repo _autorip
 
       - name: Capturar o painel real
