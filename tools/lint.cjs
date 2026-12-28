@@ -4,11 +4,13 @@
  *  - todo arquivo .js/.cjs passa no `node --check` (sem erro de sintaxe);
  *  - os scripts do navegador usam 'use strict';
  *  - toda variável CSS usada sem valor reserva está definida;
+ *  - o WhatsApp escrito nas páginas e no CSS é o mesmo de js/config.js;
  *  - nenhum arquivo de texto tem espaço sobrando no fim da linha ou tabulação.
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { execFileSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
@@ -40,6 +42,17 @@ const scripts = ['script.js', ...fs.readdirSync(path.join(root, 'js')).map((f) =
 const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 for (const [, v] of css.matchAll(/var\((--[\w-]+)\s*\)/g)) {
   if (!defined.has(v) && !scripts.includes(`'${v}'`)) problems.push(`styles.css: ${v} é usada sem valor reserva e não está definida`);
+}
+
+const site = {};
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js/config.js'), 'utf8'), { window: site });
+const number = site.AUTORIP_SITE.whatsapp;
+const shown = number.replace(/^55(\d{2})(\d{5})(\d{4})$/, '$1 $2-$3');
+for (const f of files.filter((f) => /\.(html|css)$/.test(f))) {
+  fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    for (const [, n] of line.matchAll(/wa\.me\/(\d+)/g)) if (n !== number) problems.push(`${rel(f)}:${i + 1}: link do WhatsApp com ${n}, mas js/config.js tem ${number}`);
+    for (const [n] of line.matchAll(/\b\d{2} \d{5}-\d{4}\b/g)) if (n !== shown) problems.push(`${rel(f)}:${i + 1}: telefone ${n}, mas js/config.js tem ${shown}`);
+  });
 }
 
 for (const f of files.filter((f) => /\.(html|css|js|cjs|json|md|yml|xml|txt|webmanifest)$/.test(f))) {

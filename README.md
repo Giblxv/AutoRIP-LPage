@@ -29,13 +29,17 @@ formulário, estatística, pixel de anúncio ou cookie, atualize essa página an
 
 ## Contatos (WhatsApp, Instagram, Facebook)
 
-Edite só `js/config.js`:
+Edite `js/config.js`:
 
 ```js
 whatsapp: '5511953336229',
 instagram: 'https://www.instagram.com/seu_perfil',
 facebook: 'https://www.facebook.com/sua_pagina',
 ```
+
+O número também está escrito nas páginas e no `styles.css`, para o contato funcionar sem
+JavaScript. Depois de trocar em `js/config.js`, rode `npm run lint`: ele aponta cada
+lugar que ainda tem o número antigo.
 
 Um perfil vazio esconde o botão. Os botões aparecem no topo, no fim da página e no
 botão flutuante "Falar com a gente". O WhatsApp abre com mensagem pronta (comprar ou

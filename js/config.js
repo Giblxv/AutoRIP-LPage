@@ -1,5 +1,7 @@
 /*
- * Contatos da landing page. Edite só este arquivo para trocar número ou perfis.
+ * Contatos da landing page. Os perfis e as mensagens ficam só aqui.
+ * O número também está escrito nas páginas e no styles.css, para funcionar sem JavaScript:
+ * depois de trocar aqui, rode `npm run lint`, que aponta cada lugar com o número antigo.
  * Um perfil vazio ('') esconde o botão correspondente.
  */
 window.AUTORIP_SITE = {
