@@ -31,3 +31,19 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Testes no navegador (5 rodadas)
         run: npm run test:site
+
+  outros-navegadores:
+    name: iPhone (WebKit) e Firefox
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright, WebKit e Firefox
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps webkit firefox
+      - name: Todas as páginas e ferramentas, em celular e computador
+        run: node tools/e2e/navegadores.cjs webkit firefox

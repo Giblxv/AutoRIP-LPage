@@ -95,3 +95,11 @@ test('README estranho não quebra a leitura', () => {
     assert.ok(Array.isArray(parsed.changes));
   }
 });
+
+test('nenhum script usa o que derruba a página num iPhone antigo', () => {
+  // Antes do iOS 16.4, uma expressão com "olhar para trás" impede o arquivo inteiro de carregar.
+  const fs = require('node:fs'), path = require('node:path'), root = path.resolve(__dirname, '..');
+  for (const name of ['script.js', ...fs.readdirSync(path.join(root, 'js')).map((file) => `js/${file}`)]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, name), 'utf8'), /\(\?<[=!]/, name);
+  }
+});
