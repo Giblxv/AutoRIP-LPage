@@ -161,7 +161,7 @@ if (typeof document !== 'undefined') (() => {
   const number = (window.AUTORIP_SITE || {}).whatsapp || '5511953336229';
   // Link de uma loja: o pedido do cliente vai para o WhatsApp dela, com o preço e o filme que ela usa.
   const shop = shopFrom(location.search);
-  let art = null, turn = 0, batch = [];
+  let art = null, turn = 0, batch = [], orderText = '';
   $('sem-ferramenta').hidden = true;
   tool.hidden = false;
 
@@ -189,6 +189,7 @@ if (typeof document !== 'undefined') (() => {
     $('arte-fundo-caixa').hidden = !(art.plain && art.alpha.opaque);
     $('arte-fundo-baixar').hidden = !(entry && entry.cleared);
     $('arte-recortar').hidden = !result.answers.some(({ title }) => title === 'Tem sobra vazia em volta');
+    $('arte-exportar').hidden = !result.answers.some(({ title }) => /^Resolução (baixa|no limite)|não tem fundo|não diz o tamanho/.test(title));
     const summary = result.answers.map(({ title }) => title).join('; ');
     $('arte-whatsapp').href = `https://wa.me/${shop ? shop.zap : number}?text=${encodeURIComponent(`Olá! Conferi uma arte no site do AutoRIP: ${size}. ${summary}. Pode me ajudar?`)}`;
     $('arte-filme').href = `./?largura=${result.used[0].toFixed(1)}&altura=${result.used[1].toFixed(1)}#filme`;
@@ -282,7 +283,8 @@ if (typeof document !== 'undefined') (() => {
     $('pedido-preco').toggleAttribute('aria-invalid', Number.isNaN(price));
     const result = roll > 0 && roll <= 200 ? film.pack({ film: roll, items: ready.map(({ size, copies }) => ({ width: size[0], height: size[1], copies })), price: price || 0 }) : null;
     const good = Boolean(result && result.cm), canvas = $('pedido-desenho'), answer = $('pedido-resposta');
-    canvas.hidden = $('pedido-enviar').hidden = !good;
+    canvas.hidden = $('pedido-enviar').hidden = $('pedido-dados').hidden = !good;
+    $('pedido-copiar').hidden = !good || !navigator.clipboard;
     if (!good) {
       answer.textContent = !(roll > 0 && roll <= 200) ? 'Digite a largura do filme em centímetros. Exemplo: 58.'
         : result && result.tooWide !== undefined ? `${ready[result.tooWide].file.name} é mais larga que o filme. Diminua a arte ou use um rolo maior.`
@@ -311,7 +313,9 @@ if (typeof document !== 'undefined') (() => {
     const lines = ready.filter(({ copies }) => copies).map(({ file, size, copies, level, line }) => `${copies} × ${file.name}: ${cm(size[0])} × ${cm(size[1])} cm${level === 'ok' ? '' : ` (${line.replace(/^.*? cm\. /, '').replace(/\.$/, '')})`}`);
     const shown = lines.slice(0, 30);
     if (lines.length > shown.length) shown.push(`e mais ${lines.length - shown.length} artes`);
-    $('pedido-enviar').href = `https://wa.me/${shop ? shop.zap : ''}?text=${encodeURIComponent(`Pedido de DTF${shop ? ` para ${shop.name}` : ''}\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}`)}`;
+    const said = (id) => $(id).value.replace(/\s+/g, ' ').trim(), who = said('pedido-nome'), note = said('pedido-obs');
+    orderText = `Pedido de DTF${shop ? ` para ${shop.name}` : ''}${who ? `\nCliente: ${who}` : ''}\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}${note ? `\nObservação: ${note}` : ''}`;
+    $('pedido-enviar').href = `https://wa.me/${shop ? shop.zap : ''}?text=${encodeURIComponent(orderText)}`;
   }
 
   const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length) openMany(chosen); };
@@ -424,8 +428,13 @@ if (typeof document !== 'undefined') (() => {
   $('arte-recortar').addEventListener('click', crop);
   $('arte-fundo-tirar').addEventListener('click', clearBackground);
   $('arte-fundo-baixar').addEventListener('click', () => save(art.file, art.file.name));
-  for (const id of ['pedido-filme', 'pedido-preco']) $(id).addEventListener('input', showOrder);
+  for (const id of ['pedido-filme', 'pedido-preco', 'pedido-nome', 'pedido-obs']) $(id).addEventListener('input', showOrder);
   $('arte-largura').addEventListener('input', show);
+  $('pedido-copiar').addEventListener('click', async () => {
+    const button = $('pedido-copiar');
+    try { await navigator.clipboard.writeText(orderText); button.textContent = 'Pedido copiado'; } catch (error) { button.textContent = 'Não deu para copiar'; }
+    setTimeout(() => { button.textContent = 'Copiar o pedido'; }, 2500);
+  });
   document.querySelectorAll('[name="tecido"]').forEach((radio) => radio.addEventListener('change', () => { $('arte-fundo').dataset.tecido = radio.value; }));
   const drop = $('arte-soltar');
   ['dragenter', 'dragover'].forEach((name) => document.addEventListener(name, (event) => { event.preventDefault(); drop.classList.add('over'); }));
@@ -443,6 +452,38 @@ if (typeof document !== 'undefined') (() => {
     if (shop.roll) $('pedido-filme').value = shop.roll;
   }
 
+  // Cartaz A4 com o QR do link: a prévia e o arquivo saem do mesmo desenho.
+  let poster = null;
+  function drawPoster(canvas, width) {
+    canvas.width = width; canvas.height = Math.ceil(width * 297 / 210);
+    const context = canvas.getContext('2d'), u = width / 210, middle = width / 2;
+    const write = (text, y, size, weight, color, room = 180) => {
+      context.fillStyle = color;
+      do { context.font = `${weight} ${size * u}px "Bricolage Grotesque", Inter, sans-serif`; size -= .5; } while (size > 5 && context.measureText(text).width > room * u);
+      context.fillText(text, middle, y * u);
+    };
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.textAlign = 'center';
+    write(poster.name, 38, 17, 800, '#0b0d14');
+    write('Mande sua arte por aqui', 58, 12, 600, '#0b0d14');
+    const used = window.AutoRIPQr.draw(context, poster.link, middle - 75 * u, 68 * u, 150 * u);
+    if (!used) return false;
+    write('Aponte a câmera do celular', 233, 10, 700, '#0b0d14');
+    write('Confira o tamanho e a resolução, veja quanto filme gasta', 247, 6.5, 500, '#3a3f4d');
+    write('e mande o pedido pronto no WhatsApp da loja.', 256, 6.5, 500, '#3a3f4d');
+    write('giblxv.github.io/AutoRIP-LPage', 284, 4.5, 500, '#6a7080');
+    return true;
+  }
+  $('loja-baixar').addEventListener('click', () => {
+    const canvas = document.createElement('canvas');
+    drawPoster(canvas, 2480);
+    canvas.toBlob(async (blob) => {
+      if (!blob) { $('loja-pronto').textContent = 'Este aparelho não conseguiu montar o cartaz. Tente no computador.'; return; }
+      save(new Blob([writeDpi(new Uint8Array(await blob.arrayBuffer()), 300)], { type: 'image/png' }), 'cartaz-da-loja.png');
+    }, 'image/png');
+  });
+
   // A loja monta o link dela aqui mesmo; nada é enviado nem guardado.
   $('loja-montar').hidden = false;
   $('loja-montar').addEventListener('submit', async (event) => {
@@ -457,6 +498,8 @@ if (typeof document !== 'undefined') (() => {
     if (field('loja-campo-filme') && !read.roll) { said.textContent = 'Confira a largura do filme em centímetros. Exemplo: 58.'; $('loja-campo-filme').focus(); return; }
     const out = $('loja-link');
     out.href = link; out.textContent = link; out.hidden = false;
+    poster = { name: read.name, link };
+    $('loja-cartaz').hidden = !(window.AutoRIPQr && drawPoster($('loja-desenho'), 620));
     try { await navigator.clipboard.writeText(link); said.textContent = 'Link copiado. Mande para os clientes ou ponha na bio da loja.'; } catch (error) { said.textContent = 'Seu link está pronto. Copie o endereço abaixo.'; }
   });
 

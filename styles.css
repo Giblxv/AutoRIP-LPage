@@ -982,3 +982,12 @@ button.btn-c { background: transparent; }
 .arte-marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); }
 .arte-marca input { flex: none; width: 24px; min-height: 24px; height: 24px; margin: 10px 0; accent-color: var(--c); }
 #arte-fundo-caixa[hidden] { display: none; }
+
+/* Cartaz com o QR da loja, dados do pedido e conta de pixels */
+.arte-botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.arte-cartaz { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 24px; align-items: center; margin: 8px 0 20px; }
+.arte-cartaz canvas { width: 100%; height: auto; border-radius: 8px; }
+.medida-prontas { display: flex; flex-wrap: wrap; gap: 10px; }
+.medida-prontas button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--v); border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.medida-prontas button:hover { border-color: var(--c); }
+@media (max-width: 560px) { .arte-cartaz { grid-template-columns: minmax(0, 1fr); } .arte-cartaz canvas { max-width: 260px; } }

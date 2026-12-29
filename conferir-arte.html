@@ -73,7 +73,11 @@
           <p class="film-field"><label for="pedido-preco">Preço do metro, em R$ (opcional)</label><input id="pedido-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
         </div>
         <p id="pedido-resposta" class="arte-estado" role="status"></p>
-        <p><a id="pedido-enviar" class="btn btn-c" href="https://wa.me/" target="_blank" rel="noopener noreferrer" hidden>Mandar o pedido no WhatsApp</a></p>
+        <div id="pedido-dados" class="arte-campos">
+          <p class="film-field"><label for="pedido-nome">Seu nome (opcional)</label><input id="pedido-nome" type="text" maxlength="60" autocomplete="name" /></p>
+          <p class="film-field"><label for="pedido-obs">Prazo ou observação (opcional)</label><input id="pedido-obs" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: retiro na sexta" /></p>
+        </div>
+        <p class="arte-botoes"><a id="pedido-enviar" class="btn btn-c" href="https://wa.me/" target="_blank" rel="noopener noreferrer" hidden>Mandar o pedido no WhatsApp</a> <button id="pedido-copiar" class="btn btn-ghost" type="button" hidden>Copiar o pedido</button></p>
         <div class="arte-rolo" role="region" aria-label="Desenho do rolo" tabindex="0"><canvas id="pedido-desenho" role="img" aria-label="Desenho do pedido no rolo" hidden></canvas></div>
         <p class="arte-nota">Conta pelo desenho, já sem a sobra em volta, com 0,2 cm entre as peças. Cada arquivo impresso soma cerca de 2,5 cm de margem. As imagens não vão junto na mensagem.</p>
       </section>
@@ -98,6 +102,7 @@
             <p><button id="arte-fundo-tirar" class="btn btn-y" type="button">Tirar o fundo de uma cor só</button></p>
             <p><label class="arte-marca"><input id="arte-fundo-dentro" type="checkbox" /> Tirar também dentro de letras e buracos</label></p>
           </div>
+          <p id="arte-exportar" hidden><a href="exportar-arte.html">Como exportar do jeito certo no seu programa</a></p>
           <p><button id="arte-fundo-baixar" class="btn btn-y" type="button" hidden>Baixar sem o fundo</button></p>
           <p><button id="arte-recortar" class="btn btn-y" type="button" hidden>Baixar sem a sobra</button></p>
           <p><a id="arte-filme" class="btn btn-c" href="./#filme">Ver quanto filme gasta</a></p>
@@ -111,7 +116,7 @@
       <dt>Tamanho final, em centímetros</dt>
       <dd>Exporte já no tamanho em que vai imprimir, com 300 dpi. Aumentar uma arte pequena não cria detalhe.</dd>
       <dt>Resolução</dt>
-      <dd>De 250 dpi para cima fica nítida. Entre 150 e 250 serve para arte grande, vista de longe. Abaixo de 150, a borda serrilha.</dd>
+      <dd>De 250 dpi para cima fica nítida. Entre 150 e 250 serve para arte grande, vista de longe. Abaixo de 150, a borda serrilha. <a href="exportar-arte.html">Veja quantos pixels a sua arte precisa ter</a>.</dd>
       <dt>Fundo transparente de verdade</dt>
       <dd>Fundo branco também imprime. JPEG nunca tem transparência: use PNG. Se o fundo é de uma cor só, a ferramenta acima tira.</dd>
       <dt>Sobra em volta</dt>
@@ -132,6 +137,13 @@
       <p><button class="btn btn-y" type="submit">Criar o link da loja</button></p>
       <p id="loja-pronto" class="arte-estado" role="status"></p>
       <p><a id="loja-link" class="arte-link" href="./conferir-arte.html" hidden></a></p>
+      <div id="loja-cartaz" class="arte-cartaz" hidden>
+        <canvas id="loja-desenho" role="img" aria-label="Cartaz com o QR da loja"></canvas>
+        <div>
+          <p>Ponha no balcão ou mande no grupo: o cliente aponta a câmera e já abre com os dados da loja. Se o preço ou o número mudar, faça um cartaz novo.</p>
+          <p><button id="loja-baixar" class="btn btn-c" type="button">Baixar o cartaz em A4</button></p>
+        </div>
+      </div>
       <p class="arte-nota">O nome, o número e o preço vão só dentro do link. A página não guarda nada.</p>
     </form>
     <p>Prefere sem os dados da loja? Mande a página como ela é.</p>
@@ -145,6 +157,7 @@
       <a href="./#duvidas">Dúvidas</a>
       <a href="guia.html">Primeiros passos</a>
       <a href="conferir-arte.html">Conferir uma arte</a>
+      <a href="exportar-arte.html">Exportar a arte</a>
       <a href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="privacidade.html">Privacidade</a>
       <a href="termos.html">Termos de uso</a>
@@ -155,6 +168,7 @@
   <script src="js/config.js" defer></script>
   <script src="js/film.js" defer></script>
   <script src="js/fundo.js" defer></script>
+  <script src="js/qr.js" defer></script>
   <script src="js/arte.js" defer></script>
 </body>
 </html>
