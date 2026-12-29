@@ -72,6 +72,10 @@ jobs:
           if [ "$captured" = "$current" ] && [ "${{ github.event_name }}" = "schedule" ]; then
             echo "Capturas já são da versão $current."; exit 0
           fi
+          # Lançamento retirado: a página segue na versão anterior, e as fotos também.
+          if [ "${{ steps.release.outputs.tag }}" != "v$current" ]; then
+            echo "O programa baixado não é o da versão $current; as capturas continuam."; exit 0
+          fi
           python -m pip install --quiet numpy scipy Pillow "segno==1.6.6" "ifaddr>=0.2,<1" "zeroconf>=0.132,<1" "watchdog>=7.1.1,<8"
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
