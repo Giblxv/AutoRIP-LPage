@@ -91,7 +91,7 @@ async function visit(browser, phone) {
   check('pedido', /Cliente: Ana/.test(message) && /logo transparente\.png/.test(message) && /fundo branco\.png/.test(message), message);
   await page.click("#arte-varias button:has-text('fundo branco.png')");
   await page.waitForSelector('#arte-fundo-caixa:not([hidden])');
-  check('medida', /10 × 5 cm/.test(await text('#arte-medida')), await text('#arte-medida'));
+  check('medida', /^10,0 × 5,0 cm/.test(await text('#arte-medida')), await text('#arte-medida'));
   await page.click('#arte-fundo-tirar');
   await page.waitForSelector('#arte-fundo-baixar:not([hidden])');
   const drawn = await page.evaluate(() => { const canvas = document.querySelector('#arte-desenho'); return canvas.getContext('2d').getImageData(2, 2, 1, 1).data[3]; });
