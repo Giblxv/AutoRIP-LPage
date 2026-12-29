@@ -61,7 +61,8 @@ test('grava no PNG recortado o DPI que ele mesmo lê', () => {
 
 test('o link da loja leva nome, WhatsApp, preço e filme, e recusa o que não serve', () => {
   const link = shopLink('https://exemplo.test/conferir-arte.html', { name: ' Estampa & Cia ', zap: '(11) 91234-5678', price: '60,00', roll: '58' });
-  assert.deepEqual(shopFrom(new URL(link).search), { name: 'Estampa & Cia', zap: '5511912345678', price: '60,00', roll: '58' });
+  assert.equal(new URL(link).search, '');              // nada da loja vai ao servidor
+  assert.deepEqual(shopFrom(new URL(link).hash.slice(1)), { name: 'Estampa & Cia', zap: '5511912345678', price: '60,00', roll: '58' });
   assert.equal(phone('011 91234 5678'), '5511912345678');
   assert.equal(phone('+351 912 345 678'), '351912345678');
   for (const bad of ['', '123', 'abc', '1'.repeat(16)]) assert.equal(phone(bad), '');

@@ -134,7 +134,7 @@
     return digits.length >= 12 && digits.length <= 15 ? digits : '';
   }
 
-  /** Loja do endereço (?loja=&zap=&preco=&filme=); null sem nome ou telefone que sirvam. */
+  /** Loja do endereço (#loja=&zap=&preco=&filme=); null sem nome ou telefone que sirvam. */
   function shopFrom(search) {
     const query = new URLSearchParams(search), name = (query.get('loja') || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40), zap = phone(query.get('zap'));
     if (!name || !zap) return null;
@@ -147,7 +147,7 @@
     const query = new URLSearchParams({ loja: name.trim().slice(0, 40), zap: phone(zap) });
     if (price) query.set('preco', price.trim());
     if (roll) query.set('filme', roll.trim());
-    return `${page}?${query}`;
+    return `${page}#${query}`;                         // depois do #, nem o servidor da página recebe
   }
 
   return { readDpi, readAlpha, writeDpi, review, refuse, cm, phone, shopFrom, shopLink };
@@ -160,7 +160,8 @@ if (typeof document !== 'undefined') (() => {
   if (!tool || !window.createImageBitmap || !window.Blob || !Blob.prototype.arrayBuffer) return;
   const number = (window.AUTORIP_SITE || {}).whatsapp || '5511953336229';
   // Link de uma loja: o pedido do cliente vai para o WhatsApp dela, com o preço e o filme que ela usa.
-  const shop = shopFrom(location.search);
+  const shop = shopFrom(location.hash.includes('loja=') ? location.hash.slice(1) : location.search);
+  window.addEventListener('hashchange', () => { if (location.hash.includes('loja=')) location.reload(); });
   let art = null, turn = 0, batch = [], orderText = '';
   $('sem-ferramenta').hidden = true;
   tool.hidden = false;
@@ -486,6 +487,9 @@ if (typeof document !== 'undefined') (() => {
 
   // A loja monta o link dela aqui mesmo; nada é enviado nem guardado.
   $('loja-montar').hidden = false;
+  // Preço que veio da conta "Quanto cobrar": já entra no campo.
+  const quoted = /^#preco=(\d{1,5}%2C\d{2})$/.exec(location.hash);
+  if (quoted) { $('loja-campo-preco').value = decodeURIComponent(quoted[1]); $('loja-campo-nome').scrollIntoView({ block: 'center' }); }
   $('loja-montar').addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = (id) => $(id).value.trim(), said = $('loja-pronto'), good = { 'loja-campo-nome': field('loja-campo-nome'), 'loja-campo-zap': phone(field('loja-campo-zap')) };
@@ -493,7 +497,7 @@ if (typeof document !== 'undefined') (() => {
     const missing = Object.keys(good).find((id) => !good[id]);
     if (missing) { said.textContent = missing === 'loja-campo-nome' ? 'Escreva o nome da loja.' : 'Confira o WhatsApp: DDD e número, só do Brasil sem o 55 ou com o código do país.'; $(missing).focus(); return; }
     const link = shopLink(document.querySelector('link[rel="canonical"]').href, { name: field('loja-campo-nome'), zap: field('loja-campo-zap'), price: field('loja-campo-preco'), roll: field('loja-campo-filme') });
-    const read = shopFrom(new URL(link).search);
+    const read = shopFrom(new URL(link).hash.slice(1));
     if (field('loja-campo-preco') && !read.price) { said.textContent = 'Confira o preço do metro. Exemplo: 60,00.'; $('loja-campo-preco').focus(); return; }
     if (field('loja-campo-filme') && !read.roll) { said.textContent = 'Confira a largura do filme em centímetros. Exemplo: 58.'; $('loja-campo-filme').focus(); return; }
     const out = $('loja-link');
