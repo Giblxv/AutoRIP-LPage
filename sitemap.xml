@@ -2,10 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://giblxv.github.io/AutoRIP-LPage/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <image:image><image:loc>https://giblxv.github.io/AutoRIP-LPage/images/painel-desktop.webp</image:loc></image:image>
     <image:image><image:loc>https://giblxv.github.io/AutoRIP-LPage/images/planejador.webp</image:loc></image:image>
     <image:image><image:loc>https://giblxv.github.io/AutoRIP-LPage/images/painel-celular.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://giblxv.github.io/AutoRIP-LPage/guia.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://giblxv.github.io/AutoRIP-LPage/exportar-arte.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://giblxv.github.io/AutoRIP-LPage/quanto-cobrar.html</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://giblxv.github.io/AutoRIP-LPage/privacidade.html</loc>

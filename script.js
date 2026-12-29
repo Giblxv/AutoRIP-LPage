@@ -29,6 +29,135 @@
     if (handle && label.dataset.contactLabel === 'instagram') label.textContent = `@${handle}`;
   });
 
+  /* Pedido: monta a mensagem do WhatsApp no próprio aparelho, sem enviar nada pela página. */
+  const ask = document.querySelector('.ask');
+  if (ask && contactUrl('whatsapp')) {
+    ask.hidden = false;
+    ask.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = (name) => String(ask.elements[name].value || '').trim();
+      const lines = [
+        'Olá! Quero saber mais sobre o AutoRIP.',
+        value('printer') && `Impressora: ${value('printer')}`,
+        `Imprimo: ${value('kind')}`,
+        value('volume') && `Volume: ${value('volume')} por dia`,
+      ].filter(Boolean);
+      window.open(`${contactUrl('whatsapp').split('?')[0]}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+  }
+
+  /* Copiar o número: para quem está no computador e vai chamar pelo celular. */
+  const copyNumber = document.querySelector('[data-copy-number]');
+  if (copyNumber && navigator.clipboard && site.whatsapp) {
+    copyNumber.hidden = false;
+    copyNumber.addEventListener('click', async () => {
+      const number = `+${site.whatsapp}`;
+      try { await navigator.clipboard.writeText(number); copyNumber.textContent = 'Número copiado'; }
+      catch { copyNumber.textContent = number; }
+      setTimeout(() => { copyNumber.textContent = 'Copiar o número'; }, 4000);
+    });
+  }
+
+  /* Mandar a página: abre o menu do aparelho; no computador, copia o endereço. */
+  const share = document.querySelector('[data-share]');
+  if (share && (navigator.share || navigator.clipboard)) {
+    const label = share.textContent;
+    const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      try {
+        if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+        await navigator.clipboard.writeText(url);
+        share.textContent = 'Endereço copiado';
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        share.textContent = url;
+      }
+      setTimeout(() => { share.textContent = label; }, 4000);
+    });
+  }
+
+  /* Conta de filme: refaz a cada tecla, sem enviar nada. */
+  const filmForm = document.querySelector('.film-form');
+  const filmTools = window.AutoRIPFilm;
+  if (filmForm && filmTools) {
+    const answer = document.querySelector('.film-answer');
+    const strip = document.querySelector('.film-strip');
+    const send = document.querySelector('.film-send');
+    const text = (value, digits) => value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const money = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const measure = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    const names = { film: 'a largura do filme', width: 'a largura da arte', height: 'a altura da arte', copies: 'a quantidade' };
+    const drawStrip = (plan, film) => {
+      // Mostra no máximo 6 fileiras: o desenho explica o encaixe, não o rolo inteiro.
+      const rows = Math.min(plan.rows, 6);
+      const gap = filmTools.GAP;
+      const tall = 2 * gap + rows * plan.height + (rows - 1) * gap;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      // O filme corre na horizontal, como sai do rolo.
+      svg.setAttribute('viewBox', `0 0 ${tall} ${film}`);
+      const add = (y, x, h, w, name) => {
+        const rect = document.createElementNS(svg.namespaceURI, 'rect');
+        Object.entries({ x, y, width: w, height: h, class: name }).forEach(([key, value]) => rect.setAttribute(key, value));
+        svg.append(rect);
+      };
+      add(0, 0, film, tall, 'film-base');
+      for (let i = 0; i < Math.min(plan.copies, rows * plan.across); i += 1) {
+        add(gap + (i % plan.across) * (plan.width + gap), gap + Math.floor(i / plan.across) * (plan.height + gap), plan.width, plan.height, 'film-art');
+      }
+      strip.replaceChildren(svg);
+      if (plan.rows > rows) {
+        const more = document.createElement('p');
+        more.textContent = `Desenho com as primeiras ${rows} de ${plan.rows} fileiras.`;
+        strip.append(more);
+      }
+    };
+    const update = () => {
+      const value = Object.fromEntries(['film', 'width', 'height', 'copies', 'price'].map((key) => [key, filmTools.number(filmForm.elements[key].value)]));
+      const priceText = filmForm.elements.price.value.trim();
+      const bad = Object.keys(names).find((key) => !(value[key] > 0) || (key === 'copies' && value[key] !== Math.floor(value[key])));
+      Object.keys(names).forEach((key) => filmForm.elements[key].toggleAttribute('aria-invalid', key === bad));
+      filmForm.elements.price.toggleAttribute('aria-invalid', Boolean(priceText) && !(value.price > 0));
+      const plan = bad ? null : filmTools.plan({ ...value, price: value.price || 0 });
+      send.hidden = !plan;
+      if (!plan) {
+        strip.replaceChildren();
+        answer.textContent = bad ? `Confira ${names[bad]}: use só números, como 12,5.` : 'Essa arte é mais larga do que o filme, mesmo girada.';
+        return;
+      }
+      drawStrip(plan, value.film);
+      const side = `${plan.across} ${plan.across === 1 ? 'por fileira' : 'lado a lado'}${plan.rotated ? ', com a arte girada' : ''}`;
+      const total = plan.cm >= 100 ? `${text(plan.cm / 100, 2)} m` : `${text(plan.cm, 1)} cm`;
+      const parts = [`${plan.copies} ${plan.copies === 1 ? 'cópia gasta' : 'cópias gastam'} ${total} de filme: ${side}.`];
+      if (plan.perMeter > 0) parts.push(`Em cada metro ${plan.perMeter === 1 ? 'cabe 1' : `cabem ${plan.perMeter}`}.`);
+      if (plan.cost > 0) parts.push(`Só de filme são ${money(plan.cost)}, ou ${money(plan.each)} por cópia.`);
+      answer.textContent = parts.join(' ');
+      const message = `Olá! Quero saber mais sobre o AutoRIP. Tenho uma arte de ${measure(value.width)} × ${measure(value.height)} cm e preciso de ${plan.copies} ${plan.copies === 1 ? 'cópia' : 'cópias'} num filme de ${measure(value.film)} cm. A conta da página deu ${total}.`;
+      const number = String(site.whatsapp || '').replace(/\D/g, '');
+      send.hidden = !number;
+      send.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+    };
+    // Quem vem de "Conferir uma arte" já chega com o tamanho preenchido.
+    const asked = new URLSearchParams(location.search);
+    [['largura', 'width'], ['altura', 'height']].forEach(([key, field]) => {
+      const value = filmTools.number(asked.get(key) || '');
+      if (value > 0 && value <= 1000) filmForm.elements[field].value = measure(value);
+    });
+    document.getElementById('filme').hidden = false;
+    if (asked.has('largura') && location.hash === '#filme') document.getElementById('filme').scrollIntoView();
+    filmForm.addEventListener('input', update);
+    filmForm.addEventListener('submit', (event) => event.preventDefault());
+    // A primeira conta espera a seção chegar perto da tela, para não pesar na abertura da página.
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near.disconnect();
+        update();
+      }, { rootMargin: '800px' });
+      near.observe(filmForm);
+    } else update();
+  }
+
   /* Menu do topo no celular. */
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.getElementById('site-nav');
@@ -125,6 +254,30 @@
   matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches && nav?.classList.contains('open')) setMenu(false); });
 
   /* Capturas: abrem em tamanho real numa janela por cima da página. */
+  /* Demonstração: o vídeo só baixa quando a pessoa pede e entra no lugar da captura do painel. */
+  const demo = document.querySelector('[data-demo]');
+  if (demo && document.createElement('video').canPlayType('video/mp4')) {
+    demo.setAttribute('role', 'button');
+    demo.addEventListener('keydown', (event) => { if (event.key === ' ') { event.preventDefault(); demo.click(); } });
+    demo.addEventListener('click', (event) => {
+      event.preventDefault();
+      const still = demo.closest('figure').querySelector('.zoom');
+      const video = document.createElement('video');
+      Object.assign(video, { controls: true, muted: true, playsInline: true, src: demo.href, poster: still.querySelector('img').currentSrc });
+      video.width = 1280; video.height = 800;
+      video.setAttribute('aria-label', 'Gravação do painel do AutoRIP, sem som: três artes caem na pasta de entrada, passam pelo RIP uma a uma e aparecem prontas na fila de impressão.');
+      // Sem o vídeo (rede caiu, arquivo sumiu), a captura volta e o link abre o arquivo direto.
+      video.addEventListener('error', () => { video.replaceWith(still); demo.hidden = false; demo.textContent = 'O vídeo não abriu. Tentar de novo'; });
+      still.parentElement.classList.remove('sticker-tilt');
+      still.replaceWith(video);
+      demo.hidden = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(() => {});
+    });
+    // O atalho do topo já chega com a gravação tocando.
+    document.querySelectorAll('a[href="#demonstracao"]').forEach((link) => link.addEventListener('click', () => { if (!demo.hidden) demo.click(); }));
+  }
+
   const lightbox = document.querySelector('.lightbox');
   if (lightbox && typeof lightbox.showModal === 'function') {
     const big = lightbox.querySelector('img');
@@ -189,15 +342,16 @@
   narrow.addEventListener?.('change', setupNews);
   setupNews();
 
-  /* Novidades: a página já sai com a versão do último build; aqui conferimos o
-     repositório do programa e trocamos o conteúdo se houver versão mais nova. */
+  /* Novidades: a página já sai com a versão do último build; aqui conferimos se foi
+     lançada uma mais nova e, só nesse caso, lemos as notas dela e trocamos o conteúdo. */
   const program = window.AutoRIPProgram;
   const list = document.querySelector('[data-program="changes"]');
   const status = document.querySelector('[data-program="status"]');
   const currentVersion = () => document.querySelector('[data-program="version"]')?.textContent.trim() || '0';
 
-  function applyVersion(version, changes) {
-    document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = version; });
+  function applyVersion(release, changes) {
+    document.querySelectorAll('[data-program="version"]').forEach((el) => { el.textContent = release.version; });
+    document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = program.longDate(release.date); el.setAttribute('datetime', program.isoDay(release.date)); });
     if (list && changes.length) list.innerHTML = program.renderChanges(changes, 6);
     setupNews();
   }
@@ -207,7 +361,7 @@
     // Roda uma vez só, mesmo que dois avisos de "página pronta" cheguem.
     if (refreshed) return;
     refreshed = true;
-    // Economia de dados ligada: fica a lista do último build, sem baixar o README.
+    // Economia de dados ligada: fica a lista do último build, sem consultar o GitHub.
     if (navigator.connection?.saveData) return;
     // Navegador muito antigo, sem fetch: fica o conteúdo do build.
     if (!('fetch' in window)) return;
@@ -216,19 +370,22 @@
       // Rede lenta não segura nada: depois de 8 s desiste e fica o conteúdo do último build.
       const controller = 'AbortController' in window ? new AbortController() : null;
       const timer = controller && setTimeout(() => controller.abort(), 8000);
-      const response = await fetch(program.README_URL, { cache: 'no-cache', signal: controller?.signal });
+      const read = async (url, kind) => {
+        const response = await fetch(url, { cache: 'no-cache', signal: controller?.signal });
+        return response.ok ? response[kind]() : null;
+      };
+      const release = program.parseRelease(await read(program.RELEASE_URL, 'json'));
+      if (!release || program.compareVersions(release.version, currentVersion()) <= 0) { clearTimeout(timer); return; }
+      const text = await read(program.readmeUrl(release.tag), 'text');
       clearTimeout(timer);
-      if (!response.ok) return;
-      const text = await response.text();
+      if (!text) return;
       // Resposta estranha (página de erro, arquivo gigante): ignora e fica o conteúdo do build.
       if (text.length > 1_000_000 || /^\s*</.test(text)) return;
       const parsed = program.parseReadme(text);
-      if (!/^\d+\.\d+\.\d+$/.test(parsed.version || '') || !parsed.changes.length) return;
-      if (program.compareVersions(parsed.version, currentVersion()) > 0) {
-        applyVersion(parsed.version, parsed.changes);
-        document.querySelectorAll('[data-program="date"]').forEach((el) => { el.textContent = 'hoje'; el.removeAttribute('datetime'); });
-        if (status) status.textContent = `Versão ${parsed.version} acabou de sair e já está na lista.`;
-      }
+      const changes = parsed.changes.filter((change) => program.compareVersions(change.version, release.version) <= 0);
+      if (parsed.version !== release.version || !changes.length) return;
+      applyVersion(release, changes);
+      if (status) status.textContent = `A versão ${release.version} acabou de sair e já está na lista.`;
     } catch {
       /* Sem rede: fica valendo o conteúdo do último build. */
     }

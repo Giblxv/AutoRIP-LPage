@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Confira sua arte para DTF | AutoRIP</title>
+  <meta name="description" content="Veja o tamanho em centímetros, a resolução, o fundo transparente e a sobra vazia de uma arte antes de imprimir em DTF. Grátis, no navegador, sem enviar o arquivo." />
+  <link rel="canonical" href="https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html" />
+  <meta property="og:title" content="Confira sua arte para DTF" />
+  <meta property="og:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
+  <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og-arte.jpg" />
+  <meta property="og:image:alt" content="Confira sua arte antes de imprimir: tamanho, resolução, fundo e sobra" />
+  <meta property="og:site_name" content="AutoRIP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Confira sua arte para DTF" />
+  <meta name="twitter:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
+  <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og-arte.jpg" />
+  <link rel="icon" type="image/png" sizes="256x256" href="images/brand-mark.png" />
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Confira sua arte para DTF",
+    "url": "https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Navegador",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "description": "Mostra tamanho, resolução, transparência e sobra vazia de uma arte para DTF, sem enviar o arquivo."
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="AutoRIP, voltar à página principal">
+      <img src="images/brand-mark.png" width="44" height="44" alt="" />
+      <span class="wordmark" aria-hidden="true"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span>
+    </a>
+    <a class="legal-back" href="./">Página principal</a>
+  </header>
+  <main id="conteudo" class="legal arte">
+    <h1>Confira sua arte antes de imprimir</h1>
+    <p class="legal-lead">Escolha a imagem e veja o tamanho em centímetros, a resolução, o fundo e a sobra vazia. O arquivo não sai do seu aparelho.</p>
+
+    <noscript><p class="guide-note">Esta ferramenta precisa de JavaScript. Sem ele, use a lista logo abaixo para conferir a arte no seu programa de desenho.</p></noscript>
+    <p id="sem-ferramenta" class="guide-note">Se a ferramenta não aparecer, atualize o navegador ou use a lista abaixo.</p>
+
+    <p id="loja-aviso" class="guide-note" hidden>Pedido para <strong id="loja-nome"></strong>. A mensagem pronta vai para o WhatsApp <span id="loja-numero"></span>. Confira se é o número da loja.</p>
+
+    <section id="ferramenta" class="arte-ferramenta" aria-label="Conferir uma arte" hidden>
+      <div class="arte-soltar" id="arte-soltar">
+        <label class="btn btn-y" for="arte-arquivo">Escolher a arte</label>
+        <input id="arte-arquivo" class="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+        <p>PNG, JPEG ou WebP, uma ou várias. No computador, também dá para arrastar ou colar aqui.</p>
+      </div>
+      <p id="arte-estado" class="arte-estado" role="status"></p>
+      <ul id="arte-varias" class="arte-lista arte-varias" role="list"></ul>
+      <div id="arte-acoes" class="arte-acoes" hidden>
+        <button id="arte-mais" class="btn btn-ghost" type="button">Somar mais artes</button>
+        <input id="arte-mais-arquivo" type="file" multiple hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+        <div id="arte-todas" class="arte-todas" hidden><label for="arte-todas-campo">Mesma quantidade em todas</label><input id="arte-todas-campo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="10" /><button id="arte-todas-aplicar" class="btn btn-ghost" type="button">Aplicar</button></div>
+      </div>
+      <section id="arte-pedido" class="arte-pedido" aria-labelledby="pedido-titulo" hidden>
+        <h2 id="pedido-titulo">Quanto filme o pedido gasta</h2>
+        <div class="arte-campos">
+          <p class="film-field"><label for="pedido-filme">Largura útil do filme (cm)</label><input id="pedido-filme" type="text" inputmode="decimal" maxlength="6" value="58" autocomplete="off" /></p>
+          <p class="film-field"><label for="pedido-preco">Preço do metro, em R$ (opcional)</label><input id="pedido-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
+        </div>
+        <p id="pedido-resposta" class="arte-estado" role="status"></p>
+        <p id="pedido-nomes" class="guide-note" role="status" hidden></p>
+        <div id="pedido-dados" class="arte-campos">
+          <p class="film-field"><label for="pedido-nome">Seu nome (opcional)</label><input id="pedido-nome" type="text" maxlength="60" autocomplete="name" /></p>
+          <p class="film-field"><label for="pedido-obs">Prazo ou observação (opcional)</label><input id="pedido-obs" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: retiro na sexta" /></p>
+        </div>
+        <p class="arte-botoes"><a id="pedido-enviar" class="btn btn-c" href="https://wa.me/" target="_blank" rel="noopener noreferrer" hidden>Mandar o pedido no WhatsApp</a> <button id="pedido-copiar" class="btn btn-ghost" type="button" hidden>Copiar o pedido</button></p>
+        <div class="arte-rolo" role="region" aria-label="Desenho do rolo" tabindex="0"><canvas id="pedido-desenho" role="img" aria-label="Desenho do pedido no rolo" hidden></canvas></div>
+        <p><button id="pedido-baixar" class="btn btn-ghost" type="button" hidden>Baixar o desenho do rolo</button></p>
+        <p class="arte-nota">Conta pelo desenho, já sem a sobra em volta, com 0,2 cm entre as peças. Cada arquivo impresso soma cerca de 2,5 cm de margem. As imagens não vão junto na mensagem.</p>
+      </section>
+      <div id="arte-resultado" class="arte-resultado" hidden>
+        <figure>
+          <div id="arte-fundo" class="arte-fundo" data-tecido="xadrez"><canvas id="arte-desenho" role="img" aria-label="Prévia da arte"></canvas></div>
+          <figcaption><span id="arte-nome"></span></figcaption>
+          <fieldset class="arte-tecidos">
+            <legend>Ver sobre</legend>
+            <label><input type="radio" name="tecido" value="xadrez" checked /> Transparente</label>
+            <label><input type="radio" name="tecido" value="branco" /> Branco</label>
+            <label><input type="radio" name="tecido" value="preto" /> Preto</label>
+            <label><input type="radio" name="tecido" value="azul" /> Azul</label>
+            <label><input type="radio" name="tecido" value="vermelho" /> Vermelho</label>
+          </fieldset>
+        </figure>
+        <div>
+          <p class="arte-medida"><span id="arte-medida"></span></p>
+          <div class="film-field"><label for="arte-largura">Largura para imprimir (cm)</label><input id="arte-largura" type="text" inputmode="decimal" autocomplete="off" placeholder="a do arquivo" /></div>
+          <ul id="arte-lista" class="arte-lista" role="list"></ul>
+          <div id="arte-fundo-caixa" hidden>
+            <p><button id="arte-fundo-tirar" class="btn btn-y" type="button">Tirar o fundo de uma cor só</button></p>
+            <p><label class="arte-marca"><input id="arte-fundo-dentro" type="checkbox" /> Tirar também dentro de letras e buracos</label></p>
+          </div>
+          <p id="arte-exportar" hidden><a href="exportar-arte.html">Como exportar do jeito certo no seu programa</a></p>
+          <p><button id="arte-fundo-baixar" class="btn btn-y" type="button" hidden>Baixar sem o fundo</button></p>
+          <p><button id="arte-recortar" class="btn btn-y" type="button" hidden>Baixar sem a sobra</button></p>
+          <p><a id="arte-filme" class="btn btn-c" href="./#filme">Ver quanto filme gasta</a></p>
+          <p><a id="arte-whatsapp" class="btn btn-ghost" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Tirar uma dúvida no WhatsApp</a></p>
+        </div>
+      </div>
+    </section>
+
+    <h2>O que olhar em toda arte para DTF</h2>
+    <dl class="guide-fixes">
+      <dt>Tamanho final, em centímetros</dt>
+      <dd>Exporte já no tamanho em que vai imprimir, com 300 dpi. Aumentar uma arte pequena não cria detalhe.</dd>
+      <dt>Resolução</dt>
+      <dd>De 250 dpi para cima fica nítida. Entre 150 e 250 serve para arte grande, vista de longe. Abaixo de 150, a borda serrilha. <a href="exportar-arte.html">Veja quantos pixels a sua arte precisa ter</a>.</dd>
+      <dt>Fundo transparente de verdade</dt>
+      <dd>Fundo branco também imprime. JPEG nunca tem transparência: use PNG. Se o fundo é de uma cor só, a ferramenta acima tira.</dd>
+      <dt>Sobra em volta</dt>
+      <dd>Filme vazio custa igual ao impresso. Recorte a arte rente ao desenho.</dd>
+      <dt>Sombra, brilho e esfumado</dt>
+      <dd>Partes meio transparentes são as que mais mudam no tecido. Faça uma prova antes de produzir a quantidade.</dd>
+    </dl>
+
+    <h2 id="loja">Tem uma loja?</h2>
+    <p>Monte o link da sua loja. O cliente confere as artes, vê o total e manda o pedido pronto para o seu WhatsApp. Não sabe o preço? <a href="quanto-cobrar.html">Faça a conta do metro</a>.</p>
+    <form id="loja-montar" class="arte-loja" hidden>
+      <div class="arte-campos">
+        <p class="film-field"><label for="loja-campo-nome">Nome da loja</label><input id="loja-campo-nome" type="text" maxlength="40" autocomplete="organization" /></p>
+        <p class="film-field"><label for="loja-campo-zap">WhatsApp com DDD</label><input id="loja-campo-zap" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="DDD e número" /></p>
+        <p class="film-field"><label for="loja-campo-preco">Preço do metro, em R$ (opcional)</label><input id="loja-campo-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
+        <p class="film-field"><label for="loja-campo-filme">Largura do filme, em cm (opcional)</label><input id="loja-campo-filme" type="text" inputmode="decimal" maxlength="6" placeholder="58" autocomplete="off" /></p>
+        <p class="film-field"><label for="loja-campo-minimo">Pedido mínimo, em R$ (opcional)</label><input id="loja-campo-minimo" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 25,00" autocomplete="off" /></p>
+      </div>
+      <p><button class="btn btn-y" type="submit">Criar o link da loja</button></p>
+      <p id="loja-pronto" class="arte-estado" role="status"></p>
+      <p><a id="loja-link" class="arte-link" href="./conferir-arte.html" hidden></a></p>
+      <div id="loja-cartaz" class="arte-cartaz" hidden>
+        <canvas id="loja-desenho" role="img" aria-label="Cartaz com o QR da loja"></canvas>
+        <div>
+          <p>Ponha no balcão ou mande no grupo: o cliente aponta a câmera e já abre com os dados da loja. Se o preço ou o número mudar, faça um cartaz novo.</p>
+          <p><button id="loja-baixar" class="btn btn-c" type="button">Baixar o cartaz em A4</button></p>
+        </div>
+      </div>
+      <p class="arte-nota">O nome, o número e o preço vão só dentro do link, na parte que o navegador não envia ao servidor. A página não guarda nada.</p>
+    </form>
+    <p>Prefere sem os dados da loja? Mande a página como ela é.</p>
+    <p><button id="arte-enviar" class="btn btn-c" type="button" hidden>Mandar para um cliente</button></p>
+    <p>O <a href="./">AutoRIP</a> faz o resto no computador da impressora: converte as cores, monta o branco e entrega o PRT para o PrintExp.</p>
+  </main>
+  <footer class="footer">
+    <a class="brand" href="./"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" decoding="async" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
+    <nav class="footer-nav" aria-label="Rodapé">
+      <a href="./#fluxo">Como funciona</a>
+      <a href="./#duvidas">Dúvidas</a>
+      <a href="guia.html">Primeiros passos</a>
+      <a href="conferir-arte.html">Conferir uma arte</a>
+      <a href="exportar-arte.html">Exportar a arte</a>
+      <a href="quanto-cobrar.html">Quanto cobrar</a>
+      <a href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="reembolso.html">Reembolso</a>
+    </nav>
+    <p>Vendido por Gabriel Araújo Da Silva, São Paulo, SP.</p>
+  </footer>
+  <script src="js/config.js" defer></script>
+  <script src="js/film.js" defer></script>
+  <script src="js/fundo.js" defer></script>
+  <script src="js/qr.js" defer></script>
+  <script src="js/arte.js" defer></script>
+</body>
+</html>

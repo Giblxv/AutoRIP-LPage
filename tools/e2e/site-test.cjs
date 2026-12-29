@@ -33,7 +33,7 @@ function loadPlaywright() {
 
 /* ---------------- utilidades ---------------- */
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const pages = ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html'];
+const pages = ['index.html', 'guia.html', 'conferir-arte.html', 'exportar-arte.html', 'quanto-cobrar.html', 'privacidade.html', 'termos.html', 'reembolso.html'];
 function lum(rgb) {
   const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
@@ -146,7 +146,7 @@ const staticTests = {
   },
   'build: dist/ sai completo'() {
     execFileSync(process.execPath, [path.join(root, 'build.js')], { stdio: 'pipe' });
-    for (const f of ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html', 'styles.css', 'script.js', 'js/scene3d.js', 'data/program.json', 'robots.txt', 'sitemap.xml']) {
+    for (const f of ['index.html', 'guia.html', 'conferir-arte.html', 'exportar-arte.html', 'quanto-cobrar.html', 'images/demonstracao.mp4', 'privacidade.html', 'termos.html', 'reembolso.html', 'styles.css', 'script.js', 'js/scene3d.js', 'data/program.json', 'robots.txt', 'sitemap.xml']) {
       if (!fs.existsSync(path.join(root, 'dist', f))) throw new Error(`dist sem ${f}`);
     }
     fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
@@ -170,9 +170,26 @@ const staticTests = {
       if (!fs.existsSync(path.join(root, f))) throw new Error(`404 usa ${f}, que não existe`);
     }
   },
+  'textos: a página não promete versão ou recurso que não existe'() {
+    const html = read('index.html');
+    const data = JSON.parse(read('data/program.json'));
+    const shown = [...html.matchAll(/<li class="release" id="v([\d-]+)">/g)].map((m) => m[1].replace(/-/g, '.'));
+    const newer = shown.filter((v) => require(path.join(root, 'js/program.js')).compareVersions(v, data.version) > 0);
+    if (newer.length) throw new Error(`novidade de versão não lançada: ${newer.join(', ')}`);
+    for (const m of html.matchAll(/<p class="release-text">([\s\S]*?)<\/p>/g)) if (m[1].length > 150) throw new Error(`novidade longa: ${m[1].slice(0, 60)}`);
+    if (/App para Android\./.test(html)) throw new Error('o app Android ainda é versão de teste');
+  },
+  'textos: WhatsApp com mensagem pronta também sem JavaScript'() {
+    const cfg = {};
+    vm.runInNewContext(read('js/config.js'), { window: cfg });
+    for (const m of read('index.html').matchAll(/data-contact="whatsapp" data-message="(\w+)" href="([^"]+)"/g)) {
+      const text = new URL(m[2]).searchParams.get('text');
+      if (text !== cfg.AUTORIP_SITE.messages[m[1]]) throw new Error(`link "${m[1]}" com a mensagem "${text}"`);
+    }
+  },
   'peso: página leve para celular'() {
     const size = (f) => fs.statSync(path.join(root, f)).size;
-    const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
+    const code = ['index.html', 'styles.css', 'script.js', 'js/config.js', 'js/program.js', 'js/film.js', 'js/motion.js', 'js/scene3d.js'].reduce((s, f) => s + size(f), 0);
     if (code > 200 * 1024) throw new Error(`HTML, CSS e JS somam ${Math.round(code / 1024)} KB (limite 200 KB)`);
     const imgs = fs.readdirSync(path.join(root, 'images')).filter((f) => /\.(webp|avif|png|jpg)$/.test(f)).reduce((s, f) => s + size('images/' + f), 0);
     if (imgs > 1.5 * 1024 * 1024) throw new Error(`imagens somam ${Math.round(imgs / 1024)} KB (limite 1,5 MB)`);
@@ -184,7 +201,7 @@ const staticTests = {
   },
   'html: as três páginas com o mesmo cabeçalho básico'() {
     const base = ['<meta charset="UTF-8"', 'viewport-fit=cover', 'name="theme-color"', 'name="color-scheme"', 'name="format-detection"', 'rel="icon"', '<html lang="pt-BR"'];
-    for (const f of ['index.html', 'privacidade.html', 'termos.html', 'reembolso.html', '404.html']) {
+    for (const f of ['index.html', 'guia.html', 'conferir-arte.html', 'exportar-arte.html', 'quanto-cobrar.html', 'privacidade.html', 'termos.html', 'reembolso.html', '404.html']) {
       const h = read(f);
       for (const b of base) if (!h.includes(b)) throw new Error(`${f} sem ${b}`);
     }
@@ -207,7 +224,8 @@ async function browserTests(browser, base) {
   };
   const open = async (url, opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: opts.w || 1440, height: opts.h || 900 }, reducedMotion: opts.calm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch, javaScriptEnabled: opts.js !== false });
-    // A página lê o README no GitHub: aqui responde um README local, para o teste não depender da rede.
+    // A página consulta os lançamentos no GitHub: aqui responde o teste, para não depender da rede.
+    await ctx.route('https://api.github.com/**', opts.release || ((r) => r.fulfill({ json: { tag_name: 'v0.0.1', published_at: '2026-01-02T12:00:00Z' }, headers: { 'access-control-allow-origin': '*' } })));
     await ctx.route('https://raw.githubusercontent.com/**', opts.readme || ((r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP 0.0.1\n\n## Histórico recente\n\n- **0.0.1:** Teste.\n' })));
     if (opts.block) await ctx.route(opts.block, (r) => r.abort());
     const page = await ctx.newPage();
@@ -219,7 +237,9 @@ async function browserTests(browser, base) {
     return { page, ctx, errors };
   };
 
-  for (const [w, h] of VIEWPORTS) {
+  /* As larguras rodam lado a lado, três por vez: mesma cobertura em bem menos tempo. */
+  const widths = [...VIEWPORTS];
+  const eachWidth = async (w, h) => {
     const touch = w < 800;
     const { page, ctx, errors } = await open('/', { w, h, touch });
     await check(`${w}px: sem rolagem lateral`, async () => {
@@ -246,9 +266,9 @@ async function browserTests(browser, base) {
       await page.evaluate(() => document.querySelector('.press').scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.waitForTimeout(1600);
       const x1 = await page.evaluate(() => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x'));
-      await page.waitForTimeout(700);
-      const x2 = await page.evaluate(() => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x'));
-      if (!x1 || x1 === x2) throw new Error('a animação não está andando');
+      // Em computador ocupado o próximo quadro demora mais: espera até 3 s por ele, em vez de olhar uma vez só.
+      const moved = x1 && await page.waitForFunction((before) => document.querySelector('.press-world').style.getPropertyValue('--feed') + document.querySelector('.press-world').style.getPropertyValue('--x') !== before, x1, { timeout: 3000 }).catch(() => null);
+      if (!moved) throw new Error('a animação não está andando');
       await page.click('.replay');
       if (!/Continuar/.test(await page.textContent('.replay'))) throw new Error('botão não diz Continuar quando pausado');
       if (!(await page.evaluate(() => document.querySelector('.press').classList.contains('is-parked')))) throw new Error('cabeçote não foi para a estação de limpeza ao pausar');
@@ -268,15 +288,15 @@ async function browserTests(browser, base) {
           const line = innerWidth <= 900 ? innerHeight * 0.66 : innerHeight / 2;
           scrollTo({ top: scrollY + r.top + Math.min(r.height / 2, 40) - line, behavior: 'instant' });
         }, i);
-        // Até 1 s para a página reagir (o navegador de teste desenha 3D por software, devagar).
+        // Até 3 s para a página reagir (o navegador de teste desenha 3D por software, devagar).
         let st;
-        for (let k = 0; k < 10; k++) { await page.waitForTimeout(100); st = await page.getAttribute('[data-layers]', 'data-stage'); if (st === String(i)) break; }
+        for (let k = 0; k < 30; k++) { await page.waitForTimeout(100); st = await page.getAttribute('[data-layers]', 'data-stage'); if (st === String(i)) break; }
         if (st !== String(i)) throw new Error(`na etapa ${i} as camadas mostram a ${st}`);
       }
     });
     await check(`${w}px: botões e links com área de toque`, async () => {
       if (!touch) return;
-      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary, .footer-nav a, .release-notes, .text-link')]
+      const small = await page.evaluate(() => [...document.querySelectorAll('.btn, .copy-number, .ask input, .ask select, .replay, .dock-toggle, .menu-toggle, .nav-buy, .more-news, .social, summary, .footer-nav a, .release-notes, .text-link')]
         .filter((e) => e.offsetParent !== null)
         .map((e) => [e.textContent.trim().slice(0, 30), e.offsetWidth, e.offsetHeight]) // tamanho sem o 3D da rolagem
         .filter(([, w, h]) => w < 44 || h < 44));
@@ -336,7 +356,8 @@ async function browserTests(browser, base) {
     }
     await check(`${w}px: sem erros na página`, async () => { if (errors.length) throw new Error(errors.slice(0, 3).join(' | ')); });
     await ctx.close();
-  }
+  };
+  await Promise.all(Array.from({ length: 3 }, async () => { while (widths.length) await eachWidth(...widths.shift()); }));
 
   // Reduzir movimento: folha já impressa, sem botão de pausa e sem animação.
   await check('reduzir movimento: cena parada e impressa', async () => {
@@ -427,14 +448,83 @@ async function browserTests(browser, base) {
     if (!(await page.evaluate(() => document.getElementById('duvida-internet').open))) throw new Error('dúvida não abre');
     await ctx.close();
   });
-  await check('rede: README fora do ar ou estranho não muda a página nem dá erro', async () => {
+  const github = (body, type = 'application/json') => (r) => r.fulfill({ status: 200, contentType: type, headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const launch = (tag) => github({ tag_name: tag, published_at: '2027-01-05T12:00:00Z' });
+  const notes = (version) => github(`# AutoRIP ${version}\n\n## Histórico recente\n\n- **99.0.1:** Ainda não saiu: segredo.\n- **${version}:** Fila mais rápida: detalhe.\n`, 'text/plain');
+  await check('novidades: versão lançada depois do build aparece sozinha, com a data certa', async () => {
+    const { page, ctx, errors } = await open('/', { release: launch('v99.0.0'), readme: notes('99.0.0') });
+    await page.waitForFunction(() => document.querySelector('[data-program="version"]').textContent === '99.0.0', null, { timeout: 8000 });
+    const r = await page.evaluate(() => ({ date: document.querySelector('[data-program="date"]').textContent, list: document.getElementById('lista-novidades').textContent, status: document.querySelector('[data-program="status"]').textContent }));
+    if (r.date !== '5 de janeiro de 2027') throw new Error(`data ${r.date}`);
+    if (!/Fila mais rápida\./.test(r.list) || /segredo|99\.0\.1/.test(r.list)) throw new Error('lista: ' + r.list.slice(0, 80));
+    if (!/99\.0\.0/.test(r.status)) throw new Error('sem aviso da versão nova');
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('novidades: README à frente do lançamento não anuncia nada', async () => {
+    const { page, ctx } = await open('/', { readme: notes('99.0.0') });
+    const before = await page.textContent('[data-program="version"]');
+    await page.waitForTimeout(1800);
+    if (await page.textContent('[data-program="version"]') !== before) throw new Error('anunciou versão que não foi lançada');
+    await ctx.close();
+  });
+  for (const w of [390, 1440]) await check(`${w}px: conta de filme responde a cada mudança`, async () => {
+    const { page, ctx, errors } = await open('/', { w, h: 844, touch: w < 800 });
+    const answer = () => page.textContent('.film-answer');
+    const expect = async (part) => { const text = (await answer()).replace(/\u00a0/g, ' '); if (!text.includes(part)) throw new Error(`esperava "${part}" em "${text}"`); };
+    await page.locator('#filme').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.film-answer').textContent);
+    await expect('10 cópias gastam 1,76 m de filme: 2 lado a lado.');
+    await page.fill('#film-price', '12,50');
+    await expect('Só de filme são R$ 22,03, ou R$ 2,20 por cópia.');
+    await page.fill('#film-width', '40'); await page.fill('#film-height', '10,5'); await page.fill('#film-copies', '5');
+    await expect('5 cópias gastam 40,4 cm de filme: 5 lado a lado, com a arte girada.');
+    if (await page.locator('.film-art').count() !== 5) throw new Error('desenho com outra quantidade');
+    const text = new URL(await page.getAttribute('.film-send', 'href')).searchParams.get('text');
+    if (!text.includes('40 × 10,5 cm e preciso de 5 cópias')) throw new Error('mensagem: ' + text);
+    await page.fill('#film-width', '70'); await page.fill('#film-height', '90');
+    await expect('mais larga do que o filme');
+    if (await page.isVisible('.film-send')) throw new Error('oferece mandar uma conta que não fecha');
+    for (const bad of ['', 'abc', '-3', '0']) { await page.fill('#film-width', bad); await expect('Confira a largura da arte'); }
+    await page.fill('#film-width', '5'); await page.fill('#film-copies', '2,5'); await expect('Confira a quantidade');
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  for (const w of [390, 1440]) await check(`${w}px: pedido monta a mensagem do WhatsApp e o número é copiado`, async () => {
+    const { page, ctx, errors } = await open('/', { w, h: 844, touch: w < 800 });
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+    await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+    await page.fill('#ask-printer', 'Epson L1800 & cia #2');
+    await page.selectOption('#ask-kind', { index: 2 });
+    await page.selectOption('#ask-volume', 'de 5 a 20 metros');
+    const [popup] = await Promise.all([ctx.waitForEvent('page'), page.click('.ask .btn')]);
+    await popup.waitForURL(/wa\.me/);
+    const url = new URL(popup.url());
+    const text = url.searchParams.get('text');
+    if (!/^\/\d{12,13}$/.test(url.pathname)) throw new Error('número: ' + url.pathname);
+    for (const part of ['Impressora: Epson L1800 & cia #2', 'Imprimo: DTF e DTF UV', 'Volume: de 5 a 20 metros por dia']) if (!text.includes(part)) throw new Error('mensagem: ' + text);
+    await popup.close();
+    await page.click('[data-copy-number]');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    if (!/^\+55\d{10,11}$/.test(copied)) throw new Error('copiou: ' + copied);
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('rede: GitHub fora do ar ou estranho não muda a página nem dá erro', async () => {
+    for (const release of [(r) => r.abort(), (r) => r.fulfill({ status: 403, body: '{}' }), github('<!doctype html>', 'text/html'), github({ tag_name: 'mobile-v99.0.0', published_at: '2027-01-05T12:00:00Z' })]) {
+      const { page, ctx } = await open('/', { release });
+      await page.waitForTimeout(1200);
+      const v = await page.textContent('[data-program="version"]');
+      if (!/^0\.\d+\.\d+$/.test(v.trim())) throw new Error(`versão ${v}`);
+      await ctx.close();
+    }
     for (const readme of [(r) => r.abort(), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>erro</p>' }), (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '# AutoRIP v9\n\n## Histórico recente\n\n- **9:** x' })]) {
-      const { page, ctx, errors } = await open('/', { readme });
+      const { page, ctx, errors } = await open('/', { readme, release: launch('v9.9.9') });
       await page.waitForTimeout(1800);
       const n = await page.evaluate(() => document.querySelectorAll('.releases .release').length);
       const v = await page.textContent('[data-program="version"]');
       if (n !== 6 || !/^\d+\.\d+\.\d+$/.test(v.trim())) throw new Error(`novidades mudaram (${n} itens, versão ${v})`);
-      if (errors.filter((e) => !/raw\.githubusercontent|Failed to load resource/.test(e)).length) throw new Error(errors[0]);
+      if (errors.filter((e) => !/githubusercontent|api\.github|Failed to load resource/.test(e)).length) throw new Error(errors[0]);
       await ctx.close();
     }
   });
@@ -465,7 +555,42 @@ async function browserTests(browser, base) {
     if (!/Pausar/.test(await page.textContent('.replay'))) throw new Error('continuou pausada depois de pedir para continuar');
     await ctx.close();
   });
-  for (const legal of ['/termos.html', '/reembolso.html']) await check(`${legal}: abre sem erros`, async () => {
+  await check('conferir arte: mede no aparelho e leva o tamanho para a conta de filme', async () => {
+    const { page, ctx, errors } = await open('/conferir-arte.html', '/exportar-arte.html', '/quanto-cobrar.html', { w: 390, h: 844, touch: true });
+    const sent = [];
+    page.on('request', (request) => { if (request.method() !== 'GET') sent.push(request.url()); });
+    const art = await page.evaluate(() => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 1181, height: 1181 });
+      canvas.getContext('2d').fillRect(0, 0, 1181, 590);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await page.setInputFiles('#arte-arquivo', { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(art, 'base64') });
+    await page.waitForFunction(() => /10,0 × 10,0 cm/.test(document.querySelector('#arte-medida').textContent));
+    if (!/O desenho mede 10,0 × 5,0 cm/.test(await page.textContent('#arte-lista'))) throw new Error('não achou a sobra vazia');
+    if (sent.length) throw new Error(`enviou dados: ${sent[0]}`);
+    await page.click('#arte-filme');
+    await page.waitForFunction(() => /cópias gastam/.test(document.querySelector('.film-answer')?.textContent));
+    const size = await page.evaluate(() => [document.querySelector('#film-width').value, document.querySelector('#film-height').value]);
+    if (size.join() !== '10,5') throw new Error(`a conta recebeu ${size}`);
+    if (errors.length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  await check('demonstração: o vídeo só baixa no clique e a captura volta se ele falhar', async () => {
+    const { page, ctx, errors } = await open('/', { w: 390, h: 844, touch: true });
+    let asked = 0;
+    await page.route('**/demonstracao.mp4', (route) => { asked += 1; return route.abort(); });
+    const button = page.locator('[data-demo]');
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    if (asked) throw new Error('baixou o vídeo sem ninguém pedir');
+    if (!(await page.evaluate(() => document.createElement('video').canPlayType('video/mp4')))) { await ctx.close(); return; }
+    await button.click();
+    await page.waitForFunction(() => /não abriu/.test(document.querySelector('[data-demo]').textContent) && document.querySelector('.panel-shot .zoom'));
+    if (!asked) throw new Error('não tentou baixar o vídeo');
+    if (errors.filter((text) => !/ERR_FAILED/.test(text)).length) throw new Error(errors[0]);
+    await ctx.close();
+  });
+  for (const legal of ['/guia.html', '/conferir-arte.html', '/exportar-arte.html', '/quanto-cobrar.html', '/termos.html', '/reembolso.html']) await check(`${legal}: abre sem erros`, async () => {
     const { page, ctx, errors } = await open(legal, { w: 390, h: 844, touch: true });
     if (!(await page.isVisible('h1'))) throw new Error('sem título');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
