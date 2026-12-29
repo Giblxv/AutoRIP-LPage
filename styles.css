@@ -963,3 +963,14 @@ button.btn-c { background: transparent; }
 .arte-varias button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
 .arte-varias button:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .arte-varias span { display: block; }
+.arte-pedido { margin: 8px 0 36px; }
+.arte-pedido[hidden] { display: none; }
+.arte-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 20px; max-width: 560px; }
+.arte-rolo { max-width: 420px; max-height: min(70vh, 520px); margin: 18px 0; overflow: auto; border-radius: 10px; }
+.arte-rolo:has(canvas[hidden]) { display: none; }
+.arte-pedido canvas { display: block; width: 100%; height: auto; }
+.arte-pedido canvas[hidden] { display: none; }
+.legal .arte-nota { color: var(--muted); font-size: .92rem; }
+.arte-copias { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; color: var(--muted); }
+.arte-copias input { width: 74px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line, #7b8194); border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: center; }
+.arte-copias input[aria-invalid] { border-color: var(--m); }

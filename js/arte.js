@@ -175,22 +175,25 @@ if (typeof document !== 'undefined') (() => {
     batch = [];
     for (const [index, file] of files.entries()) {
       status(`Conferindo ${index + 1} de ${files.length}…`);
-      let line = refuse(file.name, file.type), level = 'erro';
+      let line = refuse(file.name, file.type), level = 'erro', size = null, thumb = null;
       if (!line) {
         try {
           const read = await readArt(file);
           if (mine !== turn) return;
           const result = review(read, 0), found = result.answers.filter((answer) => answer.level !== 'ok');
           level = found.some((answer) => answer.level === 'erro') ? 'erro' : found.length ? 'aviso' : 'ok';
+          size = result.used;
+          thumb = shrink(read);
           line = `${cm(result.width)} × ${cm(result.height)} cm. ${found.map(({ title }) => title).join('; ') || 'Pronta para imprimir'}.`;
         } catch (error) { line = 'Não consegui abrir essa imagem.'; }
       }
       if (mine !== turn) return;
-      batch.push({ file, line, level });
+      batch.push({ file, line, level, size, thumb, copies: 1 });
     }
     const order = { erro: 0, aviso: 1, ok: 2 };
     batch.sort((a, b) => order[a.level] - order[b.level]);
-    list.replaceChildren(...batch.map(({ file, line, level }) => {
+    list.replaceChildren(...batch.map((entry) => {
+      const { file, line, level } = entry;
       const item = document.createElement('li'), button = document.createElement('button'), span = document.createElement('span');
       item.className = `arte-${level}`;
       button.type = 'button';
@@ -199,13 +202,80 @@ if (typeof document !== 'undefined') (() => {
       button.addEventListener('click', () => open(file));
       span.textContent = line;
       item.append(button, span);
+      if (entry.size) item.append(copiesField(entry));
       return item;
     }));
+    showOrder();
     const good = batch.filter(({ level }) => level === 'ok').length, bad = batch.filter(({ level }) => level === 'erro').length;
     status(`${files.length} artes: ${good} ${good === 1 ? 'pronta' : 'prontas'}, ${files.length - good - bad} com atenção e ${bad} com problema. Toque no nome para ver os detalhes.`);
   }
 
-  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length > 1) openMany(chosen); else if (chosen[0]) { $('arte-varias').replaceChildren(); open(chosen[0]); } };
+  function shrink({ canvas, alpha }) {
+    const [l, t, r, b] = alpha.box || [0, 0, 1, 1], w = (r - l) * canvas.width, h = (b - t) * canvas.height, k = Math.min(1, 240 / Math.max(w, h));
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(w * k)); small.height = Math.max(1, Math.round(h * k));
+    small.getContext('2d').drawImage(canvas, l * canvas.width, t * canvas.height, w, h, 0, 0, small.width, small.height);
+    return small;
+  }
+
+  function copiesField(entry) {
+    const label = document.createElement('label'), input = document.createElement('input');
+    label.className = 'arte-copias';
+    label.append('Quantidade ', input);
+    Object.assign(input, { type: 'text', inputMode: 'numeric', maxLength: 3, value: String(entry.copies), autocomplete: 'off' });
+    input.setAttribute('aria-label', `Quantidade de ${entry.file.name}`);
+    input.addEventListener('input', () => {
+      const good = /^\d+$/.test(input.value.trim());
+      input.toggleAttribute('aria-invalid', !good);
+      entry.copies = good ? Number(input.value) : 0;
+      showOrder();
+    });
+    return label;
+  }
+
+  // O pedido inteiro encaixado no rolo, com as artes de verdade no desenho.
+  function showOrder() {
+    const film = window.AutoRIPFilm, box = $('arte-pedido'), ready = batch.filter(({ size }) => size);
+    box.hidden = !film || !ready.length;
+    if (box.hidden) return;
+    const roll = film.number($('pedido-filme').value), typed = $('pedido-preco').value.trim(), price = typed ? film.number(typed) : 0;
+    $('pedido-filme').toggleAttribute('aria-invalid', !(roll > 0 && roll <= 200));
+    $('pedido-preco').toggleAttribute('aria-invalid', Number.isNaN(price));
+    const result = roll > 0 && roll <= 200 ? film.pack({ film: roll, items: ready.map(({ size, copies }) => ({ width: size[0], height: size[1], copies })), price: price || 0 }) : null;
+    const good = Boolean(result && result.cm), canvas = $('pedido-desenho'), answer = $('pedido-resposta');
+    canvas.hidden = $('pedido-enviar').hidden = !good;
+    if (!good) {
+      answer.textContent = !(roll > 0 && roll <= 200) ? 'Digite a largura do filme em centímetros. Exemplo: 58.'
+        : result && result.tooWide !== undefined ? `${ready[result.tooWide].file.name} é mais larga que o filme. Diminua a arte ou use um rolo maior.`
+          : result && result.tooMany ? `A conta vai até ${film.MAX_PIECES} peças. Divida o pedido.` : 'Coloque a quantidade de pelo menos uma arte.';
+      return;
+    }
+    const meters = (result.cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = result.cost ? result.cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+    answer.textContent = `${result.pieces} ${result.pieces === 1 ? 'peça gasta' : 'peças gastam'} ${meters} m de filme${money ? `, ${money}` : ''}. ${Math.round(result.used * 100)}% do filme fica com arte.`;
+    const scale = Math.min(720 / roll, 12000 / result.cm);
+    canvas.width = Math.round(roll * scale); canvas.height = Math.round(result.cm * scale);
+    canvas.setAttribute('aria-label', `Desenho do pedido no rolo: ${result.pieces} peças em ${meters} metros`);
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#e9ebf0';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    for (const { id, x, y, width, height, rotated } of result.spots) {
+      context.save();
+      context.translate((x + width / 2) * scale, (y + height / 2) * scale);
+      if (rotated) context.rotate(Math.PI / 2);
+      const w = (rotated ? height : width) * scale, h = (rotated ? width : height) * scale;
+      context.fillStyle = '#c3c8d4';
+      context.fillRect(-w / 2, -h / 2, w, h);
+      context.drawImage(ready[id].thumb, -w / 2, -h / 2, w, h);
+      context.restore();
+    }
+    const lines = ready.filter(({ copies }) => copies).map(({ file, size, copies, level, line }) => `${copies} × ${file.name}: ${cm(size[0])} × ${cm(size[1])} cm${level === 'ok' ? '' : ` (${line.replace(/^.*? cm\. /, '').replace(/\.$/, '')})`}`);
+    const shown = lines.slice(0, 30);
+    if (lines.length > shown.length) shown.push(`e mais ${lines.length - shown.length} artes`);
+    $('pedido-enviar').href = `https://wa.me/?text=${encodeURIComponent(`Pedido de DTF\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}`)}`;
+  }
+
+  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length > 1) openMany(chosen); else if (chosen[0]) { batch = []; $('arte-varias').replaceChildren(); showOrder(); open(chosen[0]); } };
 
   // Mede uma cópia reduzida; a prévia reaproveita o mesmo desenho.
   async function readArt(file, canvas = document.createElement('canvas')) {
@@ -218,7 +288,7 @@ if (typeof document !== 'undefined') (() => {
       context.drawImage(image, 0, 0, w, h);
       const pixels = context.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
       for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
-      return { file, width, height, dpi, alpha: readAlpha(alpha, w, h) };
+      return { file, width, height, dpi, canvas, alpha: readAlpha(alpha, w, h) };
     } finally {
       image.close();
     }
@@ -277,6 +347,7 @@ if (typeof document !== 'undefined') (() => {
 
   $('arte-arquivo').addEventListener('change', (event) => { pick(event.target.files); event.target.value = ''; });
   $('arte-recortar').addEventListener('click', crop);
+  for (const id of ['pedido-filme', 'pedido-preco']) $(id).addEventListener('input', showOrder);
   $('arte-largura').addEventListener('input', show);
   document.querySelectorAll('[name="tecido"]').forEach((radio) => radio.addEventListener('change', () => { $('arte-fundo').dataset.tecido = radio.value; }));
   const drop = $('arte-soltar');

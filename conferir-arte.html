@@ -64,6 +64,17 @@
       </div>
       <p id="arte-estado" class="arte-estado" role="status"></p>
       <ul id="arte-varias" class="arte-lista arte-varias" role="list"></ul>
+      <section id="arte-pedido" class="arte-pedido" aria-labelledby="pedido-titulo" hidden>
+        <h2 id="pedido-titulo">Quanto filme o pedido gasta</h2>
+        <div class="arte-campos">
+          <p class="film-field"><label for="pedido-filme">Largura útil do filme (cm)</label><input id="pedido-filme" type="text" inputmode="decimal" maxlength="6" value="58" autocomplete="off" /></p>
+          <p class="film-field"><label for="pedido-preco">Preço do metro, em R$ (opcional)</label><input id="pedido-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
+        </div>
+        <p id="pedido-resposta" class="arte-estado" role="status"></p>
+        <p><a id="pedido-enviar" class="btn btn-c" href="https://wa.me/" target="_blank" rel="noopener noreferrer" hidden>Mandar o pedido no WhatsApp</a></p>
+        <div class="arte-rolo" role="region" aria-label="Desenho do rolo" tabindex="0"><canvas id="pedido-desenho" role="img" aria-label="Desenho do pedido no rolo" hidden></canvas></div>
+        <p class="arte-nota">Conta pelo desenho, já sem a sobra em volta, com 0,2 cm entre as peças. Cada arquivo impresso soma cerca de 2,5 cm de margem. As imagens não vão junto na mensagem.</p>
+      </section>
       <div id="arte-resultado" class="arte-resultado" hidden>
         <figure>
           <div id="arte-fundo" class="arte-fundo" data-tecido="xadrez"><canvas id="arte-desenho" role="img" aria-label="Prévia da arte"></canvas></div>
@@ -122,6 +133,7 @@
     <p>Vendido por Gabriel Araújo Da Silva, São Paulo, SP.</p>
   </footer>
   <script src="js/config.js" defer></script>
+  <script src="js/film.js" defer></script>
   <script src="js/arte.js" defer></script>
 </body>
 </html>
