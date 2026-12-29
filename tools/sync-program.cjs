@@ -15,6 +15,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const program = require('../js/program.js');
+const { adapt } = require('./recursos.cjs');
 
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -53,9 +54,16 @@ async function readSource() {
       const init = fs.readFileSync(path.join(repo, 'autorip', '__init__.py'), 'utf8');
       initVersion = (init.match(/__version__\s*=\s*["']([\d.]+)["']/) || [])[1] || null;
     } catch { /* opcional */ }
-    return { release, readme, localVersion: initVersion || program.parseReadme(readme).version };
+    const read = async (file) => (fs.existsSync(path.join(repo, file)) ? fs.readFileSync(path.join(repo, file), 'utf8') : null);
+    return { release, readme, read, localVersion: initVersion || program.parseReadme(readme).version };
   }
-  return { release, readme: await github(program.readmeUrl(release.tag), 'text'), localVersion: null };
+  const read = async (file) => {
+    const response = await fetch(program.readmeUrl(release.tag).replace(/README\.md$/, file), { signal: AbortSignal.timeout(20000) });
+    if (response.status === 404) return null;               // esta versão ainda não tem o recurso
+    if (!response.ok) throw new Error(`GitHub respondeu ${response.status} em ${file}`);
+    return response.text();
+  };
+  return { release, readme: await github(program.readmeUrl(release.tag), 'text'), read, localVersion: null };
 }
 
 /* Dados estruturados das dúvidas (FAQPage), sempre iguais às perguntas da página. */
@@ -82,12 +90,16 @@ function replaceBlock(html, name, content) {
 }
 
 (async () => {
-  const { release, readme, localVersion } = await readSource();
+  const { release, readme, read, localVersion } = await readSource();
   const { version } = release;
   if (localVersion && localVersion !== version) throw new Error(`A cópia do programa está na ${localVersion}, mas a última versão lançada é a ${version}. A página ficou como estava.`);
   const parsed = program.parseReadme(readme);
   parsed.changes = parsed.changes.filter((change) => program.compareVersions(change.version, version) <= 0);
   if (!parsed.changes.length) throw new Error('Não consegui ler as novidades do README.');
+
+  const indexFile = path.join(root, 'index.html'), guideFile = path.join(root, 'guia.html');
+  // Antes de gravar qualquer coisa: se faltar internet, a página fica inteira como estava.
+  const pages = await adapt({ 'index.html': fs.readFileSync(indexFile, 'utf8'), 'guia.html': fs.readFileSync(guideFile, 'utf8') }, read);
 
   const dataFile = path.join(root, 'data', 'program.json');
   const data = {
@@ -102,8 +114,7 @@ function replaceBlock(html, name, content) {
 
   const dateText = program.longDate(data.updatedAt);
   const day = program.isoDay(data.updatedAt);
-  const indexFile = path.join(root, 'index.html');
-  let html = fs.readFileSync(indexFile, 'utf8');
+  let html = pages['index.html'];
   html = replaceBlock(html, 'version', program.escapeHtml(version));
   html = replaceBlock(html, 'date', program.escapeHtml(dateText));
   html = html.replace(/(<time data-program="date" datetime=")[^"]*/, `$1${day}`);
@@ -112,6 +123,7 @@ function replaceBlock(html, name, content) {
   html = html.replace(/("dateModified"\s*:\s*")[^"]*(")/, `$1${day}$2`);
   html = withFaqData(html);
   fs.writeFileSync(indexFile, html);
+  fs.writeFileSync(guideFile, pages['guia.html']);
 
   // Data da última mudança no sitemap, para os buscadores saberem que a página mudou.
   const sitemapFile = path.join(root, 'sitemap.xml');

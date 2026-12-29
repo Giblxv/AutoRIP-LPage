@@ -11,7 +11,7 @@ const README = (version) => `# AutoRIP ${version}\n\n## Histórico recente\n\n- 
 
 function run(release, version) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-'));
-  for (const name of ['index.html', 'sitemap.xml', 'js', 'data', 'tools', 'images/capturas.json']) fs.cpSync(path.join(root, name), path.join(dir, name), { recursive: true });
+  for (const name of ['index.html', 'guia.html', 'sitemap.xml', 'js', 'data', 'tools', 'images/capturas.json']) fs.cpSync(path.join(root, name), path.join(dir, name), { recursive: true });
   const program = path.join(dir, 'programa');
   fs.mkdirSync(program);
   fs.writeFileSync(path.join(program, 'README.md'), README(version));
