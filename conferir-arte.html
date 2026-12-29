@@ -56,6 +56,8 @@
     <noscript><p class="guide-note">Esta ferramenta precisa de JavaScript. Sem ele, use a lista logo abaixo para conferir a arte no seu programa de desenho.</p></noscript>
     <p id="sem-ferramenta" class="guide-note">Se a ferramenta não aparecer, atualize o navegador ou use a lista abaixo.</p>
 
+    <p id="loja-aviso" class="guide-note" hidden>Pedido para <strong id="loja-nome"></strong>. A mensagem pronta vai para o WhatsApp <span id="loja-numero"></span>. Confira se é o número da loja.</p>
+
     <section id="ferramenta" class="arte-ferramenta" aria-label="Conferir uma arte" hidden>
       <div class="arte-soltar" id="arte-soltar">
         <label class="btn btn-y" for="arte-arquivo">Escolher a arte</label>
@@ -114,7 +116,20 @@
     </dl>
 
     <h2>Tem uma loja?</h2>
-    <p>Mande esta página para o cliente conferir a arte antes de enviar para você.</p>
+    <p>Monte o link da sua loja. O cliente confere as artes, vê o total e manda o pedido pronto para o seu WhatsApp.</p>
+    <form id="loja-montar" class="arte-loja" hidden>
+      <div class="arte-campos">
+        <p class="film-field"><label for="loja-campo-nome">Nome da loja</label><input id="loja-campo-nome" type="text" maxlength="40" autocomplete="organization" /></p>
+        <p class="film-field"><label for="loja-campo-zap">WhatsApp com DDD</label><input id="loja-campo-zap" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="DDD e número" /></p>
+        <p class="film-field"><label for="loja-campo-preco">Preço do metro, em R$ (opcional)</label><input id="loja-campo-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
+        <p class="film-field"><label for="loja-campo-filme">Largura do filme, em cm (opcional)</label><input id="loja-campo-filme" type="text" inputmode="decimal" maxlength="6" placeholder="58" autocomplete="off" /></p>
+      </div>
+      <p><button class="btn btn-y" type="submit">Criar o link da loja</button></p>
+      <p id="loja-pronto" class="arte-estado" role="status"></p>
+      <p><a id="loja-link" class="arte-link" href="./conferir-arte.html" hidden></a></p>
+      <p class="arte-nota">O nome, o número e o preço vão só dentro do link. A página não guarda nada.</p>
+    </form>
+    <p>Prefere sem os dados da loja? Mande a página como ela é.</p>
     <p><button id="arte-enviar" class="btn btn-c" type="button" hidden>Mandar para um cliente</button></p>
     <p>O <a href="./">AutoRIP</a> faz o resto no computador da impressora: converte as cores, monta o branco e entrega o PRT para o PrintExp.</p>
   </main>

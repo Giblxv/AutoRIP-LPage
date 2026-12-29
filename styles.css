@@ -974,3 +974,7 @@ button.btn-c { background: transparent; }
 .arte-copias { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; color: var(--muted); }
 .arte-copias input { width: 74px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line, #7b8194); border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: center; }
 .arte-copias input[aria-invalid] { border-color: var(--m); }
+.arte-loja { margin: 18px 0 26px; }
+.arte-loja[hidden] { display: none; }
+.arte-link { display: inline-block; min-height: 44px; padding: 10px 0; overflow-wrap: anywhere; }
+.arte-link[hidden] { display: none; }

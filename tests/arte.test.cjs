@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readDpi, readAlpha, writeDpi, review, refuse } = require('../js/arte.js');
+const { readDpi, readAlpha, writeDpi, review, refuse, phone, shopFrom, shopLink } = require('../js/arte.js');
 
 const bytes = (...parts) => Uint8Array.from(parts.flat()).buffer;
 const u32 = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
@@ -57,4 +57,18 @@ test('grava no PNG recortado o DPI que ele mesmo lê', () => {
     assert.ok(Math.abs(readDpi(out.buffer) - dpi) < 0.02);
   }
   assert.deepEqual([...writeDpi(file, 300).subarray(50, 54)], [0x78, 0xa5, 0x3f, 0x76]);
+});
+
+test('o link da loja leva nome, WhatsApp, preço e filme, e recusa o que não serve', () => {
+  const link = shopLink('https://exemplo.test/conferir-arte.html', { name: ' Estampa & Cia ', zap: '(11) 91234-5678', price: '60,00', roll: '58' });
+  assert.deepEqual(shopFrom(new URL(link).search), { name: 'Estampa & Cia', zap: '5511912345678', price: '60,00', roll: '58' });
+  assert.equal(phone('011 91234 5678'), '5511912345678');
+  assert.equal(phone('+351 912 345 678'), '351912345678');
+  for (const bad of ['', '123', 'abc', '1'.repeat(16)]) assert.equal(phone(bad), '');
+  assert.equal(shopFrom('?loja=X'), null);
+  assert.equal(shopFrom('?zap=11912345678'), null);
+  const odd = shopFrom(`?loja=${encodeURIComponent(`<b>${'x'.repeat(80)}`)}&zap=11912345678&preco=-1&filme=9999`);
+  assert.equal(odd.name.length, 40);
+  assert.deepEqual([odd.price, odd.roll], ['', '']);
+  assert.equal(shopFrom(`?loja=${encodeURIComponent('A\u202eB\n C')}&zap=11912345678`).name, 'AB C');
 });

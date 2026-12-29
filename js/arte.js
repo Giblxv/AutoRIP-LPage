@@ -127,15 +127,40 @@
     return 'Escolha uma imagem PNG, JPEG ou WebP.';
   }
 
-  return { readDpi, readAlpha, writeDpi, review, refuse, cm };
+  /** WhatsApp só com números e DDI; vazio quando não dá para ser um telefone. */
+  function phone(text) {
+    const digits = String(text || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (digits.length === 10 || digits.length === 11) return `55${digits}`;
+    return digits.length >= 12 && digits.length <= 15 ? digits : '';
+  }
+
+  /** Loja do endereço (?loja=&zap=&preco=&filme=); null sem nome ou telefone que sirvam. */
+  function shopFrom(search) {
+    const query = new URLSearchParams(search), name = (query.get('loja') || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40), zap = phone(query.get('zap'));
+    if (!name || !zap) return null;
+    const amount = (key, max) => { const text = (query.get(key) || '').trim(); return /^\d{1,5}([.,]\d{1,2})?$/.test(text) && Number(text.replace(',', '.')) > 0 && Number(text.replace(',', '.')) <= max ? text.replace('.', ',') : ''; };
+    return { name, zap, price: amount('preco', 99999), roll: amount('filme', 200) };
+  }
+
+  /** Endereço para a loja mandar aos clientes. */
+  function shopLink(page, { name, zap, price, roll }) {
+    const query = new URLSearchParams({ loja: name.trim().slice(0, 40), zap: phone(zap) });
+    if (price) query.set('preco', price.trim());
+    if (roll) query.set('filme', roll.trim());
+    return `${page}?${query}`;
+  }
+
+  return { readDpi, readAlpha, writeDpi, review, refuse, cm, phone, shopFrom, shopLink };
 });
 
 if (typeof document !== 'undefined') (() => {
-  const { readDpi, readAlpha, writeDpi, review, refuse, cm } = window.AutoRIPArte;
+  const { readDpi, readAlpha, writeDpi, review, refuse, cm, phone, shopFrom, shopLink } = window.AutoRIPArte;
   const $ = (id) => document.getElementById(id);
   const tool = $('ferramenta');
   if (!tool || !window.createImageBitmap || !window.Blob || !Blob.prototype.arrayBuffer) return;
   const number = (window.AUTORIP_SITE || {}).whatsapp || '5511953336229';
+  // Link de uma loja: o pedido do cliente vai para o WhatsApp dela, com o preço e o filme que ela usa.
+  const shop = shopFrom(location.search);
   let art = null, turn = 0, batch = [];
   $('sem-ferramenta').hidden = true;
   tool.hidden = false;
@@ -159,9 +184,11 @@ if (typeof document !== 'undefined') (() => {
     }));
     const wrong = result.answers.filter(({ level }) => level === 'erro').length, mind = result.answers.filter(({ level }) => level === 'aviso').length;
     status(wrong ? `${size}: ${wrong === 1 ? '1 problema' : `${wrong} problemas`} para corrigir antes de imprimir.` : mind ? `${size}: dá para imprimir, com ${mind === 1 ? '1 ponto' : `${mind} pontos`} de atenção.` : `${size}: pronta para imprimir.`);
+    const entry = batch.find(({ file }) => file === art.file);
+    if (entry) { Object.assign(entry, describe(result), { width: $('arte-largura').value }); entry.show(); showOrder(); }
     $('arte-recortar').hidden = !result.answers.some(({ title }) => title === 'Tem sobra vazia em volta');
     const summary = result.answers.map(({ title }) => title).join('; ');
-    $('arte-whatsapp').href = `https://wa.me/${number}?text=${encodeURIComponent(`Olá! Conferi uma arte no site do AutoRIP: ${size}. ${summary}. Pode me ajudar?`)}`;
+    $('arte-whatsapp').href = `https://wa.me/${shop ? shop.zap : number}?text=${encodeURIComponent(`Olá! Conferi uma arte no site do AutoRIP: ${size}. ${summary}. Pode me ajudar?`)}`;
     $('arte-filme').href = `./?largura=${result.used[0].toFixed(1)}&altura=${result.used[1].toFixed(1)}#filme`;
     $('arte-resultado').hidden = false;
   }
@@ -180,34 +207,44 @@ if (typeof document !== 'undefined') (() => {
         try {
           const read = await readArt(file);
           if (mine !== turn) return;
-          const result = review(read, 0), found = result.answers.filter((answer) => answer.level !== 'ok');
-          level = found.some((answer) => answer.level === 'erro') ? 'erro' : found.length ? 'aviso' : 'ok';
-          size = result.used;
+          ({ level, size, line } = describe(review(read, 0)));
           thumb = shrink(read);
-          line = `${cm(result.width)} × ${cm(result.height)} cm. ${found.map(({ title }) => title).join('; ') || 'Pronta para imprimir'}.`;
         } catch (error) { line = 'Não consegui abrir essa imagem.'; }
       }
       if (mine !== turn) return;
-      batch.push({ file, line, level, size, thumb, copies: 1 });
+      batch.push({ file, line, level, size, thumb, copies: 1, width: '' });
     }
     const order = { erro: 0, aviso: 1, ok: 2 };
     batch.sort((a, b) => order[a.level] - order[b.level]);
-    list.replaceChildren(...batch.map((entry) => {
+    renderBatch();
+    showOrder();
+    if (files.length === 1) { open(files[0]); return; }
+    const good = batch.filter(({ level }) => level === 'ok').length, bad = batch.filter(({ level }) => level === 'erro').length;
+    status(`${files.length} artes: ${good} ${good === 1 ? 'pronta' : 'prontas'}, ${files.length - good - bad} com atenção e ${bad} com problema. Toque no nome para ver os detalhes.`);
+  }
+
+  const MARK = { ok: '✓', aviso: '!', erro: '✕' };
+  function describe(result) {
+    const found = result.answers.filter((answer) => answer.level !== 'ok');
+    return { level: found.some((answer) => answer.level === 'erro') ? 'erro' : found.length ? 'aviso' : 'ok', size: result.used,
+      line: `${cm(result.width)} × ${cm(result.height)} cm. ${found.map(({ title }) => title).join('; ') || 'Pronta para imprimir'}.` };
+  }
+
+  function renderBatch() {
+    $('arte-varias').replaceChildren(...batch.map((entry) => {
       const { file, line, level } = entry;
       const item = document.createElement('li'), button = document.createElement('button'), span = document.createElement('span');
       item.className = `arte-${level}`;
       button.type = 'button';
-      button.textContent = `${{ ok: '✓', aviso: '!', erro: '✕' }[level]} ${file.name}`;
+      button.textContent = `${MARK[level]} ${file.name}`;
       button.disabled = Boolean(refuse(file.name, file.type));
       button.addEventListener('click', () => open(file));
       span.textContent = line;
       item.append(button, span);
       if (entry.size) item.append(copiesField(entry));
+      entry.show = () => { item.className = `arte-${entry.level}`; button.textContent = `${MARK[entry.level]} ${file.name}`; span.textContent = entry.line; };
       return item;
     }));
-    showOrder();
-    const good = batch.filter(({ level }) => level === 'ok').length, bad = batch.filter(({ level }) => level === 'erro').length;
-    status(`${files.length} artes: ${good} ${good === 1 ? 'pronta' : 'prontas'}, ${files.length - good - bad} com atenção e ${bad} com problema. Toque no nome para ver os detalhes.`);
   }
 
   function shrink({ canvas, alpha }) {
@@ -272,10 +309,10 @@ if (typeof document !== 'undefined') (() => {
     const lines = ready.filter(({ copies }) => copies).map(({ file, size, copies, level, line }) => `${copies} × ${file.name}: ${cm(size[0])} × ${cm(size[1])} cm${level === 'ok' ? '' : ` (${line.replace(/^.*? cm\. /, '').replace(/\.$/, '')})`}`);
     const shown = lines.slice(0, 30);
     if (lines.length > shown.length) shown.push(`e mais ${lines.length - shown.length} artes`);
-    $('pedido-enviar').href = `https://wa.me/?text=${encodeURIComponent(`Pedido de DTF\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}`)}`;
+    $('pedido-enviar').href = `https://wa.me/${shop ? shop.zap : ''}?text=${encodeURIComponent(`Pedido de DTF${shop ? ` para ${shop.name}` : ''}\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}`)}`;
   }
 
-  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length > 1) openMany(chosen); else if (chosen[0]) { batch = []; $('arte-varias').replaceChildren(); showOrder(); open(chosen[0]); } };
+  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length) openMany(chosen); };
 
   // Mede uma cópia reduzida; a prévia reaproveita o mesmo desenho.
   async function readArt(file, canvas = document.createElement('canvas')) {
@@ -337,6 +374,7 @@ if (typeof document !== 'undefined') (() => {
       canvas.width = fresh.width; canvas.height = fresh.height;
       canvas.getContext('2d').drawImage(fresh, 0, 0);
       art = read;
+      $('arte-largura').value = (batch.find((entry) => entry.file === file) || {}).width || '';
       $('arte-nome').textContent = file.name;
       canvas.setAttribute('aria-label', `Prévia de ${file.name}`);
       show();
@@ -355,6 +393,33 @@ if (typeof document !== 'undefined') (() => {
   ['dragleave', 'drop'].forEach((name) => document.addEventListener(name, (event) => { if (name === 'drop' || !event.relatedTarget) drop.classList.remove('over'); }));
   document.addEventListener('drop', (event) => { event.preventDefault(); pick(event.dataTransfer.files); });
   document.addEventListener('paste', (event) => { pick((event.clipboardData || {}).files || []); });
+
+  if (shop) {
+    $('loja-nome').textContent = shop.name;
+    $('loja-numero').textContent = `+${shop.zap}`;
+    $('loja-aviso').hidden = false;
+    $('pedido-enviar').textContent = `Mandar o pedido para ${shop.name}`;
+    $('arte-whatsapp').textContent = `Tirar uma dúvida com ${shop.name}`;
+    if (shop.price) $('pedido-preco').value = shop.price;
+    if (shop.roll) $('pedido-filme').value = shop.roll;
+  }
+
+  // A loja monta o link dela aqui mesmo; nada é enviado nem guardado.
+  $('loja-montar').hidden = false;
+  $('loja-montar').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const field = (id) => $(id).value.trim(), said = $('loja-pronto'), good = { 'loja-campo-nome': field('loja-campo-nome'), 'loja-campo-zap': phone(field('loja-campo-zap')) };
+    for (const [id, value] of Object.entries(good)) $(id).toggleAttribute('aria-invalid', !value);
+    const missing = Object.keys(good).find((id) => !good[id]);
+    if (missing) { said.textContent = missing === 'loja-campo-nome' ? 'Escreva o nome da loja.' : 'Confira o WhatsApp: DDD e número, só do Brasil sem o 55 ou com o código do país.'; $(missing).focus(); return; }
+    const link = shopLink(document.querySelector('link[rel="canonical"]').href, { name: field('loja-campo-nome'), zap: field('loja-campo-zap'), price: field('loja-campo-preco'), roll: field('loja-campo-filme') });
+    const read = shopFrom(new URL(link).search);
+    if (field('loja-campo-preco') && !read.price) { said.textContent = 'Confira o preço do metro. Exemplo: 60,00.'; $('loja-campo-preco').focus(); return; }
+    if (field('loja-campo-filme') && !read.roll) { said.textContent = 'Confira a largura do filme em centímetros. Exemplo: 58.'; $('loja-campo-filme').focus(); return; }
+    const out = $('loja-link');
+    out.href = link; out.textContent = link; out.hidden = false;
+    try { await navigator.clipboard.writeText(link); said.textContent = 'Link copiado. Mande para os clientes ou ponha na bio da loja.'; } catch (error) { said.textContent = 'Seu link está pronto. Copie o endereço abaixo.'; }
+  });
 
   const share = $('arte-enviar');
   if (navigator.share || navigator.clipboard) {
