@@ -994,3 +994,18 @@ button.btn-c { background: transparent; }
 .custo-partes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 22px; padding: 0; list-style: none; }
 .legal .custo-partes { padding-left: 0; }
 .custo-partes li { padding-left: 12px; border-left: 4px solid var(--c); }
+
+/* Lista do pedido: somar, tirar e mesma quantidade */
+.arte-acoes { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; margin: 0 0 28px; }
+.arte-todas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.arte-todas input { width: 84px; min-height: 48px; padding: 8px 12px; border: 2px solid var(--v); border-radius: 12px; background: var(--paper); color: var(--text); font: inherit; }
+.arte-todas input[aria-invalid] { border-color: var(--m); }
+.arte-varias .arte-tirar { margin-left: 18px; color: var(--muted); font-weight: 500; text-decoration: underline; }
+
+/* Ferramentas grátis, na página principal */
+.tools { width: min(calc(var(--max)), 100%); margin: 0 auto; padding: 72px var(--gutter); }
+@media (max-width: 700px) { .tools { padding-block: 44px; } }
+.tool-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.tool-list a { display: grid; gap: 8px; height: 100%; padding: 22px; border: 2px solid var(--v); border-radius: 18px; background: var(--paper); color: var(--muted); text-decoration: none; align-content: start; }
+.tool-list a:hover { border-color: var(--c); }
+.tool-list strong { color: var(--text); font-size: 1.2rem; }

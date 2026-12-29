@@ -29,6 +29,22 @@ if (typeof document !== 'undefined') (() => {
   const fields = { film: 'custo-filme', inkMl: 'custo-tinta-ml', inkLiter: 'custo-tinta-litro', powderG: 'custo-po-g', powderKg: 'custo-po-kg', hour: 'custo-hora', speed: 'custo-metros', other: 'custo-outros', waste: 'custo-perda', margin: 'custo-margem' };
   const NAMES = { film: 'Filme', ink: 'Tinta', powder: 'Pó', work: 'Trabalho', other: 'Outros', waste: 'Perda' };
 
+  // Quantas peças inteiras cabem num metro de rolo, e quanto cada uma precisa render.
+  function showPiece(perMeter) {
+    $('custo-peca').hidden = !perMeter;
+    const [width, height, roll] = ['peca-largura', 'peca-altura', 'peca-filme'].map((id) => {
+      const text = $(id).value.trim(), value = film.number(text);
+      $(id).toggleAttribute('aria-invalid', text !== '' && !(value > 0 && value <= 300));
+      return value;
+    });
+    const typed = $('peca-largura').value.trim() && $('peca-altura').value.trim(), plan = typed ? film.plan({ film: roll, width, height, copies: 200 }) : null;
+    if (!typed) { $('peca-resposta').textContent = 'Digite o tamanho da peça.'; return; }
+    if (!plan) { $('peca-resposta').textContent = 'Confira as medidas: a peça precisa caber na largura do filme.'; return; }
+    // Peça mais comprida que um metro ocupa a fileira dela; as outras dividem o metro.
+    const each = plan.perMeter ? perMeter / plan.perMeter : perMeter * (plan.height + film.GAP) / 100 / plan.across;
+    $('peca-resposta').textContent = plan.perMeter ? `Cabem ${plan.perMeter} por metro${plan.rotated ? ', com a arte girada' : ''}: cobre pelo menos ${reais(each)} por peça.` : `Cada uma gasta ${(plan.height / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m: cobre pelo menos ${reais(each)} por peça.`;
+  }
+
   function show() {
     const values = {};
     let bad = false;
@@ -49,10 +65,11 @@ if (typeof document !== 'undefined') (() => {
     $('custo-resposta').textContent = bad ? 'Confira o campo marcado: só números. Perda até 90% e margem até 95%.'
       : !ready ? 'Preencha pelo menos o preço do filme para ver o resultado.'
         : `Cobre ${reais(result.price)} por metro. Ele custa ${reais(result.cost)} e sobram ${reais(result.profit)}.${half ? ' O trabalho ficou de fora: falta dizer quantos metros por hora.' : ''}`;
+    showPiece(ready ? result.price : 0);
     $('custo-loja').hidden = !ready;
     if (ready) $('custo-loja').href = `conferir-arte.html#preco=${encodeURIComponent(result.price.toFixed(2).replace('.', ','))}`;
   }
   box.hidden = false;
-  Object.values(fields).forEach((id) => $(id).addEventListener('input', show));
+  [...Object.values(fields), 'peca-largura', 'peca-altura', 'peca-filme'].forEach((id) => $(id).addEventListener('input', show));
   show();
 })();

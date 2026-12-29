@@ -66,6 +66,11 @@
       </div>
       <p id="arte-estado" class="arte-estado" role="status"></p>
       <ul id="arte-varias" class="arte-lista arte-varias" role="list"></ul>
+      <div id="arte-acoes" class="arte-acoes" hidden>
+        <button id="arte-mais" class="btn btn-ghost" type="button">Somar mais artes</button>
+        <input id="arte-mais-arquivo" type="file" multiple hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+        <div id="arte-todas" class="arte-todas" hidden><label for="arte-todas-campo">Mesma quantidade em todas</label><input id="arte-todas-campo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="10" /><button id="arte-todas-aplicar" class="btn btn-ghost" type="button">Aplicar</button></div>
+      </div>
       <section id="arte-pedido" class="arte-pedido" aria-labelledby="pedido-titulo" hidden>
         <h2 id="pedido-titulo">Quanto filme o pedido gasta</h2>
         <div class="arte-campos">
@@ -125,7 +130,7 @@
       <dd>Partes meio transparentes são as que mais mudam no tecido. Faça uma prova antes de produzir a quantidade.</dd>
     </dl>
 
-    <h2>Tem uma loja?</h2>
+    <h2 id="loja">Tem uma loja?</h2>
     <p>Monte o link da sua loja. O cliente confere as artes, vê o total e manda o pedido pronto para o seu WhatsApp. Não sabe o preço? <a href="quanto-cobrar.html">Faça a conta do metro</a>.</p>
     <form id="loja-montar" class="arte-loja" hidden>
       <div class="arte-campos">
@@ -133,6 +138,7 @@
         <p class="film-field"><label for="loja-campo-zap">WhatsApp com DDD</label><input id="loja-campo-zap" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="DDD e número" /></p>
         <p class="film-field"><label for="loja-campo-preco">Preço do metro, em R$ (opcional)</label><input id="loja-campo-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
         <p class="film-field"><label for="loja-campo-filme">Largura do filme, em cm (opcional)</label><input id="loja-campo-filme" type="text" inputmode="decimal" maxlength="6" placeholder="58" autocomplete="off" /></p>
+        <p class="film-field"><label for="loja-campo-minimo">Pedido mínimo, em R$ (opcional)</label><input id="loja-campo-minimo" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 25,00" autocomplete="off" /></p>
       </div>
       <p><button class="btn btn-y" type="submit">Criar o link da loja</button></p>
       <p id="loja-pronto" class="arte-estado" role="status"></p>

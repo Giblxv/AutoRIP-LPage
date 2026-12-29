@@ -73,3 +73,9 @@ test('o link da loja leva nome, WhatsApp, preço e filme, e recusa o que não se
   assert.deepEqual([odd.price, odd.roll], ['', '']);
   assert.equal(shopFrom(`?loja=${encodeURIComponent('A\u202eB\n C')}&zap=11912345678`).name, 'AB C');
 });
+
+test('o pedido mínimo da loja vai no link e volta igual', () => {
+  const link = shopLink('https://exemplo.test/a.html', { name: 'Loja', zap: '11912345678', price: '60', roll: '', least: '25,00' });
+  assert.equal(shopFrom(new URL(link).hash.slice(1)).least, '25,00');
+  assert.equal(shopFrom('loja=X&zap=11912345678&minimo=abc').least, undefined);
+});

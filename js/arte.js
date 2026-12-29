@@ -139,14 +139,16 @@
     const query = new URLSearchParams(search), name = (query.get('loja') || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40), zap = phone(query.get('zap'));
     if (!name || !zap) return null;
     const amount = (key, max) => { const text = (query.get(key) || '').trim(); return /^\d{1,5}([.,]\d{1,2})?$/.test(text) && Number(text.replace(',', '.')) > 0 && Number(text.replace(',', '.')) <= max ? text.replace('.', ',') : ''; };
-    return { name, zap, price: amount('preco', 99999), roll: amount('filme', 200) };
+    const shop = { name, zap, price: amount('preco', 99999), roll: amount('filme', 200) }, least = amount('minimo', 99999);
+    return least ? { ...shop, least } : shop;
   }
 
   /** Endereço para a loja mandar aos clientes. */
-  function shopLink(page, { name, zap, price, roll }) {
+  function shopLink(page, { name, zap, price, roll, least }) {
     const query = new URLSearchParams({ loja: name.trim().slice(0, 40), zap: phone(zap) });
     if (price) query.set('preco', price.trim());
     if (roll) query.set('filme', roll.trim());
+    if (least) query.set('minimo', least.trim());
     return `${page}#${query}`;                         // depois do #, nem o servidor da página recebe
   }
 
@@ -198,12 +200,12 @@ if (typeof document !== 'undefined') (() => {
   }
 
   // Várias artes de uma vez (o pedido inteiro do cliente): uma linha por arquivo, a pior primeiro.
-  async function openMany(files) {
+  async function openMany(files, kept = []) {
     const mine = ++turn, list = $('arte-varias');
     art = null;
     $('arte-resultado').hidden = true;
-    list.replaceChildren();
-    batch = [];
+    if (!kept.length) list.replaceChildren();
+    batch = [...kept];
     for (const [index, file] of files.entries()) {
       status(`Conferindo ${index + 1} de ${files.length}…`);
       let line = refuse(file.name, file.type), level = 'erro', size = null, thumb = null;
@@ -222,7 +224,12 @@ if (typeof document !== 'undefined') (() => {
     batch.sort((a, b) => order[a.level] - order[b.level]);
     renderBatch();
     showOrder();
-    if (files.length === 1) { open(files[0]); return; }
+    if (batch.length === 1) { open(files[0]); return; }
+    sayBatch();
+  }
+
+  function sayBatch() {
+    const files = batch;
     const good = batch.filter(({ level }) => level === 'ok').length, bad = batch.filter(({ level }) => level === 'erro').length;
     status(`${files.length} artes: ${good} ${good === 1 ? 'pronta' : 'prontas'}, ${files.length - good - bad} com atenção e ${bad} com problema. Toque no nome para ver os detalhes.`);
   }
@@ -235,6 +242,8 @@ if (typeof document !== 'undefined') (() => {
   }
 
   function renderBatch() {
+    $('arte-acoes').hidden = !batch.length;
+    $('arte-todas').hidden = batch.filter(({ size }) => size).length < 2;
     $('arte-varias').replaceChildren(...batch.map((entry) => {
       const { file, line, level } = entry;
       const item = document.createElement('li'), button = document.createElement('button'), span = document.createElement('span');
@@ -246,6 +255,23 @@ if (typeof document !== 'undefined') (() => {
       span.textContent = line;
       item.append(button, span);
       if (entry.size) item.append(copiesField(entry));
+      if (batch.length > 1) {
+        const drop = document.createElement('button');
+        drop.type = 'button';
+        drop.className = 'arte-tirar';
+        drop.textContent = 'Tirar da lista';
+        drop.setAttribute('aria-label', `Tirar da lista: ${file.name}`);
+        drop.addEventListener('click', () => {
+          const at = batch.indexOf(entry);
+          batch.splice(at, 1);
+          if (art && art.file === entry.file) { art = null; $('arte-resultado').hidden = true; }
+          renderBatch();
+          showOrder();
+          sayBatch();
+          (document.querySelectorAll('.arte-tirar')[Math.min(at, batch.length - 1)] || $('arte-mais')).focus();
+        });
+        item.append(drop);
+      }
       entry.show = () => { item.className = `arte-${entry.level}`; button.textContent = `${MARK[entry.level]} ${file.name}`; span.textContent = entry.line; };
       return item;
     }));
@@ -293,8 +319,9 @@ if (typeof document !== 'undefined') (() => {
       return;
     }
     const meters = (result.cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const money = result.cost ? result.cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
-    answer.textContent = `${result.pieces} ${result.pieces === 1 ? 'peça gasta' : 'peças gastam'} ${meters} m de filme${money ? `, ${money}` : ''}. ${Math.round(result.used * 100)}% do filme fica com arte.`;
+    const least = shop && shop.least ? film.number(shop.least) : 0, small = result.cost > 0 && result.cost < least;
+    const reais = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), money = result.cost ? reais(Math.max(result.cost, least)) : '';
+    answer.textContent = `${result.pieces} ${result.pieces === 1 ? 'peça gasta' : 'peças gastam'} ${meters} m de filme${money && !small ? `, ${money}` : ''}. ${Math.round(result.used * 100)}% do filme fica com arte.${small ? ` Daria ${reais(result.cost)}, mas o pedido mínimo da loja é ${money}.` : ''}`;
     const scale = Math.min(720 / roll, 12000 / result.cm);
     canvas.width = Math.round(roll * scale); canvas.height = Math.round(result.cm * scale);
     canvas.setAttribute('aria-label', `Desenho do pedido no rolo: ${result.pieces} peças em ${meters} metros`);
@@ -315,11 +342,15 @@ if (typeof document !== 'undefined') (() => {
     const shown = lines.slice(0, 30);
     if (lines.length > shown.length) shown.push(`e mais ${lines.length - shown.length} artes`);
     const said = (id) => $(id).value.replace(/\s+/g, ' ').trim(), who = said('pedido-nome'), note = said('pedido-obs');
-    orderText = `Pedido de DTF${shop ? ` para ${shop.name}` : ''}${who ? `\nCliente: ${who}` : ''}\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}` : ''}${note ? `\nObservação: ${note}` : ''}`;
+    orderText = `Pedido de DTF${shop ? ` para ${shop.name}` : ''}${who ? `\nCliente: ${who}` : ''}\n${shown.join('\n')}\n\nFilme: ${meters} m em rolo de ${roll.toLocaleString('pt-BR')} cm${money ? `\nTotal: ${money}${small ? ' (pedido mínimo)' : ''}` : ''}${note ? `\nObservação: ${note}` : ''}`;
     $('pedido-enviar').href = `https://wa.me/${shop ? shop.zap : ''}?text=${encodeURIComponent(orderText)}`;
   }
 
-  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length) openMany(chosen); };
+  const pick = (files, more) => {
+    const kept = more ? batch : [], chosen = [...files].slice(0, 50 - kept.length);
+    if (chosen.length) openMany(chosen, kept);
+    else if (kept.length >= 50) status('A lista vai até 50 artes. Tire alguma ou faça outro pedido.');
+  };
 
   // Mede uma cópia reduzida; a prévia reaproveita o mesmo desenho.
   async function readArt(file, canvas = document.createElement('canvas')) {
@@ -426,6 +457,17 @@ if (typeof document !== 'undefined') (() => {
   }
 
   $('arte-arquivo').addEventListener('change', (event) => { pick(event.target.files); event.target.value = ''; });
+  $('arte-mais-arquivo').addEventListener('change', (event) => { pick([...event.target.files], true); event.target.value = ''; });
+  $('arte-mais').addEventListener('click', () => $('arte-mais-arquivo').click());
+  $('arte-todas-aplicar').addEventListener('click', () => {
+    const text = $('arte-todas-campo').value.trim(), good = /^\d{1,3}$/.test(text) && Number(text) > 0;
+    $('arte-todas-campo').toggleAttribute('aria-invalid', !good);
+    if (!good) { status('Digite a quantidade para todas, de 1 a 999.'); return; }
+    batch.forEach((entry) => { if (entry.size) entry.copies = Number(text); });
+    renderBatch();
+    showOrder();
+    sayBatch();
+  });
   $('arte-recortar').addEventListener('click', crop);
   $('arte-fundo-tirar').addEventListener('click', clearBackground);
   $('arte-fundo-baixar').addEventListener('click', () => save(art.file, art.file.name));
@@ -496,10 +538,11 @@ if (typeof document !== 'undefined') (() => {
     for (const [id, value] of Object.entries(good)) $(id).toggleAttribute('aria-invalid', !value);
     const missing = Object.keys(good).find((id) => !good[id]);
     if (missing) { said.textContent = missing === 'loja-campo-nome' ? 'Escreva o nome da loja.' : 'Confira o WhatsApp: DDD e número, só do Brasil sem o 55 ou com o código do país.'; $(missing).focus(); return; }
-    const link = shopLink(document.querySelector('link[rel="canonical"]').href, { name: field('loja-campo-nome'), zap: field('loja-campo-zap'), price: field('loja-campo-preco'), roll: field('loja-campo-filme') });
+    const link = shopLink(document.querySelector('link[rel="canonical"]').href, { name: field('loja-campo-nome'), zap: field('loja-campo-zap'), price: field('loja-campo-preco'), roll: field('loja-campo-filme'), least: field('loja-campo-minimo') });
     const read = shopFrom(new URL(link).hash.slice(1));
     if (field('loja-campo-preco') && !read.price) { said.textContent = 'Confira o preço do metro. Exemplo: 60,00.'; $('loja-campo-preco').focus(); return; }
     if (field('loja-campo-filme') && !read.roll) { said.textContent = 'Confira a largura do filme em centímetros. Exemplo: 58.'; $('loja-campo-filme').focus(); return; }
+    if (field('loja-campo-minimo') && !read.least) { said.textContent = 'Confira o pedido mínimo, em reais. Exemplo: 25,00.'; $('loja-campo-minimo').focus(); return; }
     const out = $('loja-link');
     out.href = link; out.textContent = link; out.hidden = false;
     poster = { name: read.name, link };

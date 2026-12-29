@@ -71,6 +71,15 @@
       </form>
       <p id="custo-resposta" class="arte-estado" role="status"></p>
       <ul id="custo-partes" class="custo-partes" role="list" aria-label="O que entra no custo de um metro"></ul>
+      <div id="custo-peca" hidden>
+        <h2>E por peça?</h2>
+        <div class="arte-campos">
+          <p class="film-field"><label for="peca-largura">Largura da peça (cm)</label><input id="peca-largura" type="text" inputmode="decimal" maxlength="6" placeholder="Ex.: 28" autocomplete="off" /></p>
+          <p class="film-field"><label for="peca-altura">Altura da peça (cm)</label><input id="peca-altura" type="text" inputmode="decimal" maxlength="6" placeholder="Ex.: 35" autocomplete="off" /></p>
+          <p class="film-field"><label for="peca-filme">Largura útil do filme (cm)</label><input id="peca-filme" type="text" inputmode="decimal" maxlength="6" value="58" autocomplete="off" /></p>
+        </div>
+        <p id="peca-resposta" class="arte-estado" role="status"></p>
+      </div>
       <p><a id="custo-loja" class="btn btn-c" href="conferir-arte.html" hidden>Criar o link da loja com esse preço</a></p>
       <p class="arte-nota">Os exemplos são só para mostrar o formato, não são preços de mercado. Nada do que você digita sai desta página.</p>
     </section>
