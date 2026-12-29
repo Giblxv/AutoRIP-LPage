@@ -38,6 +38,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
 body {
   margin: 0;
@@ -978,3 +979,6 @@ button.btn-c { background: transparent; }
 .arte-loja[hidden] { display: none; }
 .arte-link { display: inline-block; min-height: 44px; padding: 10px 0; overflow-wrap: anywhere; }
 .arte-link[hidden] { display: none; }
+.arte-marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); }
+.arte-marca input { flex: none; width: 24px; min-height: 24px; height: 24px; margin: 10px 0; accent-color: var(--c); }
+#arte-fundo-caixa[hidden] { display: none; }

@@ -94,6 +94,11 @@
           <p class="arte-medida"><span id="arte-medida"></span></p>
           <div class="film-field"><label for="arte-largura">Largura para imprimir (cm)</label><input id="arte-largura" type="text" inputmode="decimal" autocomplete="off" placeholder="a do arquivo" /></div>
           <ul id="arte-lista" class="arte-lista" role="list"></ul>
+          <div id="arte-fundo-caixa" hidden>
+            <p><button id="arte-fundo-tirar" class="btn btn-y" type="button">Tirar o fundo de uma cor só</button></p>
+            <p><label class="arte-marca"><input id="arte-fundo-dentro" type="checkbox" /> Tirar também dentro de letras e buracos</label></p>
+          </div>
+          <p><button id="arte-fundo-baixar" class="btn btn-y" type="button" hidden>Baixar sem o fundo</button></p>
           <p><button id="arte-recortar" class="btn btn-y" type="button" hidden>Baixar sem a sobra</button></p>
           <p><a id="arte-filme" class="btn btn-c" href="./#filme">Ver quanto filme gasta</a></p>
           <p><a id="arte-whatsapp" class="btn btn-ghost" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Tirar uma dúvida no WhatsApp</a></p>
@@ -108,7 +113,7 @@
       <dt>Resolução</dt>
       <dd>De 250 dpi para cima fica nítida. Entre 150 e 250 serve para arte grande, vista de longe. Abaixo de 150, a borda serrilha.</dd>
       <dt>Fundo transparente de verdade</dt>
-      <dd>Fundo branco também imprime. JPEG nunca tem transparência: use PNG.</dd>
+      <dd>Fundo branco também imprime. JPEG nunca tem transparência: use PNG. Se o fundo é de uma cor só, a ferramenta acima tira.</dd>
       <dt>Sobra em volta</dt>
       <dd>Filme vazio custa igual ao impresso. Recorte a arte rente ao desenho.</dd>
       <dt>Sombra, brilho e esfumado</dt>
@@ -149,6 +154,7 @@
   </footer>
   <script src="js/config.js" defer></script>
   <script src="js/film.js" defer></script>
+  <script src="js/fundo.js" defer></script>
   <script src="js/arte.js" defer></script>
 </body>
 </html>

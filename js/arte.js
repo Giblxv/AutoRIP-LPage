@@ -186,6 +186,8 @@ if (typeof document !== 'undefined') (() => {
     status(wrong ? `${size}: ${wrong === 1 ? '1 problema' : `${wrong} problemas`} para corrigir antes de imprimir.` : mind ? `${size}: dá para imprimir, com ${mind === 1 ? '1 ponto' : `${mind} pontos`} de atenção.` : `${size}: pronta para imprimir.`);
     const entry = batch.find(({ file }) => file === art.file);
     if (entry) { Object.assign(entry, describe(result), { width: $('arte-largura').value }); entry.show(); showOrder(); }
+    $('arte-fundo-caixa').hidden = !(art.plain && art.alpha.opaque);
+    $('arte-fundo-baixar').hidden = !(entry && entry.cleared);
     $('arte-recortar').hidden = !result.answers.some(({ title }) => title === 'Tem sobra vazia em volta');
     const summary = result.answers.map(({ title }) => title).join('; ');
     $('arte-whatsapp').href = `https://wa.me/${shop ? shop.zap : number}?text=${encodeURIComponent(`Olá! Conferi uma arte no site do AutoRIP: ${size}. ${summary}. Pode me ajudar?`)}`;
@@ -325,7 +327,8 @@ if (typeof document !== 'undefined') (() => {
       context.drawImage(image, 0, 0, w, h);
       const pixels = context.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
       for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
-      return { file, width, height, dpi, canvas, alpha: readAlpha(alpha, w, h) };
+      const plain = Boolean(window.AutoRIPFundo && width * height <= window.AutoRIPFundo.MAX_PIXELS && window.AutoRIPFundo.background(pixels, w, h));
+      return { file, width, height, dpi, canvas, plain, alpha: readAlpha(alpha, w, h) };
     } finally {
       image.close();
     }
@@ -348,17 +351,51 @@ if (typeof document !== 'undefined') (() => {
       if (!blob) throw new Error('sem memória');
       const typed = Number($('arte-largura').value.trim().replace(',', '.'));
       const dpi = typed > 0 && typed <= 300 ? mine.width * 2.54 / typed : mine.dpi >= 30 && mine.dpi <= 2400 ? mine.dpi : 300;
-      const url = URL.createObjectURL(new Blob([writeDpi(new Uint8Array(await blob.arrayBuffer()), dpi)], { type: 'image/png' }));
-      const link = Object.assign(document.createElement('a'), { href: url, download: `${mine.file.name.replace(/\.[a-z0-9]+$/i, '')}-recortada.png` });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      save(new Blob([writeDpi(new Uint8Array(await blob.arrayBuffer()), dpi)], { type: 'image/png' }), `${mine.file.name.replace(/\.[a-z0-9]+$/i, '')}-recortada.png`);
     } catch (error) {
       status('Este aparelho não deu conta de recortar uma arte tão grande. Recorte no programa de desenho.');
     }
     button.disabled = false;
     button.textContent = label;
+  }
+
+  // Troca a arte da lista por uma versão sem o fundo; o pedido, a prévia e os avisos seguem com ela.
+  async function clearBackground() {
+    const button = $('arte-fundo-tirar'), label = button.textContent, mine = art, entry = batch.find(({ file }) => file === mine.file);
+    button.disabled = true;
+    button.textContent = 'Tirando o fundo…';
+    await new Promise((done) => setTimeout(done, 30));
+    try {
+      const image = await createImageBitmap(mine.file), canvas = document.createElement('canvas');
+      canvas.width = mine.width; canvas.height = mine.height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      image.close();
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      if (!window.AutoRIPFundo.remove(pixels.data, canvas.width, canvas.height, $('arte-fundo-dentro').checked)) throw new Error('sem fundo');
+      context.putImageData(pixels, 0, 0);
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+      const dpi = mine.dpi >= 30 && mine.dpi <= 2400 ? mine.dpi : 300, bytes = writeDpi(new Uint8Array(await blob.arrayBuffer()), dpi);
+      if (art !== mine) return;
+      const file = new File([bytes], `${mine.file.name.replace(/\.[a-z0-9]+$/i, '')}-sem-fundo.png`, { type: 'image/png' }), read = await readArt(file);
+      Object.assign(entry, { file, cleared: true, thumb: shrink(read) }, describe(review(read, Number(entry.width.replace(',', '.')) || 0)));
+      renderBatch();
+      showOrder();
+      await open(file);
+    } catch (error) {
+      status('Não consegui tirar o fundo desta arte. Tire no programa de desenho.');
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  function save(blob, name) {
+    const url = URL.createObjectURL(blob), link = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
   async function open(file) {
@@ -385,6 +422,8 @@ if (typeof document !== 'undefined') (() => {
 
   $('arte-arquivo').addEventListener('change', (event) => { pick(event.target.files); event.target.value = ''; });
   $('arte-recortar').addEventListener('click', crop);
+  $('arte-fundo-tirar').addEventListener('click', clearBackground);
+  $('arte-fundo-baixar').addEventListener('click', () => save(art.file, art.file.name));
   for (const id of ['pedido-filme', 'pedido-preco']) $(id).addEventListener('input', showOrder);
   $('arte-largura').addEventListener('input', show);
   document.querySelectorAll('[name="tecido"]').forEach((radio) => radio.addEventListener('change', () => { $('arte-fundo').dataset.tecido = radio.value; }));
