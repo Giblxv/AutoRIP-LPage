@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readDpi, readAlpha, review, refuse } = require('../js/arte.js');
+const { readDpi, readAlpha, writeDpi, review, refuse } = require('../js/arte.js');
 
 const bytes = (...parts) => Uint8Array.from(parts.flat()).buffer;
 const u32 = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
@@ -47,4 +47,14 @@ test('explica por que um arquivo não abre', () => {
   for (const [name, says] of [['logo.PDF', /PDF não entra direto/], ['arte.cdr', /CDR/], ['a.tiff', /lê TIFF/], ['IMG_1.HEIC', /HEIC/], ['nota.docx', /Escolha uma imagem/], ['', /Escolha/]]) assert.match(refuse(name, ''), says);
   for (const name of ['a.png', 'B.JPG', 'c.jpeg', 'd.webp']) assert.equal(refuse(name, ''), '');
   assert.equal(refuse('colada', 'image/png'), '');
+});
+
+test('grava no PNG recortado o DPI que ele mesmo lê', () => {
+  const file = new Uint8Array(png([[u32(0), ascii('IDAT'), u32(0)].flat()]));
+  for (const dpi of [72, 150, 300, 599.5]) {
+    const out = writeDpi(file, dpi);
+    assert.equal(out.length, file.length + 21);
+    assert.ok(Math.abs(readDpi(out.buffer) - dpi) < 0.02);
+  }
+  assert.deepEqual([...writeDpi(file, 300).subarray(50, 54)], [0x78, 0xa5, 0x3f, 0x76]);
 });

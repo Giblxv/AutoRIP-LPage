@@ -15,5 +15,27 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Conferir uma arte",
+      "url": "./conferir-arte.html",
+      "icons": [
+        {
+          "src": "images/brand-mark.png",
+          "sizes": "256x256"
+        }
+      ]
+    },
+    {
+      "name": "Primeiros passos",
+      "url": "./guia.html",
+      "icons": [
+        {
+          "src": "images/brand-mark.png",
+          "sizes": "256x256"
+        }
+      ]
+    }
   ]
 }

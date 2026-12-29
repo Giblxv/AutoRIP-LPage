@@ -14,13 +14,13 @@
   <meta property="og:url" content="https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html" />
   <meta property="og:title" content="Confira sua arte para DTF" />
   <meta property="og:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
-  <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
-  <meta property="og:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
+  <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og-arte.jpg" />
+  <meta property="og:image:alt" content="Confira sua arte antes de imprimir: tamanho, resolução, fundo e sobra" />
   <meta property="og:site_name" content="AutoRIP" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Confira sua arte para DTF" />
   <meta name="twitter:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
-  <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og-arte.jpg" />
   <link rel="icon" type="image/png" sizes="256x256" href="images/brand-mark.png" />
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
@@ -59,10 +59,11 @@
     <section id="ferramenta" class="arte-ferramenta" aria-label="Conferir uma arte" hidden>
       <div class="arte-soltar" id="arte-soltar">
         <label class="btn btn-y" for="arte-arquivo">Escolher a arte</label>
-        <input id="arte-arquivo" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
-        <p>PNG, JPEG ou WebP. No computador, também dá para arrastar ou colar aqui.</p>
+        <input id="arte-arquivo" class="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+        <p>PNG, JPEG ou WebP, uma ou várias. No computador, também dá para arrastar ou colar aqui.</p>
       </div>
       <p id="arte-estado" class="arte-estado" role="status"></p>
+      <ul id="arte-varias" class="arte-lista arte-varias" role="list"></ul>
       <div id="arte-resultado" class="arte-resultado" hidden>
         <figure>
           <div id="arte-fundo" class="arte-fundo" data-tecido="xadrez"><canvas id="arte-desenho" role="img" aria-label="Prévia da arte"></canvas></div>
@@ -80,6 +81,7 @@
           <p class="arte-medida"><span id="arte-medida"></span></p>
           <div class="film-field"><label for="arte-largura">Largura para imprimir (cm)</label><input id="arte-largura" type="text" inputmode="decimal" autocomplete="off" placeholder="a do arquivo" /></div>
           <ul id="arte-lista" class="arte-lista" role="list"></ul>
+          <p><button id="arte-recortar" class="btn btn-y" type="button" hidden>Baixar sem a sobra</button></p>
           <p><a id="arte-filme" class="btn btn-c" href="./#filme">Ver quanto filme gasta</a></p>
           <p><a id="arte-whatsapp" class="btn btn-ghost" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Tirar uma dúvida no WhatsApp</a></p>
         </div>

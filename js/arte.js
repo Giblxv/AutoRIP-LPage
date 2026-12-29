@@ -72,6 +72,25 @@
     };
   }
 
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  /** Grava o DPI num PNG recém-gerado: sem isso a arte recortada abriria no RIP com outro tamanho. */
+  function writeDpi(png, dpi) {
+    const chunk = new Uint8Array(21), view = new DataView(chunk.buffer), perMeter = Math.round(dpi / 0.0254);
+    view.setUint32(0, 9);
+    chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+    view.setUint32(8, perMeter);
+    view.setUint32(12, perMeter);
+    chunk[16] = 1;
+    let crc = 0xffffffff;
+    for (let i = 4; i < 17; i++) crc = crcTable[(crc ^ chunk[i]) & 255] ^ (crc >>> 8);
+    view.setUint32(17, (crc ^ 0xffffffff) >>> 0);
+    const out = new Uint8Array(png.length + 21);
+    out.set(png.subarray(0, 33));
+    out.set(chunk, 33);
+    out.set(png.subarray(33), 54);
+    return out;
+  }
+
   const cm = (value) => value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   /** Transforma as medidas em respostas: cada uma com nível (ok, aviso, erro), título e o que fazer. */
@@ -108,16 +127,16 @@
     return 'Escolha uma imagem PNG, JPEG ou WebP.';
   }
 
-  return { readDpi, readAlpha, review, refuse, cm };
+  return { readDpi, readAlpha, writeDpi, review, refuse, cm };
 });
 
 if (typeof document !== 'undefined') (() => {
-  const { readDpi, readAlpha, review, refuse, cm } = window.AutoRIPArte;
+  const { readDpi, readAlpha, writeDpi, review, refuse, cm } = window.AutoRIPArte;
   const $ = (id) => document.getElementById(id);
   const tool = $('ferramenta');
   if (!tool || !window.createImageBitmap || !window.Blob || !Blob.prototype.arrayBuffer) return;
   const number = (window.AUTORIP_SITE || {}).whatsapp || '5511953336229';
-  let art = null, turn = 0;
+  let art = null, turn = 0, batch = [];
   $('sem-ferramenta').hidden = true;
   tool.hidden = false;
 
@@ -140,10 +159,99 @@ if (typeof document !== 'undefined') (() => {
     }));
     const wrong = result.answers.filter(({ level }) => level === 'erro').length, mind = result.answers.filter(({ level }) => level === 'aviso').length;
     status(wrong ? `${size}: ${wrong === 1 ? '1 problema' : `${wrong} problemas`} para corrigir antes de imprimir.` : mind ? `${size}: dá para imprimir, com ${mind === 1 ? '1 ponto' : `${mind} pontos`} de atenção.` : `${size}: pronta para imprimir.`);
+    $('arte-recortar').hidden = !result.answers.some(({ title }) => title === 'Tem sobra vazia em volta');
     const summary = result.answers.map(({ title }) => title).join('; ');
     $('arte-whatsapp').href = `https://wa.me/${number}?text=${encodeURIComponent(`Olá! Conferi uma arte no site do AutoRIP: ${size}. ${summary}. Pode me ajudar?`)}`;
     $('arte-filme').href = `./?largura=${result.used[0].toFixed(1)}&altura=${result.used[1].toFixed(1)}#filme`;
     $('arte-resultado').hidden = false;
+  }
+
+  // Várias artes de uma vez (o pedido inteiro do cliente): uma linha por arquivo, a pior primeiro.
+  async function openMany(files) {
+    const mine = ++turn, list = $('arte-varias');
+    art = null;
+    $('arte-resultado').hidden = true;
+    list.replaceChildren();
+    batch = [];
+    for (const [index, file] of files.entries()) {
+      status(`Conferindo ${index + 1} de ${files.length}…`);
+      let line = refuse(file.name, file.type), level = 'erro';
+      if (!line) {
+        try {
+          const read = await readArt(file);
+          if (mine !== turn) return;
+          const result = review(read, 0), found = result.answers.filter((answer) => answer.level !== 'ok');
+          level = found.some((answer) => answer.level === 'erro') ? 'erro' : found.length ? 'aviso' : 'ok';
+          line = `${cm(result.width)} × ${cm(result.height)} cm. ${found.map(({ title }) => title).join('; ') || 'Pronta para imprimir'}.`;
+        } catch (error) { line = 'Não consegui abrir essa imagem.'; }
+      }
+      if (mine !== turn) return;
+      batch.push({ file, line, level });
+    }
+    const order = { erro: 0, aviso: 1, ok: 2 };
+    batch.sort((a, b) => order[a.level] - order[b.level]);
+    list.replaceChildren(...batch.map(({ file, line, level }) => {
+      const item = document.createElement('li'), button = document.createElement('button'), span = document.createElement('span');
+      item.className = `arte-${level}`;
+      button.type = 'button';
+      button.textContent = `${{ ok: '✓', aviso: '!', erro: '✕' }[level]} ${file.name}`;
+      button.disabled = Boolean(refuse(file.name, file.type));
+      button.addEventListener('click', () => open(file));
+      span.textContent = line;
+      item.append(button, span);
+      return item;
+    }));
+    const good = batch.filter(({ level }) => level === 'ok').length, bad = batch.filter(({ level }) => level === 'erro').length;
+    status(`${files.length} artes: ${good} ${good === 1 ? 'pronta' : 'prontas'}, ${files.length - good - bad} com atenção e ${bad} com problema. Toque no nome para ver os detalhes.`);
+  }
+
+  const pick = (files) => { const chosen = [...files].slice(0, 50); if (chosen.length > 1) openMany(chosen); else if (chosen[0]) { $('arte-varias').replaceChildren(); open(chosen[0]); } };
+
+  // Mede uma cópia reduzida; a prévia reaproveita o mesmo desenho.
+  async function readArt(file, canvas = document.createElement('canvas')) {
+    const dpi = readDpi(await file.slice(0, 262144).arrayBuffer()), image = await createImageBitmap(file);
+    try {
+      const { width, height } = image, scale = Math.min(1, 1200 / Math.max(width, height));
+      const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+      canvas.width = w; canvas.height = h;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0, w, h);
+      const pixels = context.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
+      return { file, width, height, dpi, alpha: readAlpha(alpha, w, h) };
+    } finally {
+      image.close();
+    }
+  }
+
+  // Recorta a sobra na resolução original e mantém o tamanho em centímetros.
+  async function crop() {
+    const button = $('arte-recortar'), label = button.textContent, mine = art;
+    button.disabled = true;
+    button.textContent = 'Recortando…';
+    try {
+      const image = await createImageBitmap(mine.file), [l, t, r, b] = mine.alpha.box, edge = Math.ceil(Math.max(mine.width, mine.height) / 1200);
+      const x = Math.max(0, Math.floor(l * mine.width) - edge), y = Math.max(0, Math.floor(t * mine.height) - edge);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(mine.width, Math.ceil(r * mine.width) + edge) - x;
+      canvas.height = Math.min(mine.height, Math.ceil(b * mine.height) + edge) - y;
+      canvas.getContext('2d').drawImage(image, -x, -y);
+      image.close();
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+      if (!blob) throw new Error('sem memória');
+      const typed = Number($('arte-largura').value.trim().replace(',', '.'));
+      const dpi = typed > 0 && typed <= 300 ? mine.width * 2.54 / typed : mine.dpi >= 30 && mine.dpi <= 2400 ? mine.dpi : 300;
+      const url = URL.createObjectURL(new Blob([writeDpi(new Uint8Array(await blob.arrayBuffer()), dpi)], { type: 'image/png' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: `${mine.file.name.replace(/\.[a-z0-9]+$/i, '')}-recortada.png` });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (error) {
+      status('Este aparelho não deu conta de recortar uma arte tão grande. Recorte no programa de desenho.');
+    }
+    button.disabled = false;
+    button.textContent = label;
   }
 
   async function open(file) {
@@ -152,37 +260,30 @@ if (typeof document !== 'undefined') (() => {
     $('arte-resultado').hidden = true;
     if (reason) { status(reason); return; }
     status('Conferindo a arte…');
-    let image;
     try {
-      const dpi = readDpi(await file.slice(0, 262144).arrayBuffer());
-      image = await createImageBitmap(file);
+      const fresh = document.createElement('canvas'), read = await readArt(file, fresh);
       if (mine !== turn) return;
-      const { width, height } = image, scale = Math.min(1, 1200 / Math.max(width, height));
-      const canvas = $('arte-desenho'), w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
-      canvas.width = w; canvas.height = h;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      context.drawImage(image, 0, 0, w, h);
-      const pixels = context.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
-      for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
-      art = { width, height, dpi, alpha: readAlpha(alpha, w, h) };
+      const canvas = $('arte-desenho');
+      canvas.width = fresh.width; canvas.height = fresh.height;
+      canvas.getContext('2d').drawImage(fresh, 0, 0);
+      art = read;
       $('arte-nome').textContent = file.name;
       canvas.setAttribute('aria-label', `Prévia de ${file.name}`);
       show();
     } catch (error) {
       if (mine === turn) status('Não consegui abrir essa imagem. Ela pode estar incompleta ou ser grande demais para este aparelho.');
-    } finally {
-      if (image) image.close();
     }
   }
 
-  $('arte-arquivo').addEventListener('change', (event) => { const [file] = event.target.files; if (file) open(file); event.target.value = ''; });
+  $('arte-arquivo').addEventListener('change', (event) => { pick(event.target.files); event.target.value = ''; });
+  $('arte-recortar').addEventListener('click', crop);
   $('arte-largura').addEventListener('input', show);
   document.querySelectorAll('[name="tecido"]').forEach((radio) => radio.addEventListener('change', () => { $('arte-fundo').dataset.tecido = radio.value; }));
   const drop = $('arte-soltar');
   ['dragenter', 'dragover'].forEach((name) => document.addEventListener(name, (event) => { event.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((name) => document.addEventListener(name, (event) => { if (name === 'drop' || !event.relatedTarget) drop.classList.remove('over'); }));
-  document.addEventListener('drop', (event) => { event.preventDefault(); const [file] = event.dataTransfer.files; if (file) open(file); });
-  document.addEventListener('paste', (event) => { const file = [...(event.clipboardData || {}).files || []][0]; if (file) open(file); });
+  document.addEventListener('drop', (event) => { event.preventDefault(); pick(event.dataTransfer.files); });
+  document.addEventListener('paste', (event) => { pick((event.clipboardData || {}).files || []); });
 
   const share = $('arte-enviar');
   if (navigator.share || navigator.clipboard) {
