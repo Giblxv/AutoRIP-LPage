@@ -925,3 +925,36 @@ img { color: var(--muted); font-size: .85rem; }
 @media print { .demo-open { display: none; } }
 .guide h2 { color: var(--text); }
 #demonstracao { scroll-margin-top: 110px; }
+
+/* Confira sua arte */
+.arte-ferramenta { margin: 32px 0 8px; }
+.arte-soltar { padding: 28px 20px; border: 2px dashed var(--v); border-radius: 18px; text-align: center; transition: border-color .15s; }
+.arte-soltar.over { border-color: var(--c); }
+.arte-soltar p { margin: 14px 0 0; }
+.arte-soltar .btn { cursor: pointer; }
+.arte-soltar:focus-within .btn { outline: 3px solid var(--c); outline-offset: 3px; }
+.arte-estado { min-height: 1.6em; margin: 18px 0; font-weight: 700; color: var(--text); }
+.arte-resultado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.arte-resultado[hidden] { display: none; }
+.arte-resultado figure { margin: 0; }
+.arte-fundo { display: grid; place-items: center; min-height: 200px; padding: 16px; border-radius: 14px; background: #fff; }
+.arte-fundo canvas { max-width: 100%; max-height: 420px; width: auto; height: auto; }
+.arte-fundo[data-tecido="xadrez"] { background: repeating-conic-gradient(#c9ccd4 0 25%, #f4f5f7 0 50%) 0 0 / 22px 22px; }
+.arte-fundo[data-tecido="preto"] { background: #111; }
+.arte-fundo[data-tecido="azul"] { background: #1f3f8f; }
+.arte-fundo[data-tecido="vermelho"] { background: #a81c24; }
+.arte-resultado figcaption { margin-top: 8px; overflow-wrap: anywhere; color: var(--muted); font-size: .92rem; }
+.arte-tecidos { margin: 12px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.arte-tecidos legend { padding: 0; margin-bottom: 4px; font-weight: 700; color: var(--text); }
+.arte-tecidos label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.arte-medida { margin: 0 0 14px; font-size: 1.7rem; font-weight: 800; color: var(--text); }
+.arte-lista { list-style: none; margin: 20px 0; padding: 0; display: grid; gap: 14px; }
+.arte-lista li { padding-left: 14px; border-left: 4px solid var(--c); }
+.arte-lista strong { display: block; color: var(--text); }
+.arte-lista .arte-aviso { border-color: var(--y); }
+.arte-lista .arte-erro { border-color: var(--m); }
+@media (max-width: 720px) { .arte-resultado { grid-template-columns: minmax(0, 1fr); } }
+button.btn-c { background: transparent; }
+.legal .arte-medida { color: var(--text); }
+.legal .arte-lista { padding-left: 0; }
+.arte-resultado .btn { max-width: 100%; }

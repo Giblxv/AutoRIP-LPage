@@ -104,7 +104,7 @@
         "name": "Ele tira o fundo da arte?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Não. O branco é montado pela transparência do arquivo: uma arte com fundo opaco sai com o fundo. Use PNG ou TIFF com fundo transparente de verdade."
+          "text": "Não. O branco é montado pela transparência do arquivo: uma arte com fundo opaco sai com o fundo. Use PNG ou TIFF com fundo transparente de verdade. Na dúvida, confira a sua arte aqui."
         }
       },
       {
@@ -406,7 +406,8 @@
           <p class="film-field"><label for="film-roll">Largura útil do filme (cm)</label><input id="film-roll" name="film" type="text" inputmode="decimal" maxlength="6" value="58" autocomplete="off" /></p>
           <p class="film-field film-wide"><label for="film-price">Preço do metro de filme, em R$ (opcional)</label><input id="film-price" name="price" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 12,50" autocomplete="off" /></p>
         </form>
-        <p class="quiet" id="filme-nota">Conta para cópias da mesma arte, sem desperdício de corte ou de teste. Nada do que você digita sai desta página.</p>
+        <p class="quiet">Não sabe o tamanho ou a resolução? <a href="conferir-arte.html">Confira a arte antes</a>, sem enviar o arquivo.</p>
+        <p class="quiet" id="filme-nota">Conta para cópias da mesma arte, sem desperdício de corte ou de teste. Cada arquivo impresso soma ainda cerca de 2,5 cm de margem, que dá para ajustar. Nada do que você digita sai desta página.</p>
       </div>
       <div class="film-result">
         <div class="film-strip" aria-hidden="true"></div>
@@ -518,7 +519,7 @@
         </details>
         <details id="duvida-fundo">
           <summary>Ele tira o fundo da arte?</summary>
-          <p>Não. O branco é montado pela transparência do arquivo: uma arte com fundo opaco sai com o fundo. Use PNG ou TIFF com fundo transparente de verdade.</p>
+          <p>Não. O branco é montado pela transparência do arquivo: uma arte com fundo opaco sai com o fundo. Use PNG ou TIFF com fundo transparente de verdade. Na dúvida, <a href="conferir-arte.html">confira a sua arte aqui</a>.</p>
         </details>
         <details id="duvida-printexp">
           <summary>O AutoRIP substitui o PrintExp?</summary>
@@ -604,6 +605,7 @@
       <a href="#compra">Como comprar</a>
       <a href="#duvidas">Dúvidas</a>
       <a href="guia.html">Primeiros passos</a>
+      <a href="conferir-arte.html">Conferir uma arte</a>
       <a data-contact="whatsapp" data-message="buy" href="https://wa.me/5511953336229?text=Ol%C3%A1!%20Quero%20comprar%20o%20AutoRIP.%20Minha%20impressora%20%C3%A9%3A%20" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       <a href="privacidade.html">Privacidade</a>
       <a href="termos.html">Termos de uso</a>

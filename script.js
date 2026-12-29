@@ -137,7 +137,14 @@
       send.hidden = !number;
       send.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
     };
+    // Quem vem de "Conferir uma arte" já chega com o tamanho preenchido.
+    const asked = new URLSearchParams(location.search);
+    [['largura', 'width'], ['altura', 'height']].forEach(([key, field]) => {
+      const value = filmTools.number(asked.get(key) || '');
+      if (value > 0 && value <= 1000) filmForm.elements[field].value = measure(value);
+    });
     document.getElementById('filme').hidden = false;
+    if (asked.has('largura') && location.hash === '#filme') document.getElementById('filme').scrollIntoView();
     filmForm.addEventListener('input', update);
     filmForm.addEventListener('submit', (event) => event.preventDefault());
     // A primeira conta espera a seção chegar perto da tela, para não pesar na abertura da página.

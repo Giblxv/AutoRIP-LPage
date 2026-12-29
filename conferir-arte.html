@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Confira sua arte para DTF | AutoRIP</title>
+  <meta name="description" content="Veja o tamanho em centímetros, a resolução, o fundo transparente e a sobra vazia de uma arte antes de imprimir em DTF. Grátis, no navegador, sem enviar o arquivo." />
+  <link rel="canonical" href="https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html" />
+  <meta property="og:title" content="Confira sua arte para DTF" />
+  <meta property="og:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
+  <meta property="og:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <meta property="og:image:alt" content="Painel real do AutoRIP com a fila de RIP em andamento" />
+  <meta property="og:site_name" content="AutoRIP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Confira sua arte para DTF" />
+  <meta name="twitter:description" content="Tamanho, resolução, fundo transparente e sobra vazia, antes de gastar filme." />
+  <meta name="twitter:image" content="https://giblxv.github.io/AutoRIP-LPage/images/og.jpg" />
+  <link rel="icon" type="image/png" sizes="256x256" href="images/brand-mark.png" />
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Confira sua arte para DTF",
+    "url": "https://giblxv.github.io/AutoRIP-LPage/conferir-arte.html",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Navegador",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "description": "Mostra tamanho, resolução, transparência e sobra vazia de uma arte para DTF, sem enviar o arquivo."
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="AutoRIP, voltar à página principal">
+      <img src="images/brand-mark.png" width="44" height="44" alt="" />
+      <span class="wordmark" aria-hidden="true"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span>
+    </a>
+    <a class="legal-back" href="./">Página principal</a>
+  </header>
+  <main id="conteudo" class="legal arte">
+    <h1>Confira sua arte antes de imprimir</h1>
+    <p class="legal-lead">Escolha a imagem e veja o tamanho em centímetros, a resolução, o fundo e a sobra vazia. O arquivo não sai do seu aparelho.</p>
+
+    <noscript><p class="guide-note">Esta ferramenta precisa de JavaScript. Sem ele, use a lista logo abaixo para conferir a arte no seu programa de desenho.</p></noscript>
+    <p id="sem-ferramenta" class="guide-note">Se a ferramenta não aparecer, atualize o navegador ou use a lista abaixo.</p>
+
+    <section id="ferramenta" class="arte-ferramenta" aria-label="Conferir uma arte" hidden>
+      <div class="arte-soltar" id="arte-soltar">
+        <label class="btn btn-y" for="arte-arquivo">Escolher a arte</label>
+        <input id="arte-arquivo" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
+        <p>PNG, JPEG ou WebP. No computador, também dá para arrastar ou colar aqui.</p>
+      </div>
+      <p id="arte-estado" class="arte-estado" role="status"></p>
+      <div id="arte-resultado" class="arte-resultado" hidden>
+        <figure>
+          <div id="arte-fundo" class="arte-fundo" data-tecido="xadrez"><canvas id="arte-desenho" role="img" aria-label="Prévia da arte"></canvas></div>
+          <figcaption><span id="arte-nome"></span></figcaption>
+          <fieldset class="arte-tecidos">
+            <legend>Ver sobre</legend>
+            <label><input type="radio" name="tecido" value="xadrez" checked /> Transparente</label>
+            <label><input type="radio" name="tecido" value="branco" /> Branco</label>
+            <label><input type="radio" name="tecido" value="preto" /> Preto</label>
+            <label><input type="radio" name="tecido" value="azul" /> Azul</label>
+            <label><input type="radio" name="tecido" value="vermelho" /> Vermelho</label>
+          </fieldset>
+        </figure>
+        <div>
+          <p class="arte-medida"><span id="arte-medida"></span></p>
+          <div class="film-field"><label for="arte-largura">Largura para imprimir (cm)</label><input id="arte-largura" type="text" inputmode="decimal" autocomplete="off" placeholder="a do arquivo" /></div>
+          <ul id="arte-lista" class="arte-lista" role="list"></ul>
+          <p><a id="arte-filme" class="btn btn-c" href="./#filme">Ver quanto filme gasta</a></p>
+          <p><a id="arte-whatsapp" class="btn btn-ghost" href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">Tirar uma dúvida no WhatsApp</a></p>
+        </div>
+      </div>
+    </section>
+
+    <h2>O que olhar em toda arte para DTF</h2>
+    <dl class="guide-fixes">
+      <dt>Tamanho final, em centímetros</dt>
+      <dd>Exporte já no tamanho em que vai imprimir, com 300 dpi. Aumentar uma arte pequena não cria detalhe.</dd>
+      <dt>Resolução</dt>
+      <dd>De 250 dpi para cima fica nítida. Entre 150 e 250 serve para arte grande, vista de longe. Abaixo de 150, a borda serrilha.</dd>
+      <dt>Fundo transparente de verdade</dt>
+      <dd>Fundo branco também imprime. JPEG nunca tem transparência: use PNG.</dd>
+      <dt>Sobra em volta</dt>
+      <dd>Filme vazio custa igual ao impresso. Recorte a arte rente ao desenho.</dd>
+      <dt>Sombra, brilho e esfumado</dt>
+      <dd>Partes meio transparentes são as que mais mudam no tecido. Faça uma prova antes de produzir a quantidade.</dd>
+    </dl>
+
+    <h2>Tem uma loja?</h2>
+    <p>Mande esta página para o cliente conferir a arte antes de enviar para você.</p>
+    <p><button id="arte-enviar" class="btn btn-c" type="button" hidden>Mandar para um cliente</button></p>
+    <p>O <a href="./">AutoRIP</a> faz o resto no computador da impressora: converte as cores, monta o branco e entrega o PRT para o PrintExp.</p>
+  </main>
+  <footer class="footer">
+    <a class="brand" href="./"><img src="images/brand-mark.png" width="32" height="32" alt="" loading="lazy" decoding="async" /><span class="wordmark"><span class="ink-c">A</span><span class="ink-m">u</span><span class="ink-y">t</span>oRIP</span></a>
+    <nav class="footer-nav" aria-label="Rodapé">
+      <a href="./#fluxo">Como funciona</a>
+      <a href="./#duvidas">Dúvidas</a>
+      <a href="guia.html">Primeiros passos</a>
+      <a href="conferir-arte.html">Conferir uma arte</a>
+      <a href="https://wa.me/5511953336229" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="reembolso.html">Reembolso</a>
+    </nav>
+    <p>Vendido por Gabriel Araújo Da Silva, São Paulo, SP.</p>
+  </footer>
+  <script src="js/config.js" defer></script>
+  <script src="js/arte.js" defer></script>
+</body>
+</html>

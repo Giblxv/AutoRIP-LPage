@@ -33,7 +33,7 @@ for (const f of files.filter((f) => /\.c?js$/.test(f))) {
   catch (e) { problems.push(`${rel(f)}: erro de sintaxe\n${String(e.stderr).trim()}`); }
 }
 
-for (const f of ['script.js', 'js/motion.js', 'js/scene3d.js', 'js/program.js']) {
+for (const f of ['script.js', 'js/motion.js', 'js/scene3d.js', 'js/program.js', 'js/arte.js']) {
   if (!fs.readFileSync(path.join(root, f), 'utf8').includes("'use strict'")) problems.push(`${f}: falta 'use strict'`);
 }
 
