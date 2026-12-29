@@ -311,6 +311,8 @@ if (typeof document !== 'undefined') (() => {
     const result = roll > 0 && roll <= 200 ? film.pack({ film: roll, items: ready.map(({ size, copies }) => ({ width: size[0], height: size[1], copies })), price: price || 0 }) : null;
     const good = Boolean(result && result.cm), canvas = $('pedido-desenho'), answer = $('pedido-resposta');
     canvas.hidden = $('pedido-enviar').hidden = $('pedido-dados').hidden = !good;
+    $('pedido-baixar').hidden = !good;
+    if (!good) $('pedido-nomes').hidden = true;
     $('pedido-copiar').hidden = !good || !navigator.clipboard;
     if (!good) {
       answer.textContent = !(roll > 0 && roll <= 200) ? 'Digite a largura do filme em centímetros. Exemplo: 58.'
@@ -319,6 +321,10 @@ if (typeof document !== 'undefined') (() => {
       return;
     }
     const meters = (result.cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // Dois arquivos diferentes com o mesmo nome: na pasta da loja, um ficaria no lugar do outro.
+    const names = ready.map(({ file }) => file.name.toLowerCase()), twin = ready.find(({ file }, at) => names.indexOf(file.name.toLowerCase()) !== at);
+    $('pedido-nomes').hidden = !twin;
+    if (twin) $('pedido-nomes').textContent = `Há mais de uma arte chamada ${twin.file.name}. Mude o nome de uma delas antes de mandar, para a loja não trocar as duas.`;
     const least = shop && shop.least ? film.number(shop.least) : 0, small = result.cost > 0 && result.cost < least;
     const reais = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), money = result.cost ? reais(Math.max(result.cost, least)) : '';
     answer.textContent = `${result.pieces} ${result.pieces === 1 ? 'peça gasta' : 'peças gastam'} ${meters} m de filme${money && !small ? `, ${money}` : ''}. ${Math.round(result.used * 100)}% do filme fica com arte.${small ? ` Daria ${reais(result.cost)}, mas o pedido mínimo da loja é ${money}.` : ''}`;
@@ -347,8 +353,11 @@ if (typeof document !== 'undefined') (() => {
   }
 
   const pick = (files, more) => {
-    const kept = more ? batch : [], chosen = [...files].slice(0, 50 - kept.length);
+    // O mesmo arquivo escolhido duas vezes entra uma vez só.
+    const key = ({ name, size, lastModified }) => `${name}|${size}|${lastModified}`, kept = more ? batch : [], have = new Set(kept.map(({ file, from }) => key(from || file)));
+    const fresh = [...files].filter((file) => !have.has(key(file)) && have.add(key(file))), chosen = fresh.slice(0, 50 - kept.length);
     if (chosen.length) openMany(chosen, kept);
+    else if (kept.length && !fresh.length && files.length) status(files.length === 1 ? 'Essa arte já está na lista. Mude a quantidade dela.' : 'Essas artes já estão na lista. Mude as quantidades.');
     else if (kept.length >= 50) status('A lista vai até 50 artes. Tire alguma ou faça outro pedido.');
   };
 
@@ -414,7 +423,7 @@ if (typeof document !== 'undefined') (() => {
       const dpi = mine.dpi >= 30 && mine.dpi <= 2400 ? mine.dpi : 300, bytes = writeDpi(new Uint8Array(await blob.arrayBuffer()), dpi);
       if (art !== mine) return;
       const file = new File([bytes], `${mine.file.name.replace(/\.[a-z0-9]+$/i, '')}-sem-fundo.png`, { type: 'image/png' }), read = await readArt(file);
-      Object.assign(entry, { file, cleared: true, thumb: shrink(read) }, describe(review(read, Number(entry.width.replace(',', '.')) || 0)));
+      Object.assign(entry, { file, from: entry.from || entry.file, cleared: true, thumb: shrink(read) }, describe(review(read, Number(entry.width.replace(',', '.')) || 0)));
       renderBatch();
       showOrder();
       await open(file);
@@ -473,6 +482,7 @@ if (typeof document !== 'undefined') (() => {
   $('arte-fundo-baixar').addEventListener('click', () => save(art.file, art.file.name));
   for (const id of ['pedido-filme', 'pedido-preco', 'pedido-nome', 'pedido-obs']) $(id).addEventListener('input', showOrder);
   $('arte-largura').addEventListener('input', show);
+  $('pedido-baixar').addEventListener('click', () => $('pedido-desenho').toBlob((blob) => { if (blob) save(blob, 'pedido-no-rolo.png'); }, 'image/png'));
   $('pedido-copiar').addEventListener('click', async () => {
     const button = $('pedido-copiar');
     try { await navigator.clipboard.writeText(orderText); button.textContent = 'Pedido copiado'; } catch (error) { button.textContent = 'Não deu para copiar'; }

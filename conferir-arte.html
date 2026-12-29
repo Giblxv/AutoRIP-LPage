@@ -78,12 +78,14 @@
           <p class="film-field"><label for="pedido-preco">Preço do metro, em R$ (opcional)</label><input id="pedido-preco" type="text" inputmode="decimal" maxlength="8" placeholder="Ex.: 60,00" autocomplete="off" /></p>
         </div>
         <p id="pedido-resposta" class="arte-estado" role="status"></p>
+        <p id="pedido-nomes" class="guide-note" role="status" hidden></p>
         <div id="pedido-dados" class="arte-campos">
           <p class="film-field"><label for="pedido-nome">Seu nome (opcional)</label><input id="pedido-nome" type="text" maxlength="60" autocomplete="name" /></p>
           <p class="film-field"><label for="pedido-obs">Prazo ou observação (opcional)</label><input id="pedido-obs" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: retiro na sexta" /></p>
         </div>
         <p class="arte-botoes"><a id="pedido-enviar" class="btn btn-c" href="https://wa.me/" target="_blank" rel="noopener noreferrer" hidden>Mandar o pedido no WhatsApp</a> <button id="pedido-copiar" class="btn btn-ghost" type="button" hidden>Copiar o pedido</button></p>
         <div class="arte-rolo" role="region" aria-label="Desenho do rolo" tabindex="0"><canvas id="pedido-desenho" role="img" aria-label="Desenho do pedido no rolo" hidden></canvas></div>
+        <p><button id="pedido-baixar" class="btn btn-ghost" type="button" hidden>Baixar o desenho do rolo</button></p>
         <p class="arte-nota">Conta pelo desenho, já sem a sobra em volta, com 0,2 cm entre as peças. Cada arquivo impresso soma cerca de 2,5 cm de margem. As imagens não vão junto na mensagem.</p>
       </section>
       <div id="arte-resultado" class="arte-resultado" hidden>
